@@ -162,7 +162,7 @@ namespace InventoryOrder.Forms
             this.dashboardToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.dashboardToolStripMenuItem.Name = "dashboardToolStripMenuItem";
             this.dashboardToolStripMenuItem.Size = new System.Drawing.Size(118, 29);
-            this.dashboardToolStripMenuItem.Text = "Dashboard";
+            this.dashboardToolStripMenuItem.Text = "Dashboard (F5)";
             this.dashboardToolStripMenuItem.Click += new System.EventHandler(this.dashboardToolStripMenuItem_Click);
             this.dashboardToolStripMenuItem.MouseEnter += new System.EventHandler(this.dashboardToolStripMenuItem_MouseEnter);
             // 
@@ -216,13 +216,13 @@ namespace InventoryOrder.Forms
             this.المنتجاتToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.المنتجاتToolStripMenuItem.Name = "المنتجاتToolStripMenuItem";
             this.المنتجاتToolStripMenuItem.Size = new System.Drawing.Size(93, 29);
-            this.المنتجاتToolStripMenuItem.Text = "المنتجات";
+            this.المنتجاتToolStripMenuItem.Text = "المنتجات (F6)";
             // 
             // اداToolStripMenuItem
             // 
             this.اداToolStripMenuItem.Name = "اداToolStripMenuItem";
             this.اداToolStripMenuItem.Size = new System.Drawing.Size(200, 30);
-            this.اداToolStripMenuItem.Text = "ادارة المنتجات";
+            this.اداToolStripMenuItem.Text = "ادارة المنتجات (F6)";
             this.اداToolStripMenuItem.Click += new System.EventHandler(this.اداToolStripMenuItem_Click);
             // 
             // toolStripSeparator1
@@ -239,13 +239,13 @@ namespace InventoryOrder.Forms
             this.صرفمنتجاتToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.صرفمنتجاتToolStripMenuItem.Name = "صرفمنتجاتToolStripMenuItem";
             this.صرفمنتجاتToolStripMenuItem.Size = new System.Drawing.Size(121, 29);
-            this.صرفمنتجاتToolStripMenuItem.Text = "عمليات البيع";
+            this.صرفمنتجاتToolStripMenuItem.Text = "عمليات البيع (F2)";
             // 
             // صرفمنتجاتToolStripMenuItem1
             // 
             this.صرفمنتجاتToolStripMenuItem1.Name = "صرفمنتجاتToolStripMenuItem1";
             this.صرفمنتجاتToolStripMenuItem1.Size = new System.Drawing.Size(195, 30);
-            this.صرفمنتجاتToolStripMenuItem1.Text = "صرف منتجات";
+            this.صرفمنتجاتToolStripMenuItem1.Text = "صرف منتجات (F2)";
             this.صرفمنتجاتToolStripMenuItem1.Click += new System.EventHandler(this.صرفمنتجاتToolStripMenuItem1_Click);
             // 
             // استرجاعمنتجاتToolStripMenuItem
@@ -263,13 +263,13 @@ namespace InventoryOrder.Forms
             this.المستخدمينToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.المستخدمينToolStripMenuItem.Name = "المستخدمينToolStripMenuItem";
             this.المستخدمينToolStripMenuItem.Size = new System.Drawing.Size(78, 29);
-            this.المستخدمينToolStripMenuItem.Text = "العملاء";
+            this.المستخدمينToolStripMenuItem.Text = "العملاء (F7)";
             // 
             // ادارةالمستخدمينToolStripMenuItem
             // 
             this.ادارةالمستخدمينToolStripMenuItem.Name = "ادارةالمستخدمينToolStripMenuItem";
             this.ادارةالمستخدمينToolStripMenuItem.Size = new System.Drawing.Size(185, 30);
-            this.ادارةالمستخدمينToolStripMenuItem.Text = "ادارة العملاء";
+            this.ادارةالمستخدمينToolStripMenuItem.Text = "ادارة العملاء (F7)";
             this.ادارةالمستخدمينToolStripMenuItem.Click += new System.EventHandler(this.ادارةالمستخدمينToolStripMenuItem_Click);
             // 
             // التقاريرToolStripMenuItem
@@ -281,7 +281,7 @@ namespace InventoryOrder.Forms
             this.التقاريرToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.التقاريرToolStripMenuItem.Name = "التقاريرToolStripMenuItem";
             this.التقاريرToolStripMenuItem.Size = new System.Drawing.Size(82, 29);
-            this.التقاريرToolStripMenuItem.Text = "التقارير";
+            this.التقاريرToolStripMenuItem.Text = "التقارير (F3)";
             this.التقاريرToolStripMenuItem.Click += new System.EventHandler(this.التقاريرToolStripMenuItem_Click);
             // 
             // المبيعاتاليوميةToolStripMenuItem
@@ -295,7 +295,7 @@ namespace InventoryOrder.Forms
             // 
             this.تقريرالأرباحToolStripMenuItem.Name = "تقريرالأرباحToolStripMenuItem";
             this.تقريرالأرباحToolStripMenuItem.Size = new System.Drawing.Size(204, 30);
-            this.تقريرالأرباحToolStripMenuItem.Text = "تقرير الأرباح";
+            this.تقريرالأرباحToolStripMenuItem.Text = "تقرير الأرباح (F3)";
             this.تقريرالأرباحToolStripMenuItem.Click += new System.EventHandler(this.تقريرالأرباحToolStripMenuItem_Click);
             // 
             // المصروفاتToolStripMenuItem
@@ -307,8 +307,8 @@ namespace InventoryOrder.Forms
             this.المصروفاتToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.المصروفاتToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.المصروفاتToolStripMenuItem.Name = "المصروفاتToolStripMenuItem";
-            this.المصروفاتToolStripMenuItem.Size = new System.Drawing.Size(102, 29);
-            this.المصروفاتToolStripMenuItem.Text = "المصروفات";
+            this.المصروفاتToolStripMenuItem.Size = new System.Drawing.Size(130, 29);
+            this.المصروفاتToolStripMenuItem.Text = "المصروفات (F4)";
             // 
             // اضافةمصروفToolStripMenuItem
             // 
@@ -321,7 +321,7 @@ namespace InventoryOrder.Forms
             // 
             this.بحثمصروفاتToolStripMenuItem.Name = "بحثمصروفاتToolStripMenuItem";
             this.بحثمصروفاتToolStripMenuItem.Size = new System.Drawing.Size(230, 30);
-            this.بحثمصروفاتToolStripMenuItem.Text = "بحث";
+            this.بحثمصروفاتToolStripMenuItem.Text = "بحث (F4)";
             this.بحثمصروفاتToolStripMenuItem.Click += new System.EventHandler(this.بحثمصروفاتToolStripMenuItem_Click);
             // 
             // مجموعحسبالمدةToolStripMenuItem

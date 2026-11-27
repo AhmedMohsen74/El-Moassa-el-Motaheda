@@ -1,24 +1,67 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Globalization;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
-using System.Configuration;
 namespace InventoryOrder.Forms
 {
     public partial class UpdateProducts : Form
     {
         bool check = false;
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
+        string _origPurch = "";
+        string _origSell = "";
+        bool _origCaptured;
+        private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
         public UpdateProducts()
         {
             InitializeComponent();
+            this.Shown += UpdateProducts_Shown;
+        }
+
+        private void UpdateProducts_Shown(object sender, EventArgs e)
+        {
+            // توحيد شكل الأرقام أول ما الشاشة تفتح (34.2 و 34.20 = نفس السعر)
+            if (TryParseMoney(txtpurch.Text, out double purch))
+                txtpurch.Text = FormatMoney(purch);
+            if (TryParseMoney(txtsell.Text, out double sell))
+                txtsell.Text = FormatMoney(sell);
+            if (TryParseMoney(txttotal.Text, out double total))
+                txttotal.Text = FormatMoney(total);
+            CaptureOriginalPrices();
+        }
+
+        private void CaptureOriginalPrices()
+        {
+            _origPurch = FormatMoneyText(txtpurch.Text);
+            _origSell = FormatMoneyText(txtsell.Text);
+            _origCaptured = true;
+        }
+
+        private static bool TryParseMoney(string text, out double value)
+        {
+            text = (text ?? "").Trim().Replace(',', '.');
+            return double.TryParse(text, NumberStyles.Any, Inv, out value);
+        }
+
+        private static string FormatMoney(double value)
+        {
+            return value.ToString("0.00", Inv);
+        }
+
+        private static string FormatMoneyText(string text)
+        {
+            return TryParseMoney(text, out double v) ? FormatMoney(v) : (text ?? "").Trim();
+        }
+
+        private static bool MoneyChanged(string original, string current)
+        {
+            if (TryParseMoney(original, out double o) && TryParseMoney(current, out double c))
+                return Math.Abs(o - c) > 0.0001;
+            return !string.Equals((original ?? "").Trim(), (current ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
         }
 
         #region methods
@@ -26,77 +69,156 @@ namespace InventoryOrder.Forms
         {
             if (txtsell.Text == "" || txtID.Text == "" || txtname.Text == "" || txtpurch.Text == "" || txtQTY.Text == ""||txttotal.Text=="")
             {
-                MessageBox.Show("قم بادخال البيانات", "خطأ");
-                return; // return to the data field and form
+                MessageBox.Show("قم بإدخال البيانات كاملة", "تعديل منتج", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
             check = true;
+        }
+
+        private int CountProductFatoras(SqlConnection cn, string productId)
+        {
+            using (SqlCommand cmd = new SqlCommand(@"
+SELECT COUNT(*) FROM tblProduct
+WHERE Product_id = @pid AND f_status = 1 AND pf_status = 1", cn))
+            {
+                cmd.Parameters.AddWithValue("@pid", productId);
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
+        private void ApplyPricesToAllFatoras(SqlConnection cn, SqlTransaction tran, string productId, string purch, string sell)
+        {
+            // يحدّث السعر فقط في كل الفواتير لنفس الباركود (الكميات تفضل لكل فاتورة)
+            using (SqlCommand cmd = new SqlCommand(@"
+UPDATE tblProduct
+SET Product_PurchPrice = @purch,
+    Product_SellPrice = @sell,
+    product_total = CONVERT(varchar(100),
+        CASE WHEN ISNUMERIC(@purch) = 1
+             THEN CONVERT(float, @purch) * ISNULL(product_QTY, 0)
+             ELSE 0 END)
+WHERE Product_id = @pid
+  AND f_status = 1
+  AND pf_status = 1", cn, tran))
+            {
+                cmd.Parameters.AddWithValue("@purch", purch);
+                cmd.Parameters.AddWithValue("@sell", sell);
+                cmd.Parameters.AddWithValue("@pid", productId);
+                cmd.ExecuteNonQuery();
+            }
         }
         #endregion
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
+            if (!_origCaptured) CaptureOriginalPrices();
 
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
                 {
+                    check = false;
                     checkField();
-                    if (check)
+                    if (!check) return;
+
+                    string productId = txtID.Text.Trim();
+                    string fatId = txtFatId.Text.Trim();
+                    string newPurch = FormatMoneyText(txtpurch.Text);
+                    string newSell = FormatMoneyText(txtsell.Text);
+                    txtpurch.Text = newPurch;
+                    txtsell.Text = newSell;
+                    bool priceChanged = MoneyChanged(_origPurch, newPurch) || MoneyChanged(_origSell, newSell);
+
+                    cn.Open();
+                    int fatoraCount = CountProductFatoras(cn, productId);
+                    bool applyPriceToAll = false;
+
+                    if (priceChanged && fatoraCount > 1)
                     {
-                        string query = "Sp_UpdateProduct";
-                        SqlCommand cmd = new SqlCommand(query, cn);
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        SqlParameter[] param = new SqlParameter[9];
+                        DialogResult ans = MessageBox.Show(
+                            "تنبيه مهم:\n" +
+                            "هذا المنتج (الباركود: " + productId + ") موجود في " + fatoraCount + " فاتورة.\n\n" +
+                            "لو أكدت تطبيق السعر على الكل، سعر الشراء/البيع هيتغيّر في كل الفواتير اللي فيها المنتج ده.\n\n" +
+                            "هل تريد تطبيق السعر الجديد على كل الفواتير؟\n\n" +
+                            "نعم = كل الفواتير\n" +
+                            "لا = الفاتورة الحالية فقط (" + fatId + ")",
+                            "تعديل السعر — منتج في أكثر من فاتورة",
+                            MessageBoxButtons.YesNoCancel,
+                            MessageBoxIcon.Warning);
 
-                        param[0] = new SqlParameter("@fatora_id", SqlDbType.VarChar,50);
-                        param[0].Value = txtFatId.Text;
+                        if (ans == DialogResult.Cancel) return;
 
-                        param[1] = new SqlParameter("@Product_id", SqlDbType.VarChar, 50);
-                        param[1].Value = txtID.Text;
+                        if (ans == DialogResult.Yes)
+                        {
+                            // تأكيد ثاني إجباري قبل التعديل الجماعي
+                            DialogResult confirm2 = MessageBox.Show(
+                                "تأكيد أخير:\n\n" +
+                                "هيتغيّر السعر في " + fatoraCount + " فاتورة للمنتج " + productId + ".\n" +
+                                "شراء: " + newPurch + "\n" +
+                                "بيع: " + newSell + "\n\n" +
+                                "متأكد إنك عايز تطبّق على الكل؟",
+                                "تأكيد تطبيق السعر على كل الفواتير",
+                                MessageBoxButtons.YesNo,
+                                MessageBoxIcon.Exclamation);
 
-                        param[2] = new SqlParameter("@product_Name", SqlDbType.NVarChar, 100);
-                        param[2].Value = txtname.Text;
-
-                        param[3] = new SqlParameter("@realQTY", SqlDbType.Int);
-                        param[3].Value = txtrealQTY.Text;
-
-                        param[4] = new SqlParameter("@product_QTY",SqlDbType.Int);
-                        param[4].Value = txtQTY.Text;
-
-                        param[5] = new SqlParameter("@Product_PurchPrice", SqlDbType.VarChar, 100);
-                        param[5].Value = txtpurch.Text;
-
-                        param[6] = new SqlParameter("@Product_SellPrice", SqlDbType.VarChar, 100);
-                        param[6].Value = txtsell.Text;
-
-                        param[7] = new SqlParameter("@product_total", SqlDbType.VarChar,100);
-                        param[7].Value = txttotal.Text;
-
-                        param[8] = new SqlParameter("@MinQty", SqlDbType.Int);
-                        param[8].Value = 5;
-
-                        cmd.Parameters.AddRange(param);
-                        cn.Open();
-                        cmd.ExecuteNonQuery();
-                        cn.Close();
-                        Classes.AuditLog.Write("ProductUpdate", "Product", txtID.Text, "فاتورة: " + txtFatId.Text + " | كمية: " + txtQTY.Text);
-                        MessageBox.Show("تم التعديل بنجاح", "التعديل", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        this.Dispose();
-                        Classes.CLS_Products bs = new Classes.CLS_Products();
-                        bs.loadproducts();
+                            if (confirm2 != DialogResult.Yes) return;
+                            applyPriceToAll = true;
+                        }
                     }
+
+                    SqlTransaction tran = cn.BeginTransaction();
+                    try
+                    {
+                        // تحديث صف الفاتورة الحالية (كمية + اسم + أسعار هذه الفاتورة)
+                        SqlCommand cmd = new SqlCommand("Sp_UpdateProduct", cn, tran);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@fatora_id", fatId);
+                        cmd.Parameters.AddWithValue("@Product_id", productId);
+                        cmd.Parameters.AddWithValue("@product_Name", txtname.Text.Trim());
+                        cmd.Parameters.AddWithValue("@realQTY", int.Parse(txtrealQTY.Text));
+                        cmd.Parameters.AddWithValue("@product_QTY", int.Parse(txtQTY.Text));
+                        cmd.Parameters.AddWithValue("@Product_PurchPrice", newPurch);
+                        cmd.Parameters.AddWithValue("@Product_SellPrice", newSell);
+                        cmd.Parameters.AddWithValue("@product_total", txttotal.Text.Trim());
+                        cmd.Parameters.AddWithValue("@MinQty", 2);
+                        cmd.ExecuteNonQuery();
+
+                        if (applyPriceToAll)
+                        {
+                            ApplyPricesToAllFatoras(cn, tran, productId, newPurch, newSell);
+                        }
+
+                        tran.Commit();
+                    }
+                    catch
+                    {
+                        try { tran.Rollback(); } catch { }
+                        throw;
+                    }
+
+                    string scope = applyPriceToAll
+                        ? "الأسعار طُبقت على كل الفواتير (" + fatoraCount + ")"
+                        : "التعديل على الفاتورة الحالية فقط";
+                    AuditLog.Write("ProductUpdate", "Product", productId,
+                        "فاتورة: " + fatId + " | " + scope + " | شراء: " + newPurch + " | بيع: " + newSell);
+
+                    MessageBox.Show("تم التعديل بنجاح.\n" + scope, "تعديل منتج",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    this.Dispose();
+                    Classes.CLS_Products bs = new Classes.CLS_Products();
+                    bs.loadproducts();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    MessageBox.Show("تعذر تعديل المنتج:\n" + ex.Message, "تعديل منتج",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
                     cn.Close();
                 }
             }
-
         }
 
         private void txtpurch_TextChanged(object sender, EventArgs e)
@@ -108,41 +230,32 @@ namespace InventoryOrder.Forms
 
         private void txtQTY_Validating(object sender, CancelEventArgs e)
         {
-            // نجرب نحول النص الموجود في txtQTY و txtrealQTY لأعداد صحيحة
             if (int.TryParse(txtQTY.Text, out int qty) && int.TryParse(txtrealQTY.Text, out int realQty))
             {
-                // نتحقق هل كمية البيع (qty) أكبر من الكمية الأصلية في المخزن (realQty)
                 if (qty > realQty)
                 {
-                    // لو كمية البيع أكبر من الأصلية، نعرض رسالة خطأ
                     MessageBox.Show("الكمية المتبقية لديك في المخزن لا يمكن أن تكون أكبر من الكمية الأصلية التي قمت باضافتها في الفاتورة", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    // نمنع المستخدم من الخروج من الحقل حتى يصحح الخطأ
                     e.Cancel = true;
-                    return; // نوقف تنفيذ الدالة هنا
+                    return;
                 }
 
-                // لو الكميات صحيحة ومنطقية، نحاول تحويل سعر الشراء النصي إلى رقم عشري
-                if (double.TryParse(txtpurch.Text, out double purch))
+                // تحديث الإجمالي فقط — منغيرش سعر البيع عشان 34.2 و 34.20 ميبانوش تعديل
+                if (TryParseMoney(txtpurch.Text, out double purch))
                 {
-                    // نحسب سعر البيع = سعر الشراء + 14% من سعر الشراء، ونحدث النص الخاص بسعر البيع
-                    txtsell.Text = (purch + (purch * 0.14)).ToString("F2");  // F2 يعني نعرض رقم عشري بدقتين
-
-                    // نحسب المجموع الكلي = سعر الشراء × كمية البيع، ونحدث النص الخاص بالمجموع الكلي
-                    txttotal.Text = (purch * qty).ToString("F2");
+                    txtpurch.Text = FormatMoney(purch);
+                    txttotal.Text = FormatMoney(purch * qty);
+                    if (TryParseMoney(txtsell.Text, out double sell))
+                        txtsell.Text = FormatMoney(sell);
                 }
                 else
                 {
-                    // لو سعر الشراء غير صالح للتحويل لرقم عشري، نعرض رسالة خطأ
                     MessageBox.Show("الرجاء إدخال سعر شراء صحيح.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    // نمنع المستخدم من الخروج من الحقل حتى يصحح الخطأ
                     e.Cancel = true;
                 }
             }
             else
             {
-                // لو لم نتمكن من تحويل الكميات لأعداد صحيحة، نعرض رسالة خطأ
                 MessageBox.Show("الرجاء إدخال قيم صحيحة للكمية.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                // نمنع المستخدم من الخروج من الحقل حتى يصحح الخطأ
                 e.Cancel = true;
             }
         }
@@ -152,18 +265,21 @@ namespace InventoryOrder.Forms
         {
             try
             {
-                if (txtpurch.Text != "" || txtQTY.Text != "")
+                if (string.IsNullOrWhiteSpace(txtpurch.Text) || string.IsNullOrWhiteSpace(txtQTY.Text))
+                    return;
+
+                if (!TryParseMoney(txtpurch.Text, out double purch) || !int.TryParse(txtQTY.Text, out int qty))
                 {
-                    double purch = double.Parse(txtpurch.Text);
-                    int qty = int.Parse(txtQTY.Text);
-                    txtsell.Text = (purch + (purch * 0.14)).ToString();
-                    txttotal.Text = (purch * qty).ToString();
+                    MessageBox.Show("ادخل السعر والكمية بشكل صحيح", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    e.Cancel = true;
+                    return;
                 }
-                else
-                {
-                }
+
+                txtpurch.Text = FormatMoney(purch);
+                txtsell.Text = FormatMoney(purch + (purch * 0.14));
+                txttotal.Text = FormatMoney(purch * qty);
             }
-            catch (Exception ex)
+            catch
             {
                 MessageBox.Show("ادخل السعر", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }

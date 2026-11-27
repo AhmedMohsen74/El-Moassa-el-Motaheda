@@ -8,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Configuration;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
@@ -16,7 +16,7 @@ namespace InventoryOrder.Forms
     {
         Classes.CLS_Users bs = new Classes.CLS_Users();
 
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         bool check = false;
         Users user;
         string title = "المؤسسة المتحدة للتكيف";

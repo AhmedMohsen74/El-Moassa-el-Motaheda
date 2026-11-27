@@ -7,8 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
-using System.Configuration;
 using Microsoft.Reporting.WinForms;
 using System.Drawing.Printing;
 
@@ -16,7 +16,7 @@ namespace InventoryOrder.Forms
 {
     public partial class Reciept : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
 
         Cash cash;
         SqlDataReader dr;

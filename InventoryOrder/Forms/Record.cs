@@ -1,13 +1,13 @@
 ﻿using System;
-using System.Configuration;
 using System.Data.SqlClient;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
     public partial class Record : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         SqlDataReader dr;
         public Record()
         {

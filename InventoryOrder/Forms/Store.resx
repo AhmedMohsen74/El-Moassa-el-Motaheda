@@ -120,11 +120,11 @@
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="label1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAABGdBTUEAALGPC/xhBQAAAL5JREFUSEvt
-        lsENgyAYRhnDo4P04CgeOoAjOEgPjtARuhl9n+JBiSmhyH/hJV8M+MMLiEbXMMV735GB9KGrDghHIubQ
-        dS+ItFJJX7LCm6hdIl3QxHBT23sXQ9DEcLMnM9FKxYeoXSK/zwtF2hpR5xnvIDyIuT7JkpnHOmkKFJ/F
-        miCXcZ00BRVvYyLxRHQAU7KPKSK+PpknqNWBEk18jYq3MU1sJzZ7nXL4S2zzyawGwiauA0Izsc3vbaM8
-        zn0BwQ7C8ghEHaIAAAAASUVORK5CYII=
+        iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAABGdBTUEAALGPC/xhBQAAAKlJREFUSEvt
+        lsENwyAMADNGnh0kj4ySRwfoCB0kj46QEbrZRVadPKySVARwHz7JD4TwCWMQXRd4AvTACNzsXFWAiQ9P
+        O1cF3alIZxUvOi4RvfXtaHlrMVrfjpyplFd3Krx1XCLO+0VLI7Q54w0rBu7AKzMGmz/JF7EkyGWy+ZMc
+        iB/agL/EtqaION2ZBm2oEB8T4n8Qu12nHC6JfZ7MZoS4GZ5in+9tUIMVwQ7C8rulNE8AAAAASUVORK5C
+        YII=
 </value>
   </data>
   <metadata name="$this.Locked" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">

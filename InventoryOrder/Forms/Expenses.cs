@@ -1,17 +1,17 @@
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
     public partial class Expenses : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         string title = "المصروفات";
 
         public Expenses() : this(1)
@@ -289,13 +289,19 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
                         i,
                         dr["Expense_id"].ToString(),
                         dr["Expense_Name"].ToString(),
-                        price.ToString("#,##0.00"),
+                        FormatMoney(price),
                         date.ToString("dd/MM/yyyy"),
                         dr["Expense_Notes"].ToString(),
                         dr["AddedBy"].ToString());
                 }
             }
-            lblTotal.Text = total.ToString("#,##0.00");
+            lblTotal.Text = FormatMoney(total);
+        }
+
+        private static string FormatMoney(decimal value)
+        {
+            // نقطة للفاصل العشري + فاصلة للآلاف عشان مفيش لبس مع الـ 340 ألف
+            return value.ToString("#,##0.00", CultureInfo.InvariantCulture) + " ج.م";
         }
 
         private void btnExportSearch_Click(object sender, EventArgs e)

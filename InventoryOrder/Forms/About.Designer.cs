@@ -39,7 +39,19 @@ namespace InventoryOrder.Forms
             this.linkLabel2 = new System.Windows.Forms.LinkLabel();
             this.panel1 = new System.Windows.Forms.Panel();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.lblVersion = new System.Windows.Forms.Label();
             this.SuspendLayout();
+            // 
+            // lblVersion
+            // 
+            this.lblVersion.AutoSize = true;
+            this.lblVersion.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.lblVersion.ForeColor = System.Drawing.Color.DarkSlateGray;
+            this.lblVersion.Location = new System.Drawing.Point(28, 20);
+            this.lblVersion.Name = "lblVersion";
+            this.lblVersion.Size = new System.Drawing.Size(148, 25);
+            this.lblVersion.TabIndex = 31;
+            this.lblVersion.Text = "إصدار البرنامج: ";
             // 
             // label1
             // 
@@ -136,6 +148,7 @@ namespace InventoryOrder.Forms
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Control;
             this.ClientSize = new System.Drawing.Size(757, 353);
+            this.Controls.Add(this.lblVersion);
             this.Controls.Add(this.panel2);
             this.Controls.Add(this.panel1);
             this.Controls.Add(this.linkLabel2);
@@ -168,5 +181,6 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.LinkLabel linkLabel2;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Panel panel2;
+        private System.Windows.Forms.Label lblVersion;
     }
 }

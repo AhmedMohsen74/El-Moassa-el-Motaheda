@@ -7,15 +7,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
-using System.Configuration;
 using Microsoft.Reporting.WinForms;
 
 namespace InventoryOrder.Forms
 {
     public partial class Reports : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         SqlDataReader dr;
         string storecode;
         string name;

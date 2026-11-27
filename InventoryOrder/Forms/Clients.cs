@@ -7,8 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Data.SqlClient;
-using System.Configuration;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 
 namespace InventoryOrder.Forms
@@ -16,7 +16,7 @@ namespace InventoryOrder.Forms
     public partial class Clients : Form
     {
         Classes.CLS_Clients clients = new Classes.CLS_Clients();
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         string title = "المؤسسة المتحدة للتكيف";
         SqlDataReader dr;
         public static string Report_ID;
@@ -45,6 +45,12 @@ namespace InventoryOrder.Forms
 
         private void button3_Click(object sender, EventArgs e)
         {
+            if (!TryGetSelectedClient(out string reportId, out _))
+            {
+                MessageBox.Show("من فضلك اختر عميلًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (MessageBox.Show("هل تريد حذف العميل؟", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 using (SqlConnection con = new SqlConnection(CS))
@@ -53,12 +59,7 @@ namespace InventoryOrder.Forms
                     {
                         SqlCommand cmd = new SqlCommand("Sp_DeleteClient", con);
                         cmd.CommandType = CommandType.StoredProcedure;
-                        SqlParameter param = new SqlParameter();
-
-                        param = new SqlParameter("@ID", SqlDbType.Int);
-                        param.Value = dgvClients.CurrentRow.Cells[1].Value.ToString();
-
-                        cmd.Parameters.Add(param);
+                        cmd.Parameters.Add(new SqlParameter("@ID", SqlDbType.Int) { Value = reportId });
                         con.Open();
                         cmd.ExecuteNonQuery();
                         MessageBox.Show("تم الحذف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
@@ -68,22 +69,51 @@ namespace InventoryOrder.Forms
                     {
                         MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
-                    finally
-                    {
-                        con.Close();
-                    }
                 }
             }
         }
         private void button4_Click(object sender, EventArgs e)
         {
+            if (!TryGetSelectedClient(out string reportId, out string clientName))
+            {
+                MessageBox.Show("من فضلك اختر عميلًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             Forms.UpdateClients c = new Forms.UpdateClients(this);
-            c.txtCname.Text = this.dgvClients.CurrentRow.Cells[2].Value.ToString();
-            c.txtCReportNumb.Text = this.dgvClients.CurrentRow.Cells[1].Value.ToString();
-            c.Text = "تحديث بيانات العميل : " + this.dgvClients.CurrentRow.Cells[2].Value.ToString();
+            c.txtCname.Text = clientName;
+            c.txtCReportNumb.Text = reportId;
+            c.Text = "تحديث بيانات العميل : " + clientName;
             c.txtCReportNumb.ReadOnly = true;
             c.txtCname.Focus();
             c.ShowDialog();
+        }
+
+        private bool TryGetSelectedClient(out string reportId, out string clientName)
+        {
+            reportId = null;
+            clientName = null;
+
+            DataGridViewRow row = dgvClients.CurrentRow;
+            if (row == null || row.IsNewRow)
+            {
+                if (dgvClients.SelectedRows.Count > 0)
+                    row = dgvClients.SelectedRows[0];
+                else if (dgvClients.Rows.Count > 0)
+                    row = dgvClients.Rows[0];
+            }
+
+            if (row == null || row.Cells.Count < 3)
+                return false;
+
+            object idVal = row.Cells[1].Value;
+            object nameVal = row.Cells[2].Value;
+            if (idVal == null || nameVal == null)
+                return false;
+
+            reportId = idVal.ToString();
+            clientName = nameVal.ToString();
+            return !string.IsNullOrWhiteSpace(reportId);
         }
 
        #region method

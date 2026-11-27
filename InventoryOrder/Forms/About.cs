@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -23,16 +22,7 @@ namespace InventoryOrder.Forms
             }
             catch { }
 
-            var lblVersion = new Label
-            {
-                AutoSize = true,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                ForeColor = Color.DarkSlateGray,
-                Location = new Point(28, 20),
-                Text = "إصدار البرنامج: " + ver
-            };
-            Controls.Add(lblVersion);
-            lblVersion.BringToFront();
+            lblVersion.Text = "إصدار البرنامج: " + ver;
         }
 
         private void linkLabel2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

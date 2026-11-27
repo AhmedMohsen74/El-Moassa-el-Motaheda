@@ -30,21 +30,33 @@ namespace InventoryOrder.Forms
             pItems.Enabled = false;
             gbOrder.Enabled = false;
             btnLookUpProd.Enabled = false;
+            // تلميح الاختصارات في شريط العنوان
+            this.Text = "البيع السريع  |  F2 بحث  |  F5 تأكيد  |  Esc إلغاء  |  Enter بعد الباركود";
+
+            // مهم: الإضافة تتم بعد Enter فقط (مش أثناء الكتابة TextChanged)
+            txtBarcode.TextChanged -= txtBarcode_TextChanged;
+            txtBarcode.KeyDown -= txtBarcode_KeyDown;
+            txtBarcode.KeyDown += txtBarcode_KeyDown;
         }
 
         private void Cash_KeyDown(object sender, KeyEventArgs e)
         {
+            // Enter بيتعامل من txtBarcode / txtQty فقط عشان مفيش إضافة مزدوجة مع KeyPreview
             if (e.KeyCode == Keys.F2)
             {
                 e.Handled = true;
                 if (btnLookUpProd.Enabled)
                     btnLookUpProd_Click_1(sender, e);
+                else
+                    MessageBox.Show("ابدأ عملية البيع أولًا ثم استخدم F2 للبحث عن صنف", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (e.KeyCode == Keys.F5)
             {
                 e.Handled = true;
                 if (gbOrder.Enabled)
                     btnAddorder_Click(sender, e);
+                else
+                    MessageBox.Show("لا توجد عملية بيع مفتوحة للتأكيد", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (e.KeyCode == Keys.Escape)
             {
@@ -52,12 +64,51 @@ namespace InventoryOrder.Forms
                 if (btnCancel.Enabled)
                     btnCancel_Click_1(sender, e);
             }
-            else if (e.KeyCode == Keys.Enter && txtBarcode.Focused)
+        }
+
+        private void EnableBarcodeEntry()
+        {
+            txtBarcode.Enabled = true;
+            txtBarcode.ReadOnly = false;
+            txtQty.Enabled = true;
+            txtQty.ReadOnly = false;
+            if (string.IsNullOrWhiteSpace(txtQty.Text) || !int.TryParse(txtQty.Text, out int q) || q <= 0)
+                txtQty.Text = "1";
+            txtBarcode.Focus();
+            txtBarcode.SelectAll();
+        }
+
+        private void txtBarcode_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            ProcessBarcodeScan();
+        }
+
+        private void txtQty_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+
+            if (string.IsNullOrWhiteSpace(txtBarcode.Text))
             {
-                // TextChanged بيضيف تلقائي؛ Enter بس بيأكد التركيز
-                e.Handled = true;
-                e.SuppressKeyPress = true;
+                txtBarcode.Focus();
+                return;
             }
+
+            ProcessBarcodeScan();
+        }
+
+        private void txtQty_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            e.Handled = !char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar);
+        }
+
+        private void ResetQtyToDefault()
+        {
+            txtQty.Text = "1";
         }
 
         private void txtSearchprod_TextChanged(object sender, EventArgs e)
@@ -126,6 +177,7 @@ namespace InventoryOrder.Forms
                         gbCash.Enabled = true;
                         btnLookUpProd.Enabled = true;
                         pItems.Enabled = true;
+                        EnableBarcodeEntry();
 
                         lblCReport.Text = txtCReportNumb.Text;
                     }
@@ -158,6 +210,10 @@ namespace InventoryOrder.Forms
                     cn.Close();
                     MessageBox.Show("تم إلغاء العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadCart();
+                    txtBarcode.Clear();
+                    ResetQtyToDefault();
+                    if (pItems.Enabled)
+                        txtBarcode.Focus();
                 }
             }
         }
@@ -183,6 +239,7 @@ namespace InventoryOrder.Forms
                         btnAdd.Enabled = false;
                         txtCReportNumb.Enabled = false;
                         lblCReport.Text = txtCReportNumb.Text;
+                        EnableBarcodeEntry();
                     }
                     cn.Close();
                 }
@@ -269,12 +326,45 @@ namespace InventoryOrder.Forms
         }
         #endregion
 
-        public void AddToCart(int _pid, string _pcode, string _fatoracode, double _price, int _qty)
+        /// <param name="availableStock">كمية المخزون المتاحة لهذا الصف (ID/فاتورة) تحديدًا</param>
+        /// <returns>true لو الإضافة/التحديث تمت بنجاح</returns>
+        public bool AddToCart(int _pid, string _pcode, string _fatoracode, double _price, int _qty, int availableStock)
         {
+            if (_qty <= 0)
+            {
+                MessageBox.Show("الكمية يجب أن تكون أكبر من صفر", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
                 {
+                    // اقرأ الكمية الحقيقية من DB لهذا الصف فقط (أضمن من المتغير العام qty)
+                    cn.Open();
+                    cm = new SqlCommand(@"SELECT ISNULL(product_QTY,0)
+                                         FROM tblProduct
+                                         WHERE ID = @id
+                                           AND Product_id = @product_id
+                                           AND fatora_id = @fatora_id
+                                           AND f_status = 1
+                                           AND pf_status = 1", cn);
+                    cm.Parameters.AddWithValue("@id", _pid);
+                    cm.Parameters.AddWithValue("@product_id", _pcode);
+                    cm.Parameters.AddWithValue("@fatora_id", _fatoracode);
+                    object stockObj = cm.ExecuteScalar();
+                    cn.Close();
+
+                    if (stockObj == null || stockObj == DBNull.Value)
+                    {
+                        MessageBox.Show("الصنف غير متاح في هذه الفاتورة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
+
+                    int stockQty = Convert.ToInt32(stockObj);
+                    if (availableStock > 0 && availableStock < stockQty)
+                        stockQty = availableStock;
+
                     string id = "";
                     int cart_qty = 0;
                     bool found = false;
@@ -305,27 +395,30 @@ namespace InventoryOrder.Forms
 
                     if (found)
                     {
-                        if (qty < (_qty + cart_qty))
+                        if (stockQty < (_qty + cart_qty))
                         {
-                            MessageBox.Show("نفدت الكمية المتاحة: " + qty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            return;
+                            MessageBox.Show(
+                                "الكمية غير كافية لهذه الفاتورة.\nالمتاح: " + stockQty + " | في السلة: " + cart_qty + " | المطلوب إضافة: " + _qty,
+                                stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return false;
                         }
                         cn.Open();
-                        cm = new SqlCommand("UPDATE tblCash SET QTY = QTY + @qty WHERE Cash_id = @id", cn);
+                        cm = new SqlCommand("UPDATE tblCash SET QTY = QTY + @qty WHERE Cash_id = @id AND C_Status = 'Pending'", cn);
                         cm.Parameters.AddWithValue("@qty", _qty);
                         cm.Parameters.AddWithValue("@id", id);
                         cm.ExecuteNonQuery();
                         cn.Close();
-                        txtBarcode.SelectionStart = 0;
-                        txtBarcode.SelectionLength = txtBarcode.Text.Length;
                         LoadCart();
+                        return true;
                     }
                     else
                     {
-                        if (qty < _qty)
+                        if (stockQty < _qty)
                         {
-                            MessageBox.Show("لا يمكن الإضافة. الكمية المتبقية في المخزون: " + qty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            return;
+                            MessageBox.Show(
+                                "لا يمكن الإضافة. الكمية المتبقية في هذه الفاتورة: " + stockQty,
+                                stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return false;
                         }
                         cn.Open();
 
@@ -342,11 +435,13 @@ namespace InventoryOrder.Forms
                         cm.ExecuteNonQuery();
                         cn.Close();
                         LoadCart();
+                        return true;
                     }
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show(ex.Message, stitle);
+                    return false;
                 }
                 finally
                 {
@@ -359,8 +454,19 @@ namespace InventoryOrder.Forms
         {
         }
 
+        // متسابش يتنادى أثناء الكتابة — موجود للتوافق لو Designer مربوط قديم
         private void txtBarcode_TextChanged(object sender, EventArgs e)
         {
+        }
+
+        private void ProcessBarcodeScan()
+        {
+            if (!pItems.Enabled || !txtBarcode.Enabled)
+            {
+                MessageBox.Show("ابدأ عملية البيع أولًا (أدخل رقم العميل)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
@@ -368,13 +474,21 @@ namespace InventoryOrder.Forms
                     string barcode = txtBarcode.Text.Trim();
                     if (string.IsNullOrWhiteSpace(barcode)) return;
 
-                    // انتظر اكتمال مسح الباركود (معظم القارئات تنتهي بـ Enter؛ هنا نتجنب الضوضاء القصيرة)
-                    if (barcode.Length < 3) return;
-
                     int requestedQty;
-                    if (!int.TryParse(txtQty.Text, out requestedQty) || requestedQty <= 0)
+                    if (!int.TryParse((txtQty.Text ?? "").Trim(), out requestedQty) || requestedQty <= 0)
                     {
-                        MessageBox.Show("من فضلك أدخل كمية صحيحة قبل المسح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show("من فضلك أدخل كمية صحيحة قبل المسح (رقم أكبر من صفر)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtQty.Text = "1";
+                        txtQty.Focus();
+                        txtQty.SelectAll();
+                        return;
+                    }
+
+                    if (requestedQty > 9999)
+                    {
+                        MessageBox.Show("الكمية كبيرة جدًا. الحد الأقصى 9999", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtQty.Focus();
+                        txtQty.SelectAll();
                         return;
                     }
 
@@ -394,7 +508,8 @@ namespace InventoryOrder.Forms
 
                     if (dr.Read())
                     {
-                        qty = Convert.ToInt32(dr["product_QTY"]);
+                        int lotStock = Convert.ToInt32(dr["product_QTY"]);
+                        qty = lotStock;
                         int _pid = Convert.ToInt32(dr["ID"]);
                         string _pcode = dr["Product_id"].ToString();
                         string _fatoracode = dr["fatora_id"].ToString();
@@ -402,22 +517,36 @@ namespace InventoryOrder.Forms
                         dr.Close();
                         cn.Close();
 
-                        AddToCart(_pid, _pcode, _fatoracode, _price, requestedQty);
-                        txtBarcode.Clear();
-                        txtBarcode.Focus();
+                        if (AddToCart(_pid, _pcode, _fatoracode, _price, requestedQty, lotStock))
+                        {
+                            txtBarcode.Clear();
+                            ResetQtyToDefault();
+                            txtBarcode.Focus();
+                        }
                         return;
                     }
                     dr.Close();
 
-                    cm = new SqlCommand(@"SELECT ISNULL(SUM(product_QTY),0) FROM tblProduct
-                                          WHERE f_status = 1 AND pf_status = 1 AND Product_id = @barcode AND product_QTY > 0", cn);
+                    // المتاح الفعلي = مخزون - اللي في السلة المعلّقة لنفس الباركود
+                    cm = new SqlCommand(@"
+SELECT ISNULL((
+    SELECT SUM(product_QTY) FROM tblProduct
+    WHERE f_status = 1 AND pf_status = 1 AND Product_id = @barcode AND product_QTY > 0
+), 0)
+-
+ISNULL((
+    SELECT SUM(QTY) FROM tblCash
+    WHERE C_Status = 'Pending' AND transno = @transno AND product_id = @barcode
+), 0)", cn);
                     cm.Parameters.AddWithValue("@barcode", barcode);
+                    cm.Parameters.AddWithValue("@transno", lblTranNo.Text);
                     int totalAvailable = Convert.ToInt32(cm.ExecuteScalar());
+                    if (totalAvailable < 0) totalAvailable = 0;
 
                     if (totalAvailable <= 0)
                     {
                         cn.Close();
-                        MessageBox.Show("الباركود غير موجود أو بدون كمية: " + barcode, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show("الباركود غير موجود أو بدون كمية متاحة: " + barcode, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtBarcode.SelectAll();
                         return;
                     }
@@ -430,7 +559,7 @@ namespace InventoryOrder.Forms
                         return;
                     }
 
-                    // توزيع الكمية على عدة صفوف FIFO
+                    // توزيع الكمية على عدة صفوف FIFO — كل صف بكمية مخزونه هو
                     cm = new SqlCommand(@"SELECT ID, Product_id, fatora_id, Product_SellPrice, product_QTY
                                          FROM tblProduct
                                          WHERE f_status = 1 AND pf_status = 1 AND Product_id = @barcode AND product_QTY > 0
@@ -442,21 +571,41 @@ namespace InventoryOrder.Forms
                     cn.Close();
 
                     int remain = requestedQty;
+                    int added = 0;
                     foreach (DataRow row in lots.Rows)
                     {
                         if (remain <= 0) break;
                         int lotQty = Convert.ToInt32(row["product_QTY"]);
                         int take = Math.Min(lotQty, remain);
-                        AddToCart(
+                        if (take <= 0) continue;
+
+                        bool ok = AddToCart(
                             Convert.ToInt32(row["ID"]),
                             row["Product_id"].ToString(),
                             row["fatora_id"].ToString(),
                             Convert.ToDouble(row["Product_SellPrice"]),
-                            take);
-                        remain -= take;
+                            take,
+                            lotQty);
+                        if (ok)
+                        {
+                            remain -= take;
+                            added += take;
+                        }
+                    }
+
+                    if (added <= 0)
+                    {
+                        MessageBox.Show("تعذر إضافة الصنف للسلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    if (remain > 0)
+                    {
+                        MessageBox.Show("تم إضافة " + added + " فقط من أصل " + requestedQty + " (الكمية المتاحة أقل من المطلوب)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
 
                     txtBarcode.Clear();
+                    ResetQtyToDefault();
                     txtBarcode.Focus();
                 }
                 catch (Exception ex)
@@ -603,6 +752,10 @@ namespace InventoryOrder.Forms
                     MessageBox.Show("تمت العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     GetTranNo();
                     LoadCart();
+                    txtBarcode.Clear();
+                    ResetQtyToDefault();
+                    if (pItems.Enabled)
+                        txtBarcode.Focus();
                 }
                 catch (Exception ex)
                 {
@@ -628,6 +781,8 @@ namespace InventoryOrder.Forms
             txtCReportNumb.Enabled = true;
             btnLookUpProd.Enabled = false;
             btnAdd.Enabled = true;
+            txtBarcode.Clear();
+            ResetQtyToDefault();
         }
 
         private void btnPrintOrd_Click(object sender, EventArgs e)

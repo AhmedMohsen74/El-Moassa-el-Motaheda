@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Configuration;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
 
 namespace InventoryOrder.Forms
@@ -23,7 +23,7 @@ namespace InventoryOrder.Forms
             //this.dgvfatora.DataSource = getfatora.loadFatora();
             Loadfatora();
         }
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
 
         private void button2_Click(object sender, EventArgs e)
         {
@@ -129,30 +129,44 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    if (MessageBox.Show(".هل تريد حذف الفاتورة؟ مع العلم ان حذفها يترتب عليه حذف جميع الأصناف الخاصين بهذه الفاتورة", "حذف", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    if (MessageBox.Show("هل تريد حذف الفاتورة؟\nسيتم إخفاء جميع الأصناف التابعة لهذه الفاتورة.", "حذف فاتورة", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
-                        string query = " update tblFatora set f_status = 0 where Fatora_ID ='" + lblfatora.Text + "'";
-                        SqlCommand cmd = new SqlCommand(query, cn);
-                        cn.Open();
-                        cmd.ExecuteNonQuery();
-                        MessageBox.Show("تم الحذف بنجاح", "تمت", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+                        MessageBox.Show("تم إلغاء حذف الفاتورة", "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
 
-                        string query2 = "  update tblProduct set f_status = 0 where fatora_id = '" + lblfatora.Text + "'";
-                        SqlCommand cmd2 = new SqlCommand(query2, cn);
-                        cmd2.ExecuteNonQuery();
-                        cn.Close();
-                        Loadfatora();
-                        Classes.CLS_Products cs = new Classes.CLS_Products();
-                        cs.loadproducts();
-                    }
-                    else
+                    string fatId = lblfatora.Text;
+                    cn.Open();
+                    SqlTransaction tran = cn.BeginTransaction();
+                    try
                     {
-                        MessageBox.Show("تم الغاء عملية الحذف", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        SqlCommand cmd = new SqlCommand(
+                            "UPDATE tblFatora SET f_status = 0 WHERE Fatora_ID = @id", cn, tran);
+                        cmd.Parameters.AddWithValue("@id", fatId);
+                        cmd.ExecuteNonQuery();
+
+                        SqlCommand cmd2 = new SqlCommand(
+                            "UPDATE tblProduct SET f_status = 0 WHERE fatora_id = @id", cn, tran);
+                        cmd2.Parameters.AddWithValue("@id", fatId);
+                        cmd2.ExecuteNonQuery();
+
+                        tran.Commit();
                     }
+                    catch
+                    {
+                        try { tran.Rollback(); } catch { }
+                        throw;
+                    }
+
+                    AuditLog.Write("FatoraDelete", "Fatora", fatId, "حذف ناعم للفاتورة وأصنافها");
+                    MessageBox.Show("تم حذف الفاتورة بنجاح", "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Loadfatora();
+                    Classes.CLS_Products cs = new Classes.CLS_Products();
+                    cs.loadproducts();
                 }
                 catch(Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    MessageBox.Show("تعذر حذف الفاتورة:\n" + ex.Message, "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -10,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using Microsoft.Reporting.WinForms;
 
 
@@ -17,7 +17,7 @@ namespace InventoryOrder.Forms
 {
     public partial class DamgedSticker : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
 
         Damaged damge;
         public DamgedSticker(Damaged d)

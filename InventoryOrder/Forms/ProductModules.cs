@@ -7,15 +7,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
-using System.Configuration;
 
 namespace InventoryOrder.Forms
 {
     public partial class ProductModules : Form
     {
         public string state = "add";
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         public string fat_id;
         string title = "المؤسسة المتحدة للتكيف";
         public ProductModules(string fatora_ID)
@@ -331,33 +331,47 @@ namespace InventoryOrder.Forms
                         param[7].Value = txttotal.Text;
 
                         param[8] = new SqlParameter("@MinQty", SqlDbType.Int);
-                        param[8].Value = 5;
+                        param[8].Value = 2;
 
                         cmd.Parameters.AddRange(param);
                         cn.Open();
-                        cmd.ExecuteNonQuery();
-                        cn.Close();
-                        Classes.AuditLog.Write("ProductAdd", "Product", txtID.Text, "فاتورة: " + txtFatId.Text + " | كمية: " + txtQTY.Text);
-                        MessageBox.Show("تمت الإضافة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        SqlTransaction tran = cn.BeginTransaction();
+                        try
+                        {
+                            cmd.Transaction = tran;
+                            cmd.ExecuteNonQuery();
 
-                        string query2 = @"IF NOT EXISTS (
-                                              SELECT 1 FROM tblFatoraItem
-                                              WHERE Fatora_id = @Fatora_id AND Product_id = @Product_id
-                                          )
-                                          INSERT INTO tblFatoraItem(Fatora_id, Product_id)
-                                          VALUES(@Fatora_id, @Product_id)";
-                        SqlCommand cmd2 = new SqlCommand(query2, cn);
-                        cmd2.Parameters.AddWithValue("@Fatora_id", txtFatId.Text);
-                        cmd2.Parameters.AddWithValue("@Product_id", txtID.Text);
-                        cn.Open();
-                        cmd2.ExecuteNonQuery();
-                        cn.Close();
+                            string query2 = @"IF NOT EXISTS (
+                                                  SELECT 1 FROM tblFatoraItem
+                                                  WHERE Fatora_id = @Fatora_id AND Product_id = @Product_id
+                                              )
+                                              INSERT INTO tblFatoraItem(Fatora_id, Product_id)
+                                              VALUES(@Fatora_id, @Product_id)";
+                            SqlCommand cmd2 = new SqlCommand(query2, cn, tran);
+                            cmd2.Parameters.AddWithValue("@Fatora_id", txtFatId.Text);
+                            cmd2.Parameters.AddWithValue("@Product_id", txtID.Text);
+                            cmd2.ExecuteNonQuery();
+
+                            tran.Commit();
+                        }
+                        catch
+                        {
+                            try { tran.Rollback(); } catch { }
+                            throw;
+                        }
+                        finally
+                        {
+                            cn.Close();
+                        }
+
+                        AuditLog.Write("ProductAdd", "Product", txtID.Text, "فاتورة: " + txtFatId.Text + " | كمية: " + txtQTY.Text);
+                        MessageBox.Show("تمت إضافة المنتج بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         Clear();
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    MessageBox.Show("تعذر إضافة المنتج:\n" + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

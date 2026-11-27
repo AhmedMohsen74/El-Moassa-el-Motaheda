@@ -7,8 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
-using System.Configuration;
 
 namespace InventoryOrder.Forms
 {
@@ -24,7 +24,7 @@ namespace InventoryOrder.Forms
         private int prodid;
 
         string stitle = "المؤسسة المتحدة";
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
 
         private int qty;
         Cash cash;
@@ -234,9 +234,9 @@ namespace InventoryOrder.Forms
 */
 
 using System;
-using System.Configuration;
 using System.Data.SqlClient;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
@@ -250,7 +250,7 @@ namespace InventoryOrder.Forms
         private int qty; // الكمية المتاحة في المخزن
 
         string stitle = "المؤسسة المتحدة";
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
 
         Cash cash;
 

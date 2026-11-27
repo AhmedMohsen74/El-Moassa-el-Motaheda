@@ -16,7 +16,43 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             lblName.Text = Login.empname;
-            // Dashboard.ActiveForm()
+            KeyPreview = true;
+            KeyDown += Mainform_KeyDown;
+        }
+
+        private void Mainform_KeyDown(object sender, KeyEventArgs e)
+        {
+            // اختصارات رئيسية — تفتح الشاشات مباشرة
+            if (e.KeyCode == Keys.F2)
+            {
+                e.Handled = true;
+                صرفمنتجاتToolStripMenuItem1_Click(sender, e);
+            }
+            else if (e.KeyCode == Keys.F3)
+            {
+                e.Handled = true;
+                تقريرالأرباحToolStripMenuItem_Click(sender, e);
+            }
+            else if (e.KeyCode == Keys.F4)
+            {
+                e.Handled = true;
+                OpenExpenses(1);
+            }
+            else if (e.KeyCode == Keys.F5)
+            {
+                e.Handled = true;
+                RestoreDashboard();
+            }
+            else if (e.KeyCode == Keys.F6)
+            {
+                e.Handled = true;
+                اداToolStripMenuItem_Click(sender, e);
+            }
+            else if (e.KeyCode == Keys.F7)
+            {
+                e.Handled = true;
+                ادارةالمستخدمينToolStripMenuItem_Click(sender, e);
+            }
         }
         private Form activeForm = null;
         private Dashboard dashboardForm = null;
@@ -205,7 +241,7 @@ namespace InventoryOrder.Forms
 
         private void تسجيلالخروجToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("هل تريد تسجيل الخروج؟", "Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show("هل تريد تسجيل الخروج من البرنامج؟", "تسجيل الخروج", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 this.Hide();
                 Login f = new Login();
@@ -273,6 +309,35 @@ namespace InventoryOrder.Forms
         private void Mainform_Shown(object sender, EventArgs e)
         {
            dashboardToolStripMenuItem.PerformClick();
+           CheckLowStockAlert();
+        }
+
+        private void CheckLowStockAlert()
+        {
+            try
+            {
+                int count = 0;
+                if (activeForm is Dashboard)
+                    count = ((Dashboard)activeForm).GetLowStockCount();
+                else
+                {
+                    using (var tmp = new Dashboard())
+                        count = tmp.GetLowStockCount();
+                }
+
+                if (count > 0)
+                {
+                    MessageBox.Show(
+                        "تنبيه نقص مخزون:\nيوجد " + count + " صنف وصلت كميته للحد الأدنى أو أقل.\nراجع لوحة التنبيهات في الشاشة الرئيسية.",
+                        "تنبيه المخزون",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+            }
+            catch
+            {
+                // لا نمنع فتح البرنامج لو فشل التنبيه
+            }
         }
 
         private void Mainform_EnabledChanged(object sender, EventArgs e)

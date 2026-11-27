@@ -7,16 +7,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
 
-using System.Configuration;
 
 namespace InventoryOrder.Forms
 {
     public partial class Product : Form
     {
         Classes.CLS_Products bs = new Classes.CLS_Products();
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         SqlDataReader dr;
         string title = "المؤسسة المتحدة لتكيف";
         public Product()
@@ -57,14 +57,18 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    if (MessageBox.Show("هل تريد حذف المنتج المجدد؟", "حذف", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    if (MessageBox.Show("هل تريد حذف المنتج المحدد من هذه الفاتورة فقط؟\n(نفس الباركود في فواتير أخرى لن يتأثر)", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
-                        if (dgvProducts.CurrentRow == null) return;
+                        if (dgvProducts.CurrentRow == null)
+                        {
+                            MessageBox.Show("من فضلك اختر منتجًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
 
                         // Cells: 0=م، 1=رقم الفاتورة، 2=كود الصنف
                         string fatId = dgvProducts.CurrentRow.Cells[1].Value.ToString();
                         string prodId = dgvProducts.CurrentRow.Cells[2].Value.ToString();
-                        // حذف ناعم للصنف داخل الفاتورة المحددة فقط (نفس الباركود ممكن يكون في فواتير أخرى)
+                        // حذف ناعم للصنف داخل الفاتورة المحددة فقط
                         string query = @"UPDATE tblProduct
                                          SET pf_status = 0
                                          WHERE Product_id = @id
@@ -75,17 +79,23 @@ namespace InventoryOrder.Forms
                         cmd.Parameters.AddWithValue("@id", prodId);
                         cmd.Parameters.AddWithValue("@fatora_id", fatId);
 
-
                         cn.Open();
-                        cmd.ExecuteNonQuery();
-                        MessageBox.Show("تم حذف المنتج بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        // this.dgvProducts.DataSource = bs.loadproducts();
-                        loadprod();
+                        int affected = cmd.ExecuteNonQuery();
                         cn.Close();
+
+                        if (affected == 0)
+                        {
+                            MessageBox.Show("لم يتم حذف أي صف. ربما تم حذفه من قبل.", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+
+                        AuditLog.Write("ProductDelete", "Product", prodId, "فاتورة: " + fatId);
+                        MessageBox.Show("تم حذف المنتج من الفاتورة المحددة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        loadprod();
                     }
                     else
                     {
-                        MessageBox.Show("تم الغاء عملية الحذف","خطأ",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                        MessageBox.Show("تم إلغاء عملية الحذف", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
                 catch (Exception ex)

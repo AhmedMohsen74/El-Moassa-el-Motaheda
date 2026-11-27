@@ -7,15 +7,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
-using System.Configuration;
 
 namespace InventoryOrder.Forms
 {
     public partial class Users : Form
     {
         Classes.CLS_Users users = new Classes.CLS_Users();
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         string title = "المؤسسة المتحدة للتكيف";
         public Users()
         {

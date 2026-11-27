@@ -7,14 +7,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Data.SqlClient;
-using System.Configuration;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
     public partial class GenerateBackUP : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         SqlCommand cmd;
 
         public GenerateBackUP()

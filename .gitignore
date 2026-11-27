@@ -20,13 +20,16 @@ app.publish/
 packages/
 *.nupkg
 
-## Local DB files (keep .sql scripts)
+## Local DB data files + scripts (never push DB to Git)
 *.mdf
 *.ldf
 *.bak
+/DB/
+DB/
 
 ## Misc
 *.vsidx
 read.lock
 Thumbs.db
 Desktop.ini
+/InventoryOrder/Reports/Report18.rdlc

@@ -53,7 +53,7 @@ namespace InventoryOrder.Forms
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSave.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnSave.ForeColor = System.Drawing.Color.White;
-            this.btnSave.Location = new System.Drawing.Point(293, 302);
+            this.btnSave.Location = new System.Drawing.Point(284, 302);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(200, 52);
             this.btnSave.TabIndex = 38;
@@ -82,7 +82,7 @@ namespace InventoryOrder.Forms
             this.txtStName.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtStName.Location = new System.Drawing.Point(180, 51);
             this.txtStName.Name = "txtStName";
-            this.txtStName.Size = new System.Drawing.Size(543, 33);
+            this.txtStName.Size = new System.Drawing.Size(543, 34);
             this.txtStName.TabIndex = 36;
             // 
             // txtStoreCode
@@ -90,7 +90,7 @@ namespace InventoryOrder.Forms
             this.txtStoreCode.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtStoreCode.Location = new System.Drawing.Point(180, 111);
             this.txtStoreCode.Name = "txtStoreCode";
-            this.txtStoreCode.Size = new System.Drawing.Size(543, 33);
+            this.txtStoreCode.Size = new System.Drawing.Size(543, 34);
             this.txtStoreCode.TabIndex = 37;
             this.txtStoreCode.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtStoreCode_KeyPress);
             // 
@@ -143,7 +143,7 @@ namespace InventoryOrder.Forms
             this.txtStoreOwner.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtStoreOwner.Location = new System.Drawing.Point(180, 170);
             this.txtStoreOwner.Name = "txtStoreOwner";
-            this.txtStoreOwner.Size = new System.Drawing.Size(543, 33);
+            this.txtStoreOwner.Size = new System.Drawing.Size(543, 34);
             this.txtStoreOwner.TabIndex = 42;
             // 
             // txtStorePhone
@@ -151,7 +151,7 @@ namespace InventoryOrder.Forms
             this.txtStorePhone.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtStorePhone.Location = new System.Drawing.Point(180, 227);
             this.txtStorePhone.Name = "txtStorePhone";
-            this.txtStorePhone.Size = new System.Drawing.Size(543, 33);
+            this.txtStorePhone.Size = new System.Drawing.Size(543, 34);
             this.txtStorePhone.TabIndex = 43;
             // 
             // label4

@@ -1,27 +1,78 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Configuration;
-using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
     public partial class Login : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         SqlDataReader dr;
         public static string empname = "";
+
+        private static readonly Color BrandDark = Color.FromArgb(22, 36, 52);
+        private static readonly Color BrandMid = Color.FromArgb(32, 58, 86);
+        private static readonly Color Accent = Color.FromArgb(41, 128, 185);
 
         public Login()
         {
             InitializeComponent();
-            txtName.Focus();
+        }
+
+        private void CenterCard()
+        {
+            if (cardPanel == null || formPanel == null) return;
+            cardPanel.Left = Math.Max(20, (formPanel.ClientSize.Width - cardPanel.Width) / 2);
+            cardPanel.Top = Math.Max(40, (formPanel.ClientSize.Height - cardPanel.Height) / 2 - 10);
+            button4.Left = formPanel.ClientSize.Width - button4.Width - 14;
+            button4.Top = 10;
+        }
+
+        private void formPanel_Resize(object sender, EventArgs e)
+        {
+            CenterCard();
+        }
+
+        private void brandPanel_Resize(object sender, EventArgs e)
+        {
+            pictureBox1.Left = (brandPanel.Width - pictureBox1.Width) / 2;
+            lblBrandTitle.Left = (brandPanel.Width - lblBrandTitle.Width) / 2;
+            lblBrandSub.Left = (brandPanel.Width - lblBrandSub.Width) / 2;
+            lblBrandHint.Left = (brandPanel.Width - lblBrandHint.Width) / 2;
+            lblBrandHint.Top = Math.Max(500, brandPanel.Height - 55);
+        }
+
+        private void BrandPanel_Paint(object sender, PaintEventArgs e)
+        {
+            var r = brandPanel.ClientRectangle;
+            using (var brush = new LinearGradientBrush(r, BrandDark, BrandMid, LinearGradientMode.Vertical))
+                e.Graphics.FillRectangle(brush, r);
+
+            using (var pen = new Pen(Accent, 4))
+                e.Graphics.DrawLine(pen, r.Width - 2, 0, r.Width - 2, r.Height);
+
+            using (var b = new SolidBrush(Color.FromArgb(18, 255, 255, 255)))
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.FillEllipse(b, -80, -60, 220, 220);
+                e.Graphics.FillEllipse(b, r.Width - 140, r.Height - 160, 200, 200);
+            }
+        }
+
+        private void CardPanel_Paint(object sender, PaintEventArgs e)
+        {
+            // soft top highlight only — layout stays Designer-editable
+            using (var pen = new Pen(Color.FromArgb(40, 255, 255, 255), 2))
+                e.Graphics.DrawLine(pen, 1, 1, cardPanel.Width - 2, 1);
+        }
+
+        private void Login_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+                button4_Click(sender, e);
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -31,32 +82,29 @@ namespace InventoryOrder.Forms
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtName.Text) || string.IsNullOrWhiteSpace(txtPassword.Text))
+            {
+                MessageBox.Show("من فضلك أدخل اسم المستخدم وكلمة المرور", "تسجيل الدخول",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtName.Focus();
+                return;
+            }
+
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
                 {
-                    /*
-                     Create proc SP_Login
-                    @UserName varchar(100), @UserPW varchar(100),@Error varchar(max) OUTPUT
-                        as
-                    begin try
-                    select * from EmployeeTBL where
-                    empName=@empName AND empPassword=@empPassword
-                    END try
-                    begin catch
-                    Select @Error='Wrong Username or password'
-                    END CATCH
-                    */
-                    string query = "SELECT username,name FROM tbluser WHERE username ='" + txtName.Text + "' AND user_password ='" + txtPassword.Text + "'";
+                    string query = "SELECT username, name FROM tbluser WHERE username = @u AND user_password = @p";
                     SqlCommand cmd = new SqlCommand(query, cn);
+                    cmd.Parameters.AddWithValue("@u", txtName.Text.Trim());
+                    cmd.Parameters.AddWithValue("@p", txtPassword.Text);
                     cn.Open();
                     dr = cmd.ExecuteReader();
-                    dr.Read();
-                    if (dr.HasRows)
+                    if (dr.Read())
                     {
-                        //string quer = "SELECT name FROM tbluser WHERE username = '" + txtName.Text + "'";
                         empname = dr[1].ToString();
-                        MessageBox.Show(empname + " اهلا بك يا  " , "ACCESS GRANTED", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("أهلًا بك يا " + empname, "تم تسجيل الدخول",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         this.Hide();
                         Mainform main = new Mainform();
@@ -64,14 +112,18 @@ namespace InventoryOrder.Forms
                     }
                     else
                     {
-                        MessageBox.Show(".خطأ في تسجيل الدخول..الرجاء مراجعة البيانات", "ACCESS DENIED", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("اسم المستخدم أو كلمة المرور غير صحيحة", "فشل تسجيل الدخول",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        txtPassword.SelectAll();
+                        txtPassword.Focus();
                     }
-                    cn.Close();
                     dr.Close();
+                    cn.Close();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message); ;
+                    MessageBox.Show("تعذر الاتصال أو تسجيل الدخول:\n" + ex.Message, "خطأ",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -81,17 +133,9 @@ namespace InventoryOrder.Forms
             Application.Exit();
         }
 
-        private void label7_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void ShowPass_CheckedChanged(object sender, EventArgs e)
         {
-            if (ShowPass.Checked)
-                txtPassword.UseSystemPasswordChar = false;
-            else
-                txtPassword.UseSystemPasswordChar = true;
+            txtPassword.UseSystemPasswordChar = !ShowPass.Checked;
         }
 
         private void lblForgotPass_Click(object sender, EventArgs e)
@@ -102,11 +146,12 @@ namespace InventoryOrder.Forms
 
         private void Login_Load(object sender, EventArgs e)
         {
+            CenterCard();
         }
 
         private void button4_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("هل تريد إغلاق البرنامج؟", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show("هل تريد إغلاق البرنامج؟", "تأكيد", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 Application.Exit();
             }
@@ -121,18 +166,19 @@ namespace InventoryOrder.Forms
         {
             if (e.KeyChar == 13)
             {
+                e.Handled = true;
                 btnLogin.PerformClick();
             }
         }
 
-        private void panel2_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
         private void Login_Shown(object sender, EventArgs e)
         {
+            CenterCard();
             txtName.Focus();
+        }
+
+        private void label5_Click(object sender, EventArgs e)
+        {
 
         }
     }

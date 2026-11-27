@@ -7,14 +7,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
-using System.Configuration;
 
 namespace InventoryOrder.Forms
 {
     public partial class UpdateClients : Form
     {
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         bool check = false;
         Clients client;
         string title = "المؤسسة المتحدة للتكيف";

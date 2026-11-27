@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Configuration;
+using InventoryOrder.Classes;
 using System.Data.SqlClient;
 using System.IO;
 
@@ -28,7 +28,7 @@ namespace InventoryOrder.Forms
         //    }
         //    else
         //    {
-        //        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        //        string CS = Db.CS;
         //        using (SqlConnection con = new SqlConnection(CS))
         //        {
         //            SqlCommand cmd;
@@ -65,7 +65,7 @@ namespace InventoryOrder.Forms
 
                 await Task.Run(() =>
                 {
-                    string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+                    string CS = Db.CS;
 
                     using (SqlConnection con = new SqlConnection(CS))
                     {

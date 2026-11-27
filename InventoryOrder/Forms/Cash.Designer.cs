@@ -434,23 +434,27 @@ namespace InventoryOrder.Forms
             // txtQty
             // 
             this.txtQty.BackColor = System.Drawing.Color.White;
-            this.txtQty.Enabled = false;
+            this.txtQty.Enabled = true;
             this.txtQty.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtQty.Location = new System.Drawing.Point(22, 32);
+            this.txtQty.Location = new System.Drawing.Point(18, 32);
+            this.txtQty.MaxLength = 4;
             this.txtQty.Name = "txtQty";
-            this.txtQty.Size = new System.Drawing.Size(33, 34);
-            this.txtQty.TabIndex = 32;
+            this.txtQty.Size = new System.Drawing.Size(48, 34);
+            this.txtQty.TabIndex = 30;
             this.txtQty.Text = "1";
             this.txtQty.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.txtQty.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtQty_KeyDown);
+            this.txtQty.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtQty_KeyPress);
             // 
             // txtBarcode
             // 
             this.txtBarcode.BackColor = System.Drawing.Color.White;
-            this.txtBarcode.Enabled = false;
+            this.txtBarcode.Enabled = true;
             this.txtBarcode.Location = new System.Drawing.Point(75, 35);
             this.txtBarcode.Name = "txtBarcode";
             this.txtBarcode.Size = new System.Drawing.Size(247, 28);
             this.txtBarcode.TabIndex = 31;
+            this.txtBarcode.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtBarcode_KeyDown);
             // 
             // lblCReport
             // 
