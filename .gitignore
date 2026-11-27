@@ -1,0 +1,32 @@
+## Visual Studio / Cursor
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build / publish
+*.exe
+*.dll
+*.pdb
+*.cache
+*.application
+*.manifest
+app.publish/
+
+## NuGet
+packages/
+*.nupkg
+
+## Local DB files (keep .sql scripts)
+*.mdf
+*.ldf
+*.bak
+
+## Misc
+*.vsidx
+read.lock
+Thumbs.db
+Desktop.ini

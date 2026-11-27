@@ -239,7 +239,7 @@ namespace InventoryOrder.Forms
             this.linkLabel2.Size = new System.Drawing.Size(168, 31);
             this.linkLabel2.TabIndex = 25;
             this.linkLabel2.TabStop = true;
-            this.linkLabel2.Text = "01094245097";
+            this.linkLabel2.Text = "01123723324";
             this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
             // 
             // label3

@@ -69,8 +69,18 @@ namespace InventoryOrder.Forms
             {
                 int i = 0;
                 dgvfatora.Rows.Clear();
-                string query = "Select fat.Fatora_ID ,fat.Fatora_Date from tblFatora as fat where f_status=1 and Fatora_ID like '%" + txtfatoraSearch.Text + "%'";
+
+                // آخر فاتورة اتضافت تظهر الأول (حسب تاريخ الإضافة)
+                string query = @"Select fat.Fatora_ID,
+                                fat.Fatora_Date
+                         from tblFatora as fat
+                         where fat.f_status = 1 
+                           and fat.Fatora_ID like @search
+                         order by fat.Fatora_Date desc, fat.Fatora_ID desc";
+
                 SqlCommand cm = new SqlCommand(query, cn);
+                cm.Parameters.AddWithValue("@search", "%" + txtfatoraSearch.Text + "%");
+
                 cn.Open();
                 dr = cm.ExecuteReader();
                 while (dr.Read())
@@ -119,7 +129,7 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    if (MessageBox.Show("هل تريد حذف المنتج المجدد؟", "حذف", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    if (MessageBox.Show(".هل تريد حذف الفاتورة؟ مع العلم ان حذفها يترتب عليه حذف جميع الأصناف الخاصين بهذه الفاتورة", "حذف", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
                         string query = " update tblFatora set f_status = 0 where Fatora_ID ='" + lblfatora.Text + "'";
                         SqlCommand cmd = new SqlCommand(query, cn);

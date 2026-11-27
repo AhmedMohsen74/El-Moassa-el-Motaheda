@@ -136,16 +136,16 @@
   <data name="btnprintFatoras.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
-        EAAACxABrSO9dQAAAgJJREFUaEPtml1OwlAQhVlBCybY+mBuEbegcVmiJr5owqNL0Gd1BYpvbkTdiugM
-        TGEKd/Dn9rRV+JITkrnDnBl+Wu4NrbUg6vb34zQ7i5PsvBKRF3uKfTjtNHsjfVQr9yL24fgN8BL7cIqF
-        3RVW4AEkBAPiBSlqAPGCFDWAeEGKGkC8IEUNgr22tt1RnLqBvrHoojqOkOlFPXFv0uYysXNtSnzSBZoo
-        6nHU6ezF0vacv9B8Lvqp8ShtT+G3RiW8x4m7Ldxckt4NPT63E3ddiCNkeE17ysZ5n1HSO5T26dVP3Wm+
-        wIkSbhz0Kbmb9Zm6EwnzghuqAYYSbhxmn1UNwLV9kuUJVpzhWK0D5B6LkuUJVpzZDBAK1/ZJlidYcYZj
-        tQ4QymaAutkMUDebAepmfQdoytHirwegeCOOFkMGUIWrk9jPKGkAtXuCaO4l9jNKGUBCMFZ52QN8saXM
-        11gSgrHKi77geks5kPDSpn7MifqqoNYqHUD3QFeme4r5N/UMJY3yxVWSdBg+z0XRq/8g6XP4sIjPW3xP
-        0JJ0GD5PLW7ee7CVw28Nf76+e2UoG+2le4h33HGU9g4k7WfoohKCAfGCFDWAeEGKGkC8IEUNIF6QogYQ
-        L120cHMBSHuJfTi6aJUS+3DoOvzqM8CqxL8a8O6Iil7qGwtW2UXU3e2L/X+m1foEBGOnTc0CEXsAAAAA
-        SUVORK5CYII=
+        DwAACw8BkvkDpQAAAh9JREFUaEPlmE1OwzAQhXOCOEUqNgs0LuUKII5FoBIbkLrkCLAunICfHRcBrkJB
+        FklrT/JCFTzBwCe9TZ4989xUSews+w/k4+m+MnamtD0bRMbOXE+eozeFsa+Fse/Dip55jt40iw8jnqM3
+        YWG6lJXwArgXG5FeIkUBIr1EigJEeokUBYj0EikK+HavrW06UoZK/8XiF228dCIL9jJUumw87wpFVCht
+        H/0CKUpp+zAa7SmeP/sN4WspY++D8O7WeAPelKZF8HLRk+vC0FOh6ar54oks0Oszk13WOXM9OVz/+oZO
+        V6vTtAhWlxBK25v1XaATz6C5t4B5MCshYE5oRMbVbhMa41+vvdac0IhM3YMLjfGvO2BOaESGB28Liq47
+        YE5oRMb/e/hCY/zrtdeaExqJAXNCIzFgTmgkBswJjcSAOaGRGDAnNBID5oRGYsCc0EgMmBMaFakcLcKc
+        0KhI5WgR5oRGRbP4MOI5YE5oVISFW3ZRUSW8AO7FpqsXzPnVlrKraGy6erEtZbky2KZ+6Qb6T4WuorHx
+        e7En0y3c1DvceYs/GSmYJADv1yZl6I7Py9xhkTtv4YO5+LzY8H5cLnzrwVaNuzXu/7XpkyE2YeB1BrVD
+        x7mZHPDxG/FTC+Beb0SKAkR6iRQFiPQSKQoQ6SVSFCDSyy/a+PSNLPEFDCmeozeFoRdeXF7N/UBv3O6o
+        MPai+ekrJXuej3enPMef5AMEY6dN6IMZvgAAAABJRU5ErkJggg==
 </value>
   </data>
   <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">

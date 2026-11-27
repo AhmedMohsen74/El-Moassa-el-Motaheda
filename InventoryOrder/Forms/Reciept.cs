@@ -75,8 +75,16 @@ namespace InventoryOrder.Forms
                     SqlDataAdapter da = new SqlDataAdapter();
 
                     cn.Open();
-                    da.SelectCommand = new SqlCommand("SELECT c.Cash_id, c.transno, c.product_id,c.out_ClientReportnumb,c.price, c.QTY, c.sdate, c.total, c.C_Status, p.fatora_id, p.product_Name " +
-                        "FROM tblCash AS c INNER JOIN tblProduct AS p ON p.Product_id = c.product_id and c.fatora_id = p.fatora_id WHERE c.transno LIKE'" + cash.lblTranNo.Text + "'", cn);
+                    SqlCommand receptCmd = new SqlCommand(@"SELECT c.Cash_id, c.transno, c.product_id, c.out_ClientReportnumb,
+                                                                   c.price, c.QTY, c.sdate, c.total, c.C_Status, p.fatora_id, p.product_Name
+                                                            FROM tblCash AS c
+                                                            INNER JOIN tblProduct AS p
+                                                              ON c.ProductID = p.ID
+                                                             AND p.Product_id = c.product_id
+                                                             AND c.fatora_id = p.fatora_id
+                                                            WHERE c.transno = @transno", cn);
+                    receptCmd.Parameters.AddWithValue("@transno", cash.lblTranNo.Text);
+                    da.SelectCommand = receptCmd;
 
                     /*da.SelectCommand = new SqlCommand("SELECT c.Cash_id,c.ProductID, c.product_id,c.fatora_id,p.product_Name,c.price,c.QTY,c.total " +
                         "FROM tblCash AS c inner join tblProduct AS p ON c.product_id = p.Product_id and c.fatora_id= p.fatora_id and p.pf_status=1 and p.f_status=1" +

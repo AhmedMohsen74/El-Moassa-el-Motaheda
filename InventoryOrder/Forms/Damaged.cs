@@ -77,7 +77,7 @@ namespace InventoryOrder.Forms
         {
             if (txtProductid.Text == "" || txtReport.Text == "" || txtFatoraid.Text == "") 
             {
-                MessageBox.Show("ثم بإدخال بيانات","",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                MessageBox.Show("قم بإدخال بيانات","",MessageBoxButtons.OK,MessageBoxIcon.Error);
             }
             else
             {

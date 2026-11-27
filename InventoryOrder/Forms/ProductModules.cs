@@ -83,34 +83,7 @@ namespace InventoryOrder.Forms
         {
         }
 
-        private void txtID_Validated(object sender, EventArgs e)
-        {
 
-            //if (state == "add")
-            //{
-            //    Classes.CLS_Products bs = new Classes.CLS_Products();
-            //    DataTable dt = new DataTable();
-            //    dt = bs.veirfyproductID(txtID.Text);
-            //    if (dt.Rows.Count > 0)
-            //    {
-            //        MessageBox.Show("هذا المنتج قد تم اضافته مسبفا", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            //        txtID.Text = "";
-            //        txtpurch.Enabled = false;
-            //        txtQTY.Enabled = false;
-            //        txtpurch.Enabled = false;
-            //        txtsell.Enabled = false;
-            //        txttotal.Enabled = false;
-            //    }
-            //    else
-            //    {
-            //        txtpurch.Enabled = true;
-            //        txtQTY.Enabled = true;
-            //        txtpurch.Enabled = true;
-            //        txtsell.Enabled = true;
-            //        txttotal.Enabled = true;
-            //    }
-            //}
-        }
 
         private void txtID_TextChanged(object sender, EventArgs e)
         {
@@ -120,7 +93,26 @@ namespace InventoryOrder.Forms
 
         private void txtQTY_TextChanged(object sender, EventArgs e)
         {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(txtsell.Text) && !string.IsNullOrWhiteSpace(txtQTY.Text))
+                {
+                    double sell = double.Parse(txtsell.Text);
+                    int qty = int.Parse(txtQTY.Text);
+                    txttotal.Text = (sell * qty).ToString("0.00");
+                }
+                else
+                {
+                    txttotal.Clear();
+                }
+            }
+            catch
+            {
+                // تجاهل الأخطاء أثناء الكتابة
+            }
         }
+
+
 
         private void txtname_MouseClick(object sender, MouseEventArgs e)
         {
@@ -190,6 +182,40 @@ namespace InventoryOrder.Forms
             }
         }
 
+        private void txtID_KeyUp(object sender, KeyEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtID.Text))
+            {
+                txtname.Clear();
+                return;
+            }
+
+            using (SqlConnection cn = new SqlConnection(CS))
+            {
+                string query = @"SELECT TOP 1 product_Name 
+                         FROM tblProduct 
+                         WHERE Product_id = @pid";
+
+                SqlCommand cmd = new SqlCommand(query, cn);
+                cmd.Parameters.AddWithValue("@pid", txtID.Text);
+
+                cn.Open();
+                object result = cmd.ExecuteScalar();
+                cn.Close();
+
+                if (result != null)
+                {
+                    txtname.Text = result.ToString();
+                    txtname.ReadOnly = true;
+                }
+                else
+                {
+                    txtname.Clear();
+                    txtname.ReadOnly = false;
+                }
+            }
+        }
+
         private void txtFatId_TextChanged(object sender, EventArgs e)
         {
 
@@ -234,23 +260,22 @@ namespace InventoryOrder.Forms
         {
             try
             {
-                if (txtpurch.Text != "" || txtQTY.Text != "")
+                if (!string.IsNullOrWhiteSpace(txtpurch.Text) && !string.IsNullOrWhiteSpace(txtQTY.Text))
                 {
                     double purch = double.Parse(txtpurch.Text);
                     int qty = int.Parse(txtQTY.Text);
-                    txtsell.Text = (purch + (purch * 0.14)).ToString();
-                    txttotal.Text = (purch * qty).ToString();
+                    txtsell.Text = (purch + (purch * 0.14)).ToString("0.00");
+                    txttotal.Text = (purch * qty).ToString("0.00");
                 }
-                else 
+                else
                 {
-                    txtpurch.Text = "0";
-                    txtQTY.Text = "0";
                     txtsell.Clear();
                     txttotal.Clear();
                 }
             }
-            catch(Exception ex)
+            catch
             {
+                // تجاهل الأخطاء أثناء الكتابة
             }
         }
 
@@ -314,8 +339,15 @@ namespace InventoryOrder.Forms
                         cn.Close();
                         MessageBox.Show("تمت الاضافة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
 
-                        string query2 = "insert into tblFatoraItem(Fatora_id,Product_id)values(" + txtFatId.Text + "," + txtID.Text + ")";
+                        string query2 = @"IF NOT EXISTS (
+                                              SELECT 1 FROM tblFatoraItem
+                                              WHERE Fatora_id = @Fatora_id AND Product_id = @Product_id
+                                          )
+                                          INSERT INTO tblFatoraItem(Fatora_id, Product_id)
+                                          VALUES(@Fatora_id, @Product_id)";
                         SqlCommand cmd2 = new SqlCommand(query2, cn);
+                        cmd2.Parameters.AddWithValue("@Fatora_id", txtFatId.Text);
+                        cmd2.Parameters.AddWithValue("@Product_id", txtID.Text);
                         cn.Open();
                         cmd2.ExecuteNonQuery();
                         cn.Close();
@@ -333,5 +365,116 @@ namespace InventoryOrder.Forms
         {
             this.Hide();
         }
+
+
+        private void txtID_KeyUp_1(object sender, KeyEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtID.Text))
+            {
+                txtname.Clear();
+                txtname.ReadOnly = false;
+
+                txtpurch.Enabled = false;
+                txtQTY.Enabled = false;
+                txtsell.Enabled = false;
+                txttotal.Enabled = false;
+
+                return;
+            }
+
+            using (SqlConnection cn = new SqlConnection(CS))
+            {
+                cn.Open();
+
+                // ✅ منع التكرار في نفس الفاتورة
+                string checkQuery = @"SELECT COUNT(*) 
+                              FROM tblProduct 
+                              WHERE Product_id = @pid 
+                                AND fatora_id = @fid 
+                                AND pf_status = 1 
+                                AND f_status = 1";
+
+                SqlCommand checkCmd = new SqlCommand(checkQuery, cn);
+                checkCmd.Parameters.AddWithValue("@pid", txtID.Text);
+                checkCmd.Parameters.AddWithValue("@fid", txtFatId.Text);
+
+                int exists = (int)checkCmd.ExecuteScalar();
+
+                if (exists > 0)
+                {
+                    MessageBox.Show("هذا المنتج مضاف بالفعل في هذه الفاتورة", "خطأ",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                    txtID.Clear();
+                    txtname.Clear();
+
+                    txtpurch.Enabled = false;
+                    txtQTY.Enabled = false;
+                    txtsell.Enabled = false;
+                    txttotal.Enabled = false;
+
+                    cn.Close();
+                    return;
+                }
+
+                // ✅ جلب اسم المنتج
+                string fillQuery = @"SELECT TOP 1 product_Name 
+                             FROM tblProduct 
+                             WHERE Product_id = @pid";
+
+                SqlCommand fillCmd = new SqlCommand(fillQuery, cn);
+                fillCmd.Parameters.AddWithValue("@pid", txtID.Text);
+
+                object result = fillCmd.ExecuteScalar();
+
+                if (result != null)
+                {
+                    txtname.Text = result.ToString();
+                    txtname.ReadOnly = true;
+                    // ✅ فتح الحقول فورًا
+                    txtpurch.Enabled = true;
+                    txtQTY.Enabled = true;
+                    txtsell.Enabled = true;
+                    txttotal.Enabled = true;
+                }
+                else
+                {
+                    txtname.Clear();
+                    txtname.ReadOnly = false;
+                }
+
+
+
+                cn.Close();
+            }
+        }
+
+        private void txtsell_TextChanged_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtsell_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(txtsell.Text) && !string.IsNullOrWhiteSpace(txtQTY.Text))
+                {
+                    double sell = double.Parse(txtsell.Text);
+                    int qty = int.Parse(txtQTY.Text);
+                    txttotal.Text = (sell * qty).ToString("0.00");
+                }
+                else
+                {
+                    txttotal.Clear();
+                }
+            }
+            catch
+            {
+                // تجاهل الأخطاء أثناء الكتابة
+            }
+        }
+
+
     }
 }

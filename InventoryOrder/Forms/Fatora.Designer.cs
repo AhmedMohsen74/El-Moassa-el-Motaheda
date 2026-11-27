@@ -29,11 +29,11 @@ namespace InventoryOrder.Forms
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Fatora));
             this.panel3 = new System.Windows.Forms.Panel();
             this.label2 = new System.Windows.Forms.Label();
@@ -65,9 +65,8 @@ namespace InventoryOrder.Forms
             this.panel3.Controls.Add(this.button3);
             this.panel3.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel3.Location = new System.Drawing.Point(0, 0);
-            this.panel3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(1357, 125);
+            this.panel3.Size = new System.Drawing.Size(1163, 116);
             this.panel3.TabIndex = 11;
             this.panel3.Paint += new System.Windows.Forms.PaintEventHandler(this.panel3_Paint);
             // 
@@ -75,8 +74,7 @@ namespace InventoryOrder.Forms
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(44, 36);
-            this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label2.Location = new System.Drawing.Point(38, 33);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(92, 25);
             this.label2.TabIndex = 9;
@@ -87,8 +85,7 @@ namespace InventoryOrder.Forms
             this.lblfatora.AutoSize = true;
             this.lblfatora.Font = new System.Drawing.Font("Microsoft Sans Serif", 12.22642F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblfatora.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            this.lblfatora.Location = new System.Drawing.Point(25, 64);
-            this.lblfatora.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblfatora.Location = new System.Drawing.Point(21, 59);
             this.lblfatora.Name = "lblfatora";
             this.lblfatora.Size = new System.Drawing.Size(35, 24);
             this.lblfatora.TabIndex = 8;
@@ -96,11 +93,12 @@ namespace InventoryOrder.Forms
             // 
             // txtfatoraSearch
             // 
+            this.txtfatoraSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.txtfatoraSearch.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtfatoraSearch.Location = new System.Drawing.Point(202, 54);
-            this.txtfatoraSearch.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.txtfatoraSearch.Location = new System.Drawing.Point(173, 50);
             this.txtfatoraSearch.Name = "txtfatoraSearch";
-            this.txtfatoraSearch.Size = new System.Drawing.Size(558, 34);
+            this.txtfatoraSearch.Size = new System.Drawing.Size(479, 34);
             this.txtfatoraSearch.TabIndex = 7;
             this.txtfatoraSearch.TextChanged += new System.EventHandler(this.txtfatora_TextChanged);
             // 
@@ -108,8 +106,7 @@ namespace InventoryOrder.Forms
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(792, 52);
-            this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label1.Location = new System.Drawing.Point(679, 48);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(181, 31);
             this.label1.TabIndex = 6;
@@ -117,15 +114,15 @@ namespace InventoryOrder.Forms
             // 
             // button3
             // 
+            this.button3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.button3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
             this.button3.FlatAppearance.BorderSize = 0;
             this.button3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button3.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button3.ForeColor = System.Drawing.SystemColors.Control;
-            this.button3.Location = new System.Drawing.Point(1017, 36);
-            this.button3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.button3.Location = new System.Drawing.Point(872, 33);
             this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(188, 62);
+            this.button3.Size = new System.Drawing.Size(161, 58);
             this.button3.TabIndex = 5;
             this.button3.Text = "اضافة منتج";
             this.button3.UseVisualStyleBackColor = false;
@@ -135,48 +132,50 @@ namespace InventoryOrder.Forms
             // 
             this.dgvfatora.AllowUserToAddRows = false;
             this.dgvfatora.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.White;
-            this.dgvfatora.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.White;
+            this.dgvfatora.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle6;
+            this.dgvfatora.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvfatora.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvfatora.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvfatora.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
             this.dgvfatora.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvfatora.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.Column3,
             this.Column1,
             this.Column2,
             this.View});
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle5.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvfatora.DefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle10.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle10.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle10.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle10.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle10.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvfatora.DefaultCellStyle = dataGridViewCellStyle10;
             this.dgvfatora.EnableHeadersVisualStyles = false;
-            this.dgvfatora.Location = new System.Drawing.Point(8, 37);
-            this.dgvfatora.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.dgvfatora.Location = new System.Drawing.Point(7, 34);
             this.dgvfatora.Name = "dgvfatora";
             this.dgvfatora.ReadOnly = true;
             this.dgvfatora.RowHeadersWidth = 45;
             this.dgvfatora.RowTemplate.Height = 37;
             this.dgvfatora.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvfatora.Size = new System.Drawing.Size(1349, 410);
+            this.dgvfatora.Size = new System.Drawing.Size(1156, 381);
             this.dgvfatora.TabIndex = 3;
             this.dgvfatora.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvfatora_CellContentClick);
             this.dgvfatora.SelectionChanged += new System.EventHandler(this.dgvfatora_SelectionChanged);
             // 
             // Column3
             // 
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
-            this.Column3.DefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.White;
+            this.Column3.DefaultCellStyle = dataGridViewCellStyle8;
             this.Column3.HeaderText = "ID";
             this.Column3.MinimumWidth = 6;
             this.Column3.Name = "Column3";
@@ -202,11 +201,11 @@ namespace InventoryOrder.Forms
             // View
             // 
             this.View.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.Silver;
-            this.View.DefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.Silver;
+            this.View.DefaultCellStyle = dataGridViewCellStyle9;
             this.View.HeaderText = "";
             this.View.MinimumWidth = 6;
             this.View.Name = "View";
@@ -221,42 +220,39 @@ namespace InventoryOrder.Forms
             this.groupBox2.Controls.Add(this.btnprintFatoras);
             this.groupBox2.Controls.Add(this.btnDelfatora);
             this.groupBox2.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox2.Location = new System.Drawing.Point(8, 590);
-            this.groupBox2.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.groupBox2.Location = new System.Drawing.Point(7, 548);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.groupBox2.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.groupBox2.Size = new System.Drawing.Size(1349, 127);
+            this.groupBox2.Size = new System.Drawing.Size(1156, 118);
             this.groupBox2.TabIndex = 17;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "العمليات المتااحة:";
             // 
             // btnprintFatoras
             // 
+            this.btnprintFatoras.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnprintFatoras.FlatAppearance.BorderSize = 0;
             this.btnprintFatoras.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnprintFatoras.Font = new System.Drawing.Font("Century Gothic", 18.33962F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnprintFatoras.Image = ((System.Drawing.Image)(resources.GetObject("btnprintFatoras.Image")));
-            this.btnprintFatoras.Location = new System.Drawing.Point(709, 37);
-            this.btnprintFatoras.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.btnprintFatoras.Location = new System.Drawing.Point(608, 34);
             this.btnprintFatoras.Name = "btnprintFatoras";
-            this.btnprintFatoras.Size = new System.Drawing.Size(258, 94);
+            this.btnprintFatoras.Size = new System.Drawing.Size(221, 87);
             this.btnprintFatoras.TabIndex = 11;
             this.btnprintFatoras.UseVisualStyleBackColor = true;
             this.btnprintFatoras.Click += new System.EventHandler(this.btnprintFatoras_Click);
             // 
             // btnDelfatora
             // 
+            this.btnDelfatora.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.btnDelfatora.BackColor = System.Drawing.Color.Maroon;
-            this.btnDelfatora.Enabled = false;
             this.btnDelfatora.FlatAppearance.BorderSize = 0;
             this.btnDelfatora.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDelfatora.Font = new System.Drawing.Font("Century Gothic", 18.33962F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnDelfatora.ForeColor = System.Drawing.SystemColors.Control;
-            this.btnDelfatora.Location = new System.Drawing.Point(331, 37);
-            this.btnDelfatora.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.btnDelfatora.Location = new System.Drawing.Point(284, 34);
             this.btnDelfatora.Name = "btnDelfatora";
-            this.btnDelfatora.Size = new System.Drawing.Size(268, 83);
+            this.btnDelfatora.Size = new System.Drawing.Size(230, 77);
             this.btnDelfatora.TabIndex = 7;
             this.btnDelfatora.Text = "حذف فاتورة";
             this.btnDelfatora.UseVisualStyleBackColor = false;
@@ -266,26 +262,23 @@ namespace InventoryOrder.Forms
             // 
             this.groupBox1.Controls.Add(this.dgvfatora);
             this.groupBox1.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.Location = new System.Drawing.Point(0, 131);
-            this.groupBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.groupBox1.Location = new System.Drawing.Point(0, 122);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.groupBox1.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.groupBox1.Size = new System.Drawing.Size(1357, 453);
+            this.groupBox1.Size = new System.Drawing.Size(1163, 421);
             this.groupBox1.TabIndex = 16;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "لائحة الفواتير";
             // 
             // Fatora
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 14F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1357, 729);
+            this.ClientSize = new System.Drawing.Size(1163, 677);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.panel3);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.Name = "Fatora";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = true;

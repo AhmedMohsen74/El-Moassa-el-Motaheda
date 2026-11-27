@@ -1,14 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Data.SqlClient;
 using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms;
 
 namespace InventoryOrder.Forms
 {
@@ -27,59 +22,46 @@ namespace InventoryOrder.Forms
         public Cash()
         {
             InitializeComponent();
-            //date.Text= DateTime.Now.ToString("dd-MM-yyyy");
             GetTranNo();
             date.Text = DateTime.Now.ToShortDateString();
             gbCash.Enabled = false;
             pItems.Enabled = false;
             gbOrder.Enabled = false;
             btnLookUpProd.Enabled = false;
-
         }
 
         private void txtSearchprod_TextChanged(object sender, EventArgs e)
         {
-            
         }
+
         public void GetTranNo()
         {
-            using (SqlConnection cn = new SqlConnection(CS)) 
+            using (SqlConnection cn = new SqlConnection(CS))
             {
-                //try
-                //{
-                    string sdate = DateTime.Now.ToString("yyyyMMdd");
-                    int count;
-                    string transno;
-                    cn.Open();
-                    cm = new SqlCommand("SELECT TOP 1 transno FROM tblCash WHERE transno LIKE '" + sdate + "%' ORDER BY Cash_id desc", cn);
-                    dr = cm.ExecuteReader();
-                    dr.Read();
-                    if (dr.HasRows)
-                    {
-                        transno = dr[0].ToString();
-                        count = int.Parse(transno.Substring(8, 4));
-                        lblTranNo.Text = sdate + (count + 1);
-                    }
-                    else
-                    {
-                        transno = sdate + "1001";
-                        lblTranNo.Text = transno;
-                    }
-                    dr.Close();
-                    cn.Close();
-                //}
-                //catch (Exception ex)
-                //{
-
-                //    cn.Close();
-                //    MessageBox.Show(ex.Message, stitle);
-                //}
-                //finally
-                //{
-                //    cn.Close();
-                //}
+                string sdate = DateTime.Now.ToString("yyyyMMdd");
+                int count;
+                string transno;
+                cn.Open();
+                cm = new SqlCommand("SELECT TOP 1 transno FROM tblCash WHERE transno LIKE @prefix ORDER BY Cash_id DESC", cn);
+                cm.Parameters.AddWithValue("@prefix", sdate + "%");
+                dr = cm.ExecuteReader();
+                dr.Read();
+                if (dr.HasRows)
+                {
+                    transno = dr[0].ToString();
+                    count = int.Parse(transno.Substring(8, 4));
+                    lblTranNo.Text = sdate + (count + 1);
+                }
+                else
+                {
+                    transno = sdate + "1001";
+                    lblTranNo.Text = transno;
+                }
+                dr.Close();
+                cn.Close();
             }
         }
+
         private void btnAdd_Click(object sender, EventArgs e)
         {
             using (SqlConnection cn = new SqlConnection(CS))
@@ -107,7 +89,7 @@ namespace InventoryOrder.Forms
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
-                        MessageBox.Show("تمت إضافة العميل بنجاح","تمت",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                        MessageBox.Show("تمت إضافة العميل بنجاح", "تمت", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         txtCname.Enabled = false;
                         txtCReportNumb.Enabled = false;
                         btnAdd.Enabled = false;
@@ -120,7 +102,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                   MessageBox.Show(ex.Message);
+                    MessageBox.Show(ex.Message);
                 }
                 finally
                 {
@@ -131,8 +113,6 @@ namespace InventoryOrder.Forms
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
-            
-
         }
 
         private void btncanOrder_Click(object sender, EventArgs e)
@@ -142,7 +122,8 @@ namespace InventoryOrder.Forms
                 if (MessageBox.Show("هل تريد إلغاء هذه العملية؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     cn.Open();
-                    cm = new SqlCommand("Delete from tblCash where transno like'" + lblTranNo.Text + "'", cn);
+                    cm = new SqlCommand("DELETE FROM tblCash WHERE transno = @transno AND C_Status = 'Pending'", cn);
+                    cm.Parameters.AddWithValue("@transno", lblTranNo.Text);
                     cm.ExecuteNonQuery();
                     cn.Close();
                     MessageBox.Show("تم إلغاء العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -153,7 +134,7 @@ namespace InventoryOrder.Forms
 
         private void txtCReportNumb_TextChanged(object sender, EventArgs e)
         {
-            using (SqlConnection cn = new SqlConnection(CS)) 
+            using (SqlConnection cn = new SqlConnection(CS))
             {
                 cn.Open();
                 if (txtCReportNumb.Text != "")
@@ -162,7 +143,7 @@ namespace InventoryOrder.Forms
                     SqlCommand cmd = new SqlCommand(query, cn);
                     cmd.Parameters.AddWithValue("@out_ClientReportnumb", txtCReportNumb.Text);
                     SqlDataReader dr = cmd.ExecuteReader();
-                    while(dr.Read())
+                    while (dr.Read())
                     {
                         txtCname.Text = dr.GetValue(1).ToString();
                         txtCname.ReadOnly = true;
@@ -193,7 +174,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message,stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -210,52 +191,38 @@ namespace InventoryOrder.Forms
                     dgvCash.Rows.Clear();
                     cn.Open();
 
-                //string query = "SELECT c.id, c.pcode," +
-                //    " p.pdesc, c.price, c.qty, c.disc," +
-                //    " c.total FROM tbCart AS c " +
-                //    "INNER JOIN tbProduct AS p ON c.pcode=p.pcode " +
-                //    "WHERE c.transno LIKE @transno and c.status LIKE 'Pending'";
+                    string query = @"SELECT c.Cash_id, c.ProductID, c.product_id, c.fatora_id, p.product_Name, c.price, c.QTY, c.total
+                                     FROM tblCash AS c
+                                     INNER JOIN tblProduct AS p
+                                       ON c.ProductID = p.ID
+                                      AND c.product_id = p.Product_id
+                                      AND c.fatora_id = p.fatora_id
+                                      AND p.pf_status = 1
+                                      AND p.f_status = 1
+                                     WHERE c.transno = @transno
+                                       AND c.C_Status = 'Pending'";
 
-
-                //string query = " SELECT c.Cash_id, c.product_id,c.fatora_id,p.product_Name,c.price,c.QTY,c.total " +
-                //        "FROM tblCash AS c inner join tblProduct AS p ON c.ProductID = p.ID " +
-                //        "WHERE c.transno LIKE @transno and c.C_Status LIKE 'Pending'";
-
-
-                //string query = " SELECT c.Cash_id,c.ProductID, c.product_id,c.fatora_id,p.product_Name,c.price,c.QTY,c.total " +
-                //        "FROM tblCash AS c , tblProduct AS p  " +
-                //        "WHERE   c.product_id = p.Product_id and c.transno LIKE @transno and c.C_Status LIKE 'Pending'";
-
-
-                string query = " SELECT c.Cash_id,c.ProductID, c.product_id,c.fatora_id,p.product_Name,c.price,c.QTY,c.total " +
-                        "FROM tblCash AS c inner join tblProduct AS p ON c.product_id = p.Product_id and" +
-                        " c.fatora_id= p.fatora_id and p.pf_status=1 and p.f_status=1" +
-                        "WHERE c.transno LIKE @transno and c.C_Status LIKE 'Pending'";
-
-                cm = new SqlCommand(query, cn);
+                    cm = new SqlCommand(query, cn);
                     cm.Parameters.AddWithValue("@transno", lblTranNo.Text);
 
-                dr = cm.ExecuteReader();
+                    dr = cm.ExecuteReader();
 
-                while (dr.Read())
+                    while (dr.Read())
                     {
-                    //  double totalRow = Convert.ToDouble(dr["price"].ToString()) * Convert.ToDouble(dr["QTY"].ToString());
-                    i++;
-                    total += Convert.ToDouble(dr["total"].ToString());
-                    //total += totalRow; 
-                    dgvCash.Rows.Add(i,
-                            dr["Cash_id"].ToString(),
-                            dr["ProductID"].ToString(),
-                            dr["fatora_id"].ToString(),
-                            dr["product_id"].ToString(),
-                            dr["product_Name"].ToString(),
-                            dr["price"].ToString(), 
-                            dr["QTY"].ToString(),
-                            double.Parse(dr["total"].ToString()).ToString("#,##0.00"));
-                            //double.Parse(totalRow.ToString("#,##0.00")));
+                        i++;
+                        total += Convert.ToDouble(dr["total"].ToString());
+                        dgvCash.Rows.Add(i,
+                                dr["Cash_id"].ToString(),
+                                dr["ProductID"].ToString(),
+                                dr["fatora_id"].ToString(),
+                                dr["product_id"].ToString(),
+                                dr["product_Name"].ToString(),
+                                dr["price"].ToString(),
+                                dr["QTY"].ToString(),
+                                double.Parse(dr["total"].ToString()).ToString("#,##0.00"));
                         hascart = true;
-                }
-                dr.Close();
+                    }
+                    dr.Close();
                     cn.Close();
                     lbltotal.Text = total.ToString("#,##0.00");
                     if (hascart) { gbOrder.Enabled = true; }
@@ -273,7 +240,7 @@ namespace InventoryOrder.Forms
         }
         #endregion
 
-        public void AddToCart(int _pid, string _pcode,string _fatoracode, double _price, int _qty)
+        public void AddToCart(int _pid, string _pcode, string _fatoracode, double _price, int _qty)
         {
             using (SqlConnection cn = new SqlConnection(CS))
             {
@@ -283,7 +250,14 @@ namespace InventoryOrder.Forms
                     int cart_qty = 0;
                     bool found = false;
                     cn.Open();
-                    cm = new SqlCommand(" SELECT * FROM tblCash WHERE transno=@transno AND out_ClientReportnumb=@out_ClientReportnumb AND product_id = @product_id AND ProductID = @ProductID", cn);
+                    cm = new SqlCommand(@"SELECT Cash_id, QTY
+                                         FROM tblCash
+                                         WHERE transno = @transno
+                                           AND out_ClientReportnumb = @out_ClientReportnumb
+                                           AND product_id = @product_id
+                                           AND ProductID = @ProductID
+                                           AND fatora_id = @fatora_id
+                                           AND C_Status = 'Pending'", cn);
                     cm.Parameters.AddWithValue("@out_ClientReportnumb", lblCReport.Text);
                     cm.Parameters.AddWithValue("@fatora_id", _fatoracode);
                     cm.Parameters.AddWithValue("@product_id", _pcode);
@@ -291,27 +265,27 @@ namespace InventoryOrder.Forms
                     cm.Parameters.AddWithValue("@transno", lblTranNo.Text);
 
                     dr = cm.ExecuteReader();
-                    dr.Read();
-                    if (dr.HasRows)
+                    if (dr.Read())
                     {
                         id = dr["Cash_id"].ToString();
                         cart_qty = int.Parse(dr["QTY"].ToString());
                         found = true;
                     }
-                    else found = false;
                     dr.Close();
                     cn.Close();
 
                     if (found)
                     {
-                        if (qty < (int.Parse(txtQty.Text) + cart_qty))
+                        if (qty < (_qty + cart_qty))
                         {
                             MessageBox.Show("نفذت الكمية " + qty, "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
                         cn.Open();
-                        cm = new SqlCommand("Update tblCash set QTY = (QTY + " + _qty + ")Where Cash_id= '" + id + "'", cn);
-                        cm.ExecuteReader();
+                        cm = new SqlCommand("UPDATE tblCash SET QTY = QTY + @qty WHERE Cash_id = @id", cn);
+                        cm.Parameters.AddWithValue("@qty", _qty);
+                        cm.Parameters.AddWithValue("@id", id);
+                        cm.ExecuteNonQuery();
                         cn.Close();
                         txtBarcode.SelectionStart = 0;
                         txtBarcode.SelectionLength = txtBarcode.Text.Length;
@@ -319,14 +293,15 @@ namespace InventoryOrder.Forms
                     }
                     else
                     {
-                        if (qty < (int.Parse(txtQty.Text) + cart_qty))
+                        if (qty < _qty)
                         {
                             MessageBox.Show("غير قادر على التقديم. الكمية المتبقية في متناول اليد " + qty, "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
                         cn.Open();
 
-                        cm = new SqlCommand("INSERT INTO tblCash(out_ClientReportnumb, transno, product_id,ProductID, price, QTY , sdate, fatora_id)VALUES(@out_ClientReportnumb,@transno, @product_id,@ProductID, @price, @QTY, @sdate, @fatora_id)", cn);
+                        cm = new SqlCommand(@"INSERT INTO tblCash(out_ClientReportnumb, transno, product_id, ProductID, price, QTY, sdate, fatora_id)
+                                              VALUES(@out_ClientReportnumb, @transno, @product_id, @ProductID, @price, @QTY, @sdate, @fatora_id)", cn);
                         cm.Parameters.AddWithValue("@out_ClientReportnumb", lblCReport.Text);
                         cm.Parameters.AddWithValue("@transno", lblTranNo.Text);
                         cm.Parameters.AddWithValue("@product_id", _pcode);
@@ -353,7 +328,6 @@ namespace InventoryOrder.Forms
 
         private void btnLookUpProd_Click(object sender, EventArgs e)
         {
-           
         }
 
         private void txtBarcode_TextChanged(object sender, EventArgs e)
@@ -362,35 +336,58 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    if (txtBarcode.Text == string.Empty) return;
-                    else
+                    if (string.IsNullOrWhiteSpace(txtBarcode.Text)) return;
+
+                    int requestedQty;
+                    if (!int.TryParse(txtQty.Text, out requestedQty) || requestedQty <= 0)
                     {
-                        int _pid;
-                        string _pcode;
-                        double _price;
-                        int _qty;
-                        string _fatoracode;
-                        cn.Open();
-                        string query = "SELECT * FROM tblProduct WHERE f_status = 1 AND pf_status = 1 AND Product_id LIKE '" + txtBarcode.Text + "'";
-                        cm = new SqlCommand(query, cn);
-                        dr = cm.ExecuteReader();
-                        dr.Read();
-                        if (dr.HasRows)
-                        {
-                            qty = int.Parse(dr["product_QTY"].ToString());
-                            _pcode = dr["Product_id"].ToString();
-                            _pid = int.Parse(dr["ProductID"].ToString());
-                            _fatoracode = dr["fatora_id"].ToString();
-                            _price = double.Parse(dr["Product_SellPrice"].ToString());
-                            _qty = int.Parse(txtQty.Text);
-                            dr.Close();
-                            cn.Close();
-                            //insert to tbCart
-                            AddToCart(_pid, _pcode, _fatoracode, _price, _qty);
-                            txtBarcode.Text = "";
-                        }
+                        MessageBox.Show("من فضلك أدخل كمية صحيحة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // نفس الباركود ممكن يكون في أكتر من فاتورة:
+                    // ناخد أقدم صف (FIFO حسب ID) اللي فيه كمية كافية
+                    cn.Open();
+                    string query = @"SELECT TOP 1 ID, Product_id, fatora_id, Product_SellPrice, product_QTY
+                                     FROM tblProduct
+                                     WHERE f_status = 1
+                                       AND pf_status = 1
+                                       AND Product_id = @barcode
+                                       AND product_QTY >= @needQty
+                                     ORDER BY ID ASC";
+                    cm = new SqlCommand(query, cn);
+                    cm.Parameters.AddWithValue("@barcode", txtBarcode.Text.Trim());
+                    cm.Parameters.AddWithValue("@needQty", requestedQty);
+                    dr = cm.ExecuteReader();
+
+                    if (dr.Read())
+                    {
+                        qty = Convert.ToInt32(dr["product_QTY"]);
+                        int _pid = Convert.ToInt32(dr["ID"]);
+                        string _pcode = dr["Product_id"].ToString();
+                        string _fatoracode = dr["fatora_id"].ToString();
+                        double _price = Convert.ToDouble(dr["Product_SellPrice"]);
                         dr.Close();
                         cn.Close();
+
+                        AddToCart(_pid, _pcode, _fatoracode, _price, requestedQty);
+                        txtBarcode.Text = "";
+                    }
+                    else
+                    {
+                        dr.Close();
+
+                        // لو مفيش صف فيه كمية كافية، نشوف هل الباركود موجود أصلًا
+                        cm = new SqlCommand(@"SELECT COUNT(*) FROM tblProduct
+                                              WHERE f_status = 1 AND pf_status = 1 AND Product_id = @barcode AND product_QTY > 0", cn);
+                        cm.Parameters.AddWithValue("@barcode", txtBarcode.Text.Trim());
+                        int availableRows = Convert.ToInt32(cm.ExecuteScalar());
+                        cn.Close();
+
+                        if (availableRows > 0)
+                        {
+                            MessageBox.Show("الكمية غير كافية في صف واحد. استخدم البحث لاختيار الفاتورة المناسبة أو قلل الكمية.", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -407,35 +404,37 @@ namespace InventoryOrder.Forms
 
         private void dgvCash_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
+            if (e.RowIndex < 0) return;
             string colName = dgvCash.Columns[e.ColumnIndex].Name;
 
-
-            using (SqlConnection cn = new SqlConnection())
+            if (colName == "Delete")
             {
-                DAL.DataAccessLayer d = new DAL.DataAccessLayer();
-
-                if (colName == "Delete")
+                if (MessageBox.Show("Remove this item", "Remove item", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
-                    if (MessageBox.Show("Remove this item", "Remove item", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    using (SqlConnection cn = new SqlConnection(CS))
                     {
-                        d.ExecuteQuery("Delete from tblCash where Cash_id like'" + dgvCash.Rows[e.RowIndex].Cells[1].Value.ToString() + "'");
-                        MessageBox.Show("تم الحذف بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        LoadCart();
+                        cn.Open();
+                        cm = new SqlCommand("DELETE FROM tblCash WHERE Cash_id = @id AND C_Status = 'Pending'", cn);
+                        cm.Parameters.AddWithValue("@id", dgvCash.Rows[e.RowIndex].Cells[1].Value.ToString());
+                        cm.ExecuteNonQuery();
+                        cn.Close();
                     }
+                    MessageBox.Show("تم الحذف بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadCart();
                 }
             }
         }
 
         private void dgvCash_SelectionChanged(object sender, EventArgs e)
         {
+            if (dgvCash.CurrentRow == null || dgvCash.CurrentRow.Index < 0) return;
             int i = dgvCash.CurrentRow.Index;
-            cashid = dgvCash[1, i].Value.ToString();
-            price = dgvCash[5, i].Value.ToString();
+            cashid = dgvCash[1, i].Value?.ToString();
+            price = dgvCash[6, i].Value?.ToString(); // السعر (مش الاسم)
         }
 
         private void Cash_Load(object sender, EventArgs e)
         {
-            
         }
 
         private void btnLookUpProd_Click_1(object sender, EventArgs e)
@@ -447,44 +446,102 @@ namespace InventoryOrder.Forms
 
         private void btnAddorder_Click(object sender, EventArgs e)
         {
+            if (dgvCash.Rows.Count == 0)
+            {
+                MessageBox.Show("لا توجد أصناف في السلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (MessageBox.Show("هل تريد تأكيد هذه العملية؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
             using (SqlConnection cn = new SqlConnection(CS))
             {
-                if (MessageBox.Show("هل تريد تأكيد هذه العملية؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                cn.Open();
+                SqlTransaction tran = cn.BeginTransaction();
+                try
                 {
-                    try
+                    for (int i = 0; i < dgvCash.Rows.Count; i++)
                     {
-                        for (int i = 0; i < dgvCash.Rows.Count; i++)
-                        {
-                            cn.Open();
-                            cm = new SqlCommand("UPDATE tblProduct SET product_QTY = product_QTY - " + int.Parse(dgvCash.Rows[i].Cells[7].Value.ToString()) + "WHERE Product_id= '" + dgvCash.Rows[i].Cells[4].Value.ToString() + "' and fatora_id = '" + dgvCash.Rows[i].Cells[3].Value.ToString() + "'", cn);
-                            cm.ExecuteNonQuery();
+                        int productId = int.Parse(dgvCash.Rows[i].Cells[2].Value.ToString());
+                        string fatoraId = dgvCash.Rows[i].Cells[3].Value.ToString();
+                        string productCode = dgvCash.Rows[i].Cells[4].Value.ToString();
+                        int saleQty = int.Parse(dgvCash.Rows[i].Cells[7].Value.ToString());
+                        string cashRowId = dgvCash.Rows[i].Cells[1].Value.ToString();
 
-                            cm = new SqlCommand("UPDATE tblCash SET C_Status = 'Sold' WHERE Cash_id = '" + dgvCash.Rows[i].Cells[1].Value.ToString() + "'", cn);
-                            cm.ExecuteNonQuery();
-                            cn.Close();
+                        // قفل الصف والتحقق من الكمية قبل الخصم
+                        cm = new SqlCommand(@"SELECT product_QTY
+                                              FROM tblProduct WITH (UPDLOCK, ROWLOCK)
+                                              WHERE ID = @id
+                                                AND Product_id = @product_id
+                                                AND fatora_id = @fatora_id
+                                                AND f_status = 1
+                                                AND pf_status = 1", cn, tran);
+                        cm.Parameters.AddWithValue("@id", productId);
+                        cm.Parameters.AddWithValue("@product_id", productCode);
+                        cm.Parameters.AddWithValue("@fatora_id", fatoraId);
+
+                        object stockObj = cm.ExecuteScalar();
+                        if (stockObj == null)
+                        {
+                            throw new Exception("الصنف غير موجود أو غير نشط: " + productCode + " / فاتورة " + fatoraId);
                         }
-                        Reciept recept = new Reciept(this);
-                        recept.LoadRecept();
-                        recept.ShowDialog();
-                        MessageBox.Show("تمت العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        GetTranNo();
-                        LoadCart();
+
+                        int stockQty = Convert.ToInt32(stockObj);
+                        if (stockQty < saleQty)
+                        {
+                            throw new Exception("الكمية غير كافية للصنف " + productCode + " (المتاح: " + stockQty + ")");
+                        }
+
+                        cm = new SqlCommand(@"UPDATE tblProduct
+                                              SET product_QTY = product_QTY - @qty
+                                              WHERE ID = @id
+                                                AND Product_id = @product_id
+                                                AND fatora_id = @fatora_id
+                                                AND product_QTY >= @qty
+                                                AND f_status = 1
+                                                AND pf_status = 1", cn, tran);
+                        cm.Parameters.AddWithValue("@qty", saleQty);
+                        cm.Parameters.AddWithValue("@id", productId);
+                        cm.Parameters.AddWithValue("@product_id", productCode);
+                        cm.Parameters.AddWithValue("@fatora_id", fatoraId);
+
+                        if (cm.ExecuteNonQuery() == 0)
+                        {
+                            throw new Exception("فشل خصم المخزون للصنف: " + productCode);
+                        }
+
+                        cm = new SqlCommand(@"UPDATE tblCash
+                                              SET C_Status = 'Sold'
+                                              WHERE Cash_id = @cashId
+                                                AND C_Status = 'Pending'", cn, tran);
+                        cm.Parameters.AddWithValue("@cashId", cashRowId);
+
+                        if (cm.ExecuteNonQuery() == 0)
+                        {
+                            throw new Exception("تعذر تأكيد عنصر في السلة (ربما تم تأكيده من قبل).");
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(ex.Message);
-                    }
-                    finally
-                    {
-                        cn.Close();
-                    }
+
+                    tran.Commit();
+
+                    Reciept recept = new Reciept(this);
+                    recept.LoadRecept();
+                    recept.ShowDialog();
+                    MessageBox.Show("تمت العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    GetTranNo();
+                    LoadCart();
+                }
+                catch (Exception ex)
+                {
+                    try { tran.Rollback(); } catch { }
+                    MessageBox.Show("تم إلغاء العملية بالكامل:\n" + ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
         private void dgvCash_Validating(object sender, CancelEventArgs e)
         {
-           
         }
 
         private void btnCancel_Click_1(object sender, EventArgs e)
@@ -493,18 +550,16 @@ namespace InventoryOrder.Forms
             txtCReportNumb.Text = "";
             txtCname.ReadOnly = false;
             gbCash.Enabled = false;
-          
+
             txtCname.Enabled = true;
             pItems.Enabled = false;
             txtCReportNumb.Enabled = true;
             btnLookUpProd.Enabled = false;
             btnAdd.Enabled = true;
-
         }
 
         private void btnPrintOrd_Click(object sender, EventArgs e)
         {
-           
         }
 
         private void txtCReportNumb_KeyPress(object sender, KeyPressEventArgs e)
@@ -514,7 +569,6 @@ namespace InventoryOrder.Forms
 
         private void Cash_FormClosing(object sender, FormClosingEventArgs e)
         {
-          
         }
     }
 }

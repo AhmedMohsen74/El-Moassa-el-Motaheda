@@ -104,24 +104,45 @@ namespace InventoryOrder.Forms
 
         private void txtQTY_Validating(object sender, CancelEventArgs e)
         {
-            try
+            // نجرب نحول النص الموجود في txtQTY و txtrealQTY لأعداد صحيحة
+            if (int.TryParse(txtQTY.Text, out int qty) && int.TryParse(txtrealQTY.Text, out int realQty))
             {
-                if (txtpurch.Text != "" || txtQTY.Text != "")
+                // نتحقق هل كمية البيع (qty) أكبر من الكمية الأصلية في المخزن (realQty)
+                if (qty > realQty)
                 {
-                    double purch = double.Parse(txtpurch.Text);
-                    int qty = int.Parse(txtQTY.Text);
-                    txtsell.Text = (purch + (purch * 0.14)).ToString();
-                    txttotal.Text = (purch * qty).ToString();
+                    // لو كمية البيع أكبر من الأصلية، نعرض رسالة خطأ
+                    MessageBox.Show("الكمية المتبقية لديك في المخزن لا يمكن أن تكون أكبر من الكمية الأصلية التي قمت باضافتها في الفاتورة", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    // نمنع المستخدم من الخروج من الحقل حتى يصحح الخطأ
+                    e.Cancel = true;
+                    return; // نوقف تنفيذ الدالة هنا
+                }
+
+                // لو الكميات صحيحة ومنطقية، نحاول تحويل سعر الشراء النصي إلى رقم عشري
+                if (double.TryParse(txtpurch.Text, out double purch))
+                {
+                    // نحسب سعر البيع = سعر الشراء + 14% من سعر الشراء، ونحدث النص الخاص بسعر البيع
+                    txtsell.Text = (purch + (purch * 0.14)).ToString("F2");  // F2 يعني نعرض رقم عشري بدقتين
+
+                    // نحسب المجموع الكلي = سعر الشراء × كمية البيع، ونحدث النص الخاص بالمجموع الكلي
+                    txttotal.Text = (purch * qty).ToString("F2");
                 }
                 else
                 {
+                    // لو سعر الشراء غير صالح للتحويل لرقم عشري، نعرض رسالة خطأ
+                    MessageBox.Show("الرجاء إدخال سعر شراء صحيح.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    // نمنع المستخدم من الخروج من الحقل حتى يصحح الخطأ
+                    e.Cancel = true;
                 }
             }
-            catch (Exception ex)
+            else
             {
-                MessageBox.Show("ادخل الكمية", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // لو لم نتمكن من تحويل الكميات لأعداد صحيحة، نعرض رسالة خطأ
+                MessageBox.Show("الرجاء إدخال قيم صحيحة للكمية.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // نمنع المستخدم من الخروج من الحقل حتى يصحح الخطأ
+                e.Cancel = true;
             }
         }
+
 
         private void txtpurch_Validating(object sender, CancelEventArgs e)
         {
@@ -177,6 +198,36 @@ namespace InventoryOrder.Forms
             {
                 e.Handled = true;
             }
+        }
+
+
+        private void txtrealQTY_Validating(object sender, CancelEventArgs e)
+        {
+            // نحاول نحول النصوص في حقل كمية البيع (txtQTY) والكمية الأصلية (txtrealQTY) لأعداد صحيحة
+            if (int.TryParse(txtQTY.Text, out int qty) && int.TryParse(txtrealQTY.Text, out int realQty))
+            {
+                // نتحقق هل الكمية الأصلية في المخزن أقل من كمية البيع
+                if (realQty < qty)
+                {
+                    // لو الكمية الأصلية أقل من كمية البيع، نعرض رسالة خطأ توضح أن هذا غير مسموح
+                    MessageBox.Show("الكمية الأصلية لا يمكن أن تكون أقل من الكمية المتبقية في المخزن.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    // نمنع المستخدم من الخروج من حقل الكمية الأصلية حتى يصحح الخطأ
+                    e.Cancel = true;
+                }
+            }
+            else
+            {
+                // لو لم نستطع تحويل النصوص لأعداد صحيحة (أي أن الإدخال غير صالح)
+                MessageBox.Show("الرجاء إدخال قيم صحيحة للكمية.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // نمنع المستخدم من الخروج من الحقل حتى يدخل قيم صحيحة
+                e.Cancel = true;
+            }
+        }
+
+
+        private void txtrealQTY_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

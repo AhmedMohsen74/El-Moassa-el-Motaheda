@@ -105,24 +105,49 @@ namespace InventoryOrder.Forms
                 {
                     Microsoft.Office.Interop.Excel.Application XcelApp = new Microsoft.Office.Interop.Excel.Application();
                     XcelApp.Application.Workbooks.Add(Type.Missing);
-                    for (int i = 1; i < dgvReturn.Columns.Count + 1; i++)
+
+                    // الاتجاه من اليمين لليسار
+                    ((Microsoft.Office.Interop.Excel.Worksheet)XcelApp.ActiveSheet).DisplayRightToLeft = true;
+
+                    int columnCount = dgvReturn.Columns.Count;
+
+                    // نحدد الأعمدة اللي مش من نوع صورة
+                    List<int> validColumnIndices = new List<int>();
+                    for (int i = 0; i < columnCount; i++)
                     {
-                        XcelApp.Cells[1, i] = dgvReturn.Columns[i - 1].HeaderText;
-                    }
-                    for (int i = 0; i < dgvReturn.Rows.Count; i++)
-                    {
-                        for (int j = 0; j < dgvReturn.Columns.Count; j++)
+                        var columnType = dgvReturn.Columns[i].ValueType;
+                        if (columnType != typeof(System.Drawing.Image) && columnType != typeof(System.Drawing.Bitmap))
                         {
-                            XcelApp.Cells[i + 2, j + 1] = dgvReturn.Rows[i].Cells[j].Value.ToString();
+                            validColumnIndices.Add(i);
                         }
                     }
+
+                    // طباعة رؤوس الأعمدة
+                    for (int i = 0; i < validColumnIndices.Count; i++)
+                    {
+                        XcelApp.Cells[1, i + 1] = dgvReturn.Columns[validColumnIndices[i]].HeaderText;
+                    }
+
+                    // طباعة البيانات
+                    for (int i = 0; i < dgvReturn.Rows.Count; i++)
+                    {
+                        for (int j = 0; j < validColumnIndices.Count; j++)
+                        {
+                            var value = dgvReturn.Rows[i].Cells[validColumnIndices[j]].Value;
+                            if (value != null)
+                            {
+                                XcelApp.Cells[i + 2, j + 1] = value.ToString();
+                            }
+                        }
+                    }
+
                     XcelApp.Columns.AutoFit();
                     XcelApp.Visible = true;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

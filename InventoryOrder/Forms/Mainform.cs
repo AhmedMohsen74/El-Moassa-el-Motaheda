@@ -19,6 +19,7 @@ namespace InventoryOrder.Forms
             // Dashboard.ActiveForm()
         }
         private Form activeForm = null;
+        private Dashboard dashboardForm = null;
         //public void openChildForm(Form childForm)
         //{
         //    if (activeForm != null)
@@ -44,10 +45,38 @@ namespace InventoryOrder.Forms
             panelchildform.Tag = child;
             child.BringToFront();
             child.Show();
+            
+            // حفظ مرجع Dashboard إذا كان هو النموذج المفتوح
+            if (child is Dashboard)
+            {
+                dashboardForm = child as Dashboard;
+            }
         }
         public void CloseChildForm()
         {
             panelchildform.Visible = false;
+        }
+        
+        private void RestoreDashboard()
+        {
+            // إذا كان panelchildform غير مرئي أو لا يحتوي على Dashboard، نعيد فتحه
+            if (!panelchildform.Visible || activeForm == null || !(activeForm is Dashboard))
+            {
+                if (dashboardForm != null && !dashboardForm.IsDisposed)
+                {
+                    dashboardForm.Close();
+                }
+                Forms.Dashboard f = new Forms.Dashboard();
+                openChildForm(f);
+            }
+            else if (activeForm is Dashboard)
+            {
+                // إذا كان Dashboard موجود، نحدث البيانات
+                Dashboard dash = activeForm as Dashboard;
+                dash.Clients();
+                dash.fatora();
+                dash.Products();
+            }
         }
         private void اضافةفاتورةToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -133,6 +162,28 @@ namespace InventoryOrder.Forms
             Record f = new Record();
             f.ShowDialog();
 
+        }
+
+        private void OpenExpenses(int tabIndex)
+        {
+            CloseChildForm();
+            Expenses f = new Expenses(tabIndex);
+            f.ShowDialog();
+        }
+
+        private void اضافةمصروفToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenExpenses(0);
+        }
+
+        private void بحثمصروفاتToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenExpenses(1);
+        }
+
+        private void مجموعحسبالمدةToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenExpenses(2);
         }
         private void dashboardToolStripMenuItem_MouseEnter(object sender, EventArgs e)
         {
@@ -222,6 +273,17 @@ namespace InventoryOrder.Forms
         private void Mainform_EnabledChanged(object sender, EventArgs e)
         {
             //dashboardToolStripMenuItem.PerformClick();
+        }
+
+        private void Mainform_Activated(object sender, EventArgs e)
+        {
+            // عندما يعود Mainform للعمل بعد إغلاق أي نموذج، نعيد فتح Dashboard
+            RestoreDashboard();
+        }
+
+        private void label6_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

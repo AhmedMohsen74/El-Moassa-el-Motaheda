@@ -20,8 +20,8 @@ namespace InventoryOrder.DAL
         
         public DataAccessLayer()
         {
-            cn = new SqlConnection(@"data source=DESKTOP-MTGIS8R; database= InventoryDB ; integrated security = SSPI");
-            //cn = new SqlConnection(@"data source=DESKTOP-796GM96; database= InventoryDB ; integrated security = SSPI");
+            // استخدم Connection String من App.config فقط لتجنب اختلاف السيرفر بين الأجهزة
+            cn = new SqlConnection(CS);
         }
 
         public void open()
@@ -67,13 +67,13 @@ namespace InventoryOrder.DAL
         {
             using (SqlConnection cn = new SqlConnection(CS))
             {
-                SqlCommand cmd = new SqlCommand();
+                SqlCommand cmd = new SqlCommand(stored_procedure, cn);
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.CommandText = stored_procedure;
                 if (param != null)
                 {
                     cmd.Parameters.AddRange(param);
                 }
+                cn.Open();
                 cmd.ExecuteNonQuery();
             }
         }

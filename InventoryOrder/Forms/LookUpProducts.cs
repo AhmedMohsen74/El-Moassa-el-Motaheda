@@ -32,8 +32,14 @@ namespace InventoryOrder.Forms
             {
                 int i = 0;
                 dgvproduct.Rows.Clear();
-                string query = " SELECT p.ID,p.fatora_id, p.Product_id,p.product_Name, p.Product_SellPrice, p.product_QTY FROM tblProduct as p WHERE p.pf_status=1 AND p.f_status=1 AND CONCAT(Fatora_ID, Product_id, product_Name) LIKE '%" + txtSearch.Text + "%'";
+                string query = @"SELECT p.ID, p.fatora_id, p.Product_id, p.product_Name, p.Product_SellPrice, p.product_QTY
+                                 FROM tblProduct AS p
+                                 WHERE p.pf_status = 1
+                                   AND p.f_status = 1
+                                   AND CONCAT(p.fatora_id, p.Product_id, p.product_Name) LIKE @search
+                                 ORDER BY p.Product_id, p.ID";
                 SqlCommand cm = new SqlCommand(query, cn);
+                cm.Parameters.AddWithValue("@search", "%" + txtSearch.Text + "%");
                 cn.Open();
                 dr = cm.ExecuteReader();
                 while (dr.Read())

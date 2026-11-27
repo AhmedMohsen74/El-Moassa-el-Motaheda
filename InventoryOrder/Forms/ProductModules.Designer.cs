@@ -85,7 +85,7 @@ namespace InventoryOrder.Forms
             this.txtFatId.Location = new System.Drawing.Point(51, 74);
             this.txtFatId.Name = "txtFatId";
             this.txtFatId.ReadOnly = true;
-            this.txtFatId.Size = new System.Drawing.Size(444, 33);
+            this.txtFatId.Size = new System.Drawing.Size(444, 34);
             this.txtFatId.TabIndex = 41;
             this.txtFatId.TextChanged += new System.EventHandler(this.txtFatId_TextChanged);
             // 
@@ -96,7 +96,7 @@ namespace InventoryOrder.Forms
             this.txttotal.Location = new System.Drawing.Point(51, 461);
             this.txttotal.Name = "txttotal";
             this.txttotal.ReadOnly = true;
-            this.txttotal.Size = new System.Drawing.Size(444, 33);
+            this.txttotal.Size = new System.Drawing.Size(444, 34);
             this.txttotal.TabIndex = 40;
             // 
             // label7
@@ -141,19 +141,20 @@ namespace InventoryOrder.Forms
             // 
             // txtsell
             // 
+            this.txtsell.Enabled = false;
             this.txtsell.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtsell.Location = new System.Drawing.Point(51, 389);
             this.txtsell.Name = "txtsell";
-            this.txtsell.ReadOnly = true;
-            this.txtsell.Size = new System.Drawing.Size(444, 33);
+            this.txtsell.Size = new System.Drawing.Size(444, 34);
             this.txtsell.TabIndex = 36;
+            this.txtsell.TextChanged += new System.EventHandler(this.txtsell_TextChanged);
             // 
             // txtpurch
             // 
             this.txtpurch.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtpurch.Location = new System.Drawing.Point(51, 326);
             this.txtpurch.Name = "txtpurch";
-            this.txtpurch.Size = new System.Drawing.Size(444, 33);
+            this.txtpurch.Size = new System.Drawing.Size(444, 34);
             this.txtpurch.TabIndex = 35;
             this.txtpurch.TextChanged += new System.EventHandler(this.txtpurch_TextChanged);
             this.txtpurch.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtpurch_KeyPress_1);
@@ -164,7 +165,7 @@ namespace InventoryOrder.Forms
             this.txtQTY.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtQTY.Location = new System.Drawing.Point(51, 263);
             this.txtQTY.Name = "txtQTY";
-            this.txtQTY.Size = new System.Drawing.Size(444, 33);
+            this.txtQTY.Size = new System.Drawing.Size(444, 34);
             this.txtQTY.TabIndex = 34;
             this.txtQTY.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtQTY_KeyPress_1);
             // 
@@ -173,7 +174,7 @@ namespace InventoryOrder.Forms
             this.txtname.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtname.Location = new System.Drawing.Point(51, 201);
             this.txtname.Name = "txtname";
-            this.txtname.Size = new System.Drawing.Size(444, 33);
+            this.txtname.Size = new System.Drawing.Size(444, 34);
             this.txtname.TabIndex = 33;
             // 
             // txtID
@@ -181,10 +182,11 @@ namespace InventoryOrder.Forms
             this.txtID.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtID.Location = new System.Drawing.Point(51, 137);
             this.txtID.Name = "txtID";
-            this.txtID.Size = new System.Drawing.Size(444, 33);
+            this.txtID.Size = new System.Drawing.Size(444, 34);
             this.txtID.TabIndex = 32;
             this.txtID.TextChanged += new System.EventHandler(this.txtID_TextChanged_1);
             this.txtID.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtID_KeyPress_1);
+            this.txtID.KeyUp += new System.Windows.Forms.KeyEventHandler(this.txtID_KeyUp_1);
             this.txtID.Validated += new System.EventHandler(this.txtID_Validated_1);
             // 
             // label6

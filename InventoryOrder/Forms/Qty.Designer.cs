@@ -38,9 +38,8 @@ namespace InventoryOrder.Forms
             // 
             this.txtQty.Font = new System.Drawing.Font("Century Gothic", 20.25F);
             this.txtQty.Location = new System.Drawing.Point(0, 0);
-            this.txtQty.Multiline = true;
             this.txtQty.Name = "txtQty";
-            this.txtQty.Size = new System.Drawing.Size(207, 53);
+            this.txtQty.Size = new System.Drawing.Size(207, 45);
             this.txtQty.TabIndex = 0;
             this.txtQty.Text = "1";
             this.txtQty.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
@@ -54,9 +53,9 @@ namespace InventoryOrder.Forms
             this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button1.Font = new System.Drawing.Font("Microsoft Sans Serif", 18.33962F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button1.ForeColor = System.Drawing.Color.White;
-            this.button1.Location = new System.Drawing.Point(0, 51);
+            this.button1.Location = new System.Drawing.Point(0, 44);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(207, 64);
+            this.button1.Size = new System.Drawing.Size(207, 71);
             this.button1.TabIndex = 1;
             this.button1.Text = "إضافة";
             this.button1.UseVisualStyleBackColor = false;

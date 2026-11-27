@@ -1,14 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using System.Data.SqlClient;
 using System.Configuration;
+using System.Data.SqlClient;
+using System.Windows.Forms;
 
 namespace InventoryOrder.Forms
 {
@@ -23,8 +16,8 @@ namespace InventoryOrder.Forms
 
         private void btnLoadCancel_Click(object sender, EventArgs e)
         {
-
         }
+
         public void LoadSoldItems()
         {
             using (SqlConnection cn = new SqlConnection(CS))
@@ -35,23 +28,44 @@ namespace InventoryOrder.Forms
                     int i = 0;
                     cn.Open();
 
-                    string query = "SELECT p.fatora_id, c.product_id, p.product_Name, c.price, sum(c.QTY) AS qty ,SUM(c.total) AS Total " +
-                        "FROM tblCash AS c INNER JOIN tblProduct AS p ON c.product_id = p.Product_id" +
-                        " WHERE C_Status LIKE 'Sold' AND convert(date,sdate) BETWEEN '" + dtFromSoldItems.Value.ToString() + "' AND '" + dtToSoldItems.Value.ToString() + "'" +
-                        " GROUP BY p.fatora_id, c.product_id , p.product_Name, c.price";
+                    string query = @"SELECT p.fatora_id, c.product_id, p.product_Name, c.price,
+                                            SUM(c.QTY) AS qty, SUM(c.total) AS Total
+                                     FROM tblCash AS c
+                                     INNER JOIN tblProduct AS p
+                                       ON c.ProductID = p.ID
+                                      AND c.product_id = p.Product_id
+                                      AND c.fatora_id = p.fatora_id
+                                     WHERE c.C_Status = 'Sold'
+                                       AND CONVERT(date, c.sdate) BETWEEN @from AND @to
+                                     GROUP BY p.fatora_id, c.product_id, p.product_Name, c.price
+                                     ORDER BY p.fatora_id, c.product_id";
 
                     SqlCommand cmd = new SqlCommand(query, cn);
+                    cmd.Parameters.AddWithValue("@from", dtFromSoldItems.Value.Date);
+                    cmd.Parameters.AddWithValue("@to", dtToSoldItems.Value.Date);
                     dr = cmd.ExecuteReader();
                     while (dr.Read())
                     {
                         i++;
-                        dgvSoldItems.Rows.Add(i, dr["fatora_id"].ToString(), dr["product_id"].ToString(), dr["product_Name"].ToString(), double.Parse(dr["price"].ToString()).ToString("#,##0.00"), dr["qty"].ToString(), double.Parse(dr["total"].ToString()).ToString("#,##0.00"));
+                        dgvSoldItems.Rows.Add(
+                            i,
+                            dr["fatora_id"].ToString(),
+                            dr["product_id"].ToString(),
+                            dr["product_Name"].ToString(),
+                            double.Parse(dr["price"].ToString()).ToString("#,##0.00"),
+                            dr["qty"].ToString(),
+                            double.Parse(dr["Total"].ToString()).ToString("#,##0.00"));
                     }
                     dr.Close();
                     cn.Close();
 
                     cn.Open();
-                    cmd = new SqlCommand("SELECT ISNULL(SUM(total),0) FROM tblCash WHERE C_Status LIKE 'Sold' AND convert(date,sdate) BETWEEN '" + dtFromSoldItems.Value.ToString() + "' AND '" + dtToSoldItems.Value.ToString() + "'", cn);
+                    cmd = new SqlCommand(@"SELECT ISNULL(SUM(total),0)
+                                          FROM tblCash
+                                          WHERE C_Status = 'Sold'
+                                            AND CONVERT(date, sdate) BETWEEN @from AND @to", cn);
+                    cmd.Parameters.AddWithValue("@from", dtFromSoldItems.Value.Date);
+                    cmd.Parameters.AddWithValue("@to", dtToSoldItems.Value.Date);
                     lblTotal.Text = double.Parse(cmd.ExecuteScalar().ToString()).ToString("#,##0.00");
                     cn.Close();
                 }
@@ -65,7 +79,6 @@ namespace InventoryOrder.Forms
                 }
             }
         }
-        
 
         private void btnLoadSoldItems_Click_2(object sender, EventArgs e)
         {
@@ -75,14 +88,22 @@ namespace InventoryOrder.Forms
         private void btnPrintSoldItems_Click(object sender, EventArgs e)
         {
             Reports report = new Reports("");
-            string param = "From : " + dtFromSoldItems.Value.ToString() + " To : " + dtToSoldItems.Value.ToString();
+            string param = "From : " + dtFromSoldItems.Value.ToString("dd/MM/yyyy") + " To : " + dtToSoldItems.Value.ToString("dd/MM/yyyy");
 
-            string query = "SELECT p.fatora_id, c.product_id, p.product_Name, c.price, sum(c.QTY) AS qty ,SUM(c.total) AS Total " +
-                        "FROM tblCash AS c INNER JOIN tblProduct AS p ON c.product_id = p.Product_id" +
-                        " WHERE C_Status LIKE 'Sold' AND convert(date,sdate) BETWEEN '" + dtFromSoldItems.Value.ToString() + "' AND '" + dtToSoldItems.Value.ToString() + "'" +
-                        " GROUP BY p.fatora_id, c.product_id , p.product_Name, c.price";
+            // التقرير بياخد SQL نصي؛ بنمرر التواريخ بصيغة آمنة yyyy-MM-dd
+            string from = dtFromSoldItems.Value.ToString("yyyy-MM-dd");
+            string to = dtToSoldItems.Value.ToString("yyyy-MM-dd");
 
-            //string query = "SELECT * FROM vSoldItems WHERE C_Status LIKE 'Sold' AND sdate BETWEEN '" + dtFromSoldItems.Value.ToString() + "' AND '" + dtToSoldItems.Value.ToString() + "'GROUP BY p.fatora_id, c.product_id , p.product_Name, c.price";
+            string query = @"SELECT p.fatora_id, c.product_id, p.product_Name, c.price,
+                                    SUM(c.QTY) AS qty, SUM(c.total) AS Total
+                             FROM tblCash AS c
+                             INNER JOIN tblProduct AS p
+                               ON c.ProductID = p.ID
+                              AND c.product_id = p.Product_id
+                              AND c.fatora_id = p.fatora_id
+                             WHERE c.C_Status = 'Sold'
+                               AND CONVERT(date, c.sdate) BETWEEN '" + from + "' AND '" + to + @"'
+                             GROUP BY p.fatora_id, c.product_id, p.product_Name, c.price";
 
             report.LoadSoldItems(query, param);
             report.ShowDialog();

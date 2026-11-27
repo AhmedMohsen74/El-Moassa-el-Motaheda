@@ -32,8 +32,13 @@ namespace InventoryOrder.Forms
             {
                 using (SqlConnection cn = new SqlConnection(CS)) 
                 {
-                    string FileName = txtPath.Text + "\\ELMotaheda " + DateTime.Now.ToShortDateString().Replace('/', '-')   + " - " + DateTime.Now.ToLongTimeString().Replace(':', '-');
-                    string query = "Backup Database InventoryDB to Disk = '" + FileName + ".backup'";
+
+                    //string FileName = txtPath.Text + "\\ELMotaheda " + DateTime.Now.ToShortDateString().Replace('/', '-')   + " - " + DateTime.Now.ToLongTimeString().Replace(':', '-');
+                    string FileName = txtPath.Text + "\\ELMotaheda_" +
+                                      DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") +
+                                      ".bak";
+
+                    string query = "BACKUP DATABASE InventoryDB TO DISK = '" + FileName + "'";
                     cmd = new SqlCommand(query, cn);
                     cn.Open();
                     cmd.ExecuteNonQuery();

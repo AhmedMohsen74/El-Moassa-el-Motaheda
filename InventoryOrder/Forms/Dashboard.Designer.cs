@@ -70,7 +70,7 @@ namespace InventoryOrder.Forms
             this.label4.ForeColor = System.Drawing.Color.White;
             this.label4.Location = new System.Drawing.Point(143, 55);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(101, 25);
+            this.label4.Size = new System.Drawing.Size(104, 26);
             this.label4.TabIndex = 0;
             this.label4.Text = "عدد العملاء";
             // 
@@ -81,7 +81,7 @@ namespace InventoryOrder.Forms
             this.lblTotalClients.ForeColor = System.Drawing.Color.White;
             this.lblTotalClients.Location = new System.Drawing.Point(182, 98);
             this.lblTotalClients.Name = "lblTotalClients";
-            this.lblTotalClients.Size = new System.Drawing.Size(32, 22);
+            this.lblTotalClients.Size = new System.Drawing.Size(33, 23);
             this.lblTotalClients.TabIndex = 0;
             this.lblTotalClients.Text = "{?}";
             // 
@@ -116,7 +116,7 @@ namespace InventoryOrder.Forms
             this.label3.ForeColor = System.Drawing.Color.White;
             this.label3.Location = new System.Drawing.Point(127, 55);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(114, 25);
+            this.label3.Size = new System.Drawing.Size(118, 26);
             this.label3.TabIndex = 0;
             this.label3.Text = "عدد المنتجات";
             // 
@@ -127,7 +127,7 @@ namespace InventoryOrder.Forms
             this.lblTotalProducts.ForeColor = System.Drawing.Color.White;
             this.lblTotalProducts.Location = new System.Drawing.Point(173, 98);
             this.lblTotalProducts.Name = "lblTotalProducts";
-            this.lblTotalProducts.Size = new System.Drawing.Size(32, 22);
+            this.lblTotalProducts.Size = new System.Drawing.Size(33, 23);
             this.lblTotalProducts.TabIndex = 0;
             this.lblTotalProducts.Text = "{?}";
             // 
@@ -173,7 +173,7 @@ namespace InventoryOrder.Forms
             this.label2.ForeColor = System.Drawing.Color.White;
             this.label2.Location = new System.Drawing.Point(138, 54);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(105, 25);
+            this.label2.Size = new System.Drawing.Size(108, 26);
             this.label2.TabIndex = 0;
             this.label2.Text = "عدد الفواتير";
             // 
@@ -184,13 +184,13 @@ namespace InventoryOrder.Forms
             this.lblTotalFatora.ForeColor = System.Drawing.Color.White;
             this.lblTotalFatora.Location = new System.Drawing.Point(179, 99);
             this.lblTotalFatora.Name = "lblTotalFatora";
-            this.lblTotalFatora.Size = new System.Drawing.Size(32, 22);
+            this.lblTotalFatora.Size = new System.Drawing.Size(33, 23);
             this.lblTotalFatora.TabIndex = 0;
             this.lblTotalFatora.Text = "{?}";
             // 
             // Dashboard
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 22F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Control;
             this.ClientSize = new System.Drawing.Size(1224, 648);

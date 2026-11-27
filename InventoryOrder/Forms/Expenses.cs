@@ -1,0 +1,379 @@
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Windows.Forms;
+
+namespace InventoryOrder.Forms
+{
+    public partial class Expenses : Form
+    {
+        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string title = "المصروفات";
+
+        public Expenses() : this(1)
+        {
+        }
+
+        public Expenses(int tabIndex)
+        {
+            InitializeComponent();
+            EnsureExpensesTable();
+            ApplyExcelIcons();
+            dtAddDate.Value = DateTime.Today;
+            dtSearchDate.Value = DateTime.Today;
+            dtFrom.Value = DateTime.Today;
+            dtTo.Value = DateTime.Today;
+
+            btnShowAll.Text = "عرض الكل";
+
+            if (tabIndex < 0 || tabIndex > 2)
+                tabIndex = 1;
+
+            tabExpenses.SelectedIndex = tabIndex;
+
+            if (tabIndex == 1)
+                LoadAllExpenses();
+        }
+
+        private void ApplyExcelIcons()
+        {
+            try
+            {
+                string iconPath = Path.Combine(Application.StartupPath, "images", "excel_icon.png");
+                if (!File.Exists(iconPath))
+                    iconPath = Path.Combine(Application.StartupPath, "excel_icon.png");
+                if (!File.Exists(iconPath))
+                    return;
+
+                Image icon = Image.FromFile(iconPath);
+                Image sized = new Bitmap(icon, new Size(40, 40));
+                btnExportSearch.Image = sized;
+                btnExportSearch.ImageAlign = ContentAlignment.MiddleCenter;
+                btnExportSearch.Text = "";
+                btnExportSearch.TextImageRelation = TextImageRelation.Overlay;
+
+                btnExportSum.Image = sized;
+                btnExportSum.ImageAlign = ContentAlignment.MiddleCenter;
+                btnExportSum.Text = "";
+                btnExportSum.TextImageRelation = TextImageRelation.Overlay;
+            }
+            catch
+            {
+                // لو الأيقونة مش موجودة يفضل الزر شغال بدون صورة
+            }
+        }
+
+        private void EnsureExpensesTable()
+        {
+            string sql = @"
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[tblExpenses]') AND type in (N'U'))
+BEGIN
+    CREATE TABLE [dbo].[tblExpenses]
+    (
+        [Expense_id] INT IDENTITY(1,1) PRIMARY KEY,
+        [Expense_Name] NVARCHAR(200) NOT NULL,
+        [Expense_Price] DECIMAL(18, 2) NOT NULL,
+        [Expense_Date] DATE NOT NULL DEFAULT (CONVERT(date, GETDATE())),
+        [Expense_Notes] NVARCHAR(500) NULL,
+        [AddedBy] NVARCHAR(100) NULL
+    )
+END
+
+IF COL_LENGTH('dbo.tblExpenses', 'Expense_Notes') IS NULL
+    ALTER TABLE dbo.tblExpenses ADD Expense_Notes NVARCHAR(500) NULL;
+
+IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
+    ALTER TABLE dbo.tblExpenses ADD AddedBy NVARCHAR(100) NULL;
+";
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                {
+                    cn.Open();
+                    using (SqlCommand cmd = new SqlCommand(sql, cn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("تعذر تجهيز جدول المصروفات: " + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtName.Text))
+            {
+                MessageBox.Show("من فضلك أدخل اسم المصروف", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtName.Focus();
+                return;
+            }
+
+            decimal price;
+            string priceText = txtPrice.Text.Trim().Replace(',', '.');
+            if (!decimal.TryParse(priceText, NumberStyles.Number, CultureInfo.InvariantCulture, out price) || price < 0)
+            {
+                MessageBox.Show("من فضلك أدخل سعر صحيح", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtPrice.Focus();
+                return;
+            }
+
+            string addedBy = string.IsNullOrWhiteSpace(Login.empname) ? Environment.UserName : Login.empname.Trim();
+            string notes = txtNotes.Text.Trim();
+
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                {
+                    string query = @"INSERT INTO tblExpenses (Expense_Name, Expense_Price, Expense_Date, Expense_Notes, AddedBy)
+                                     VALUES (@name, @price, @date, @notes, @addedBy)";
+                    using (SqlCommand cmd = new SqlCommand(query, cn))
+                    {
+                        cmd.Parameters.AddWithValue("@name", txtName.Text.Trim());
+                        cmd.Parameters.AddWithValue("@price", price);
+                        cmd.Parameters.AddWithValue("@date", dtAddDate.Value.Date);
+                        cmd.Parameters.AddWithValue("@notes", string.IsNullOrEmpty(notes) ? (object)DBNull.Value : notes);
+                        cmd.Parameters.AddWithValue("@addedBy", addedBy);
+                        cn.Open();
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                MessageBox.Show("تمت إضافة المصروف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                txtName.Clear();
+                txtPrice.Clear();
+                txtNotes.Clear();
+                dtAddDate.Value = DateTime.Today;
+                txtName.Focus();
+
+                // تحديث جدول البحث لو مفتوح
+                if (tabExpenses.SelectedIndex == 1 || dgvSearch.Rows.Count >= 0)
+                    LoadAllExpenses();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnClearAdd_Click(object sender, EventArgs e)
+        {
+            txtName.Clear();
+            txtPrice.Clear();
+            txtNotes.Clear();
+            dtAddDate.Value = DateTime.Today;
+            txtName.Focus();
+        }
+
+        private void btnSearch_Click(object sender, EventArgs e)
+        {
+            LoadExpensesByDate(dtSearchDate.Value.Date, dgvSearch, lblSearchTotal);
+        }
+
+        private void btnShowAll_Click(object sender, EventArgs e)
+        {
+            LoadAllExpenses();
+        }
+
+        private void btnSumSearch_Click(object sender, EventArgs e)
+        {
+            if (dtFrom.Value.Date > dtTo.Value.Date)
+            {
+                MessageBox.Show("تاريخ البداية يجب أن يكون قبل أو يساوي تاريخ النهاية", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            LoadExpensesByRange(dtFrom.Value.Date, dtTo.Value.Date, dgvSum, lblSumTotal);
+        }
+
+        private void LoadAllExpenses()
+        {
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                {
+                    string query = @"SELECT Expense_id, Expense_Name, Expense_Price, Expense_Date,
+                                            ISNULL(Expense_Notes, '') AS Expense_Notes,
+                                            ISNULL(AddedBy, '') AS AddedBy
+                                     FROM tblExpenses
+                                     ORDER BY Expense_Date DESC, Expense_id DESC";
+                    using (SqlCommand cmd = new SqlCommand(query, cn))
+                    {
+                        cn.Open();
+                        FillGrid(cmd, dgvSearch, lblSearchTotal);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadExpensesByDate(DateTime date, DataGridView dgv, Label lblTotal)
+        {
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                {
+                    string query = @"SELECT Expense_id, Expense_Name, Expense_Price, Expense_Date,
+                                            ISNULL(Expense_Notes, '') AS Expense_Notes,
+                                            ISNULL(AddedBy, '') AS AddedBy
+                                     FROM tblExpenses
+                                     WHERE CONVERT(date, Expense_Date) = @date
+                                     ORDER BY Expense_id DESC";
+                    using (SqlCommand cmd = new SqlCommand(query, cn))
+                    {
+                        cmd.Parameters.AddWithValue("@date", date);
+                        cn.Open();
+                        FillGrid(cmd, dgv, lblTotal);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadExpensesByRange(DateTime from, DateTime to, DataGridView dgv, Label lblTotal)
+        {
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                {
+                    string query = @"SELECT Expense_id, Expense_Name, Expense_Price, Expense_Date,
+                                            ISNULL(Expense_Notes, '') AS Expense_Notes,
+                                            ISNULL(AddedBy, '') AS AddedBy
+                                     FROM tblExpenses
+                                     WHERE CONVERT(date, Expense_Date) BETWEEN @from AND @to
+                                     ORDER BY Expense_Date DESC, Expense_id DESC";
+                    using (SqlCommand cmd = new SqlCommand(query, cn))
+                    {
+                        cmd.Parameters.AddWithValue("@from", from);
+                        cmd.Parameters.AddWithValue("@to", to);
+                        cn.Open();
+                        FillGrid(cmd, dgv, lblTotal);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void FillGrid(SqlCommand cmd, DataGridView dgv, Label lblTotal)
+        {
+            dgv.Rows.Clear();
+            decimal total = 0;
+            int i = 0;
+            using (SqlDataReader dr = cmd.ExecuteReader())
+            {
+                while (dr.Read())
+                {
+                    i++;
+                    decimal price = Convert.ToDecimal(dr["Expense_Price"]);
+                    total += price;
+                    DateTime date = Convert.ToDateTime(dr["Expense_Date"]);
+                    dgv.Rows.Add(
+                        i,
+                        dr["Expense_id"].ToString(),
+                        dr["Expense_Name"].ToString(),
+                        price.ToString("#,##0.00"),
+                        date.ToString("dd/MM/yyyy"),
+                        dr["Expense_Notes"].ToString(),
+                        dr["AddedBy"].ToString());
+                }
+            }
+            lblTotal.Text = total.ToString("#,##0.00");
+        }
+
+        private void btnExportSearch_Click(object sender, EventArgs e)
+        {
+            ExportToExcel(dgvSearch, "مصروفات_بحث");
+        }
+
+        private void btnExportSum_Click(object sender, EventArgs e)
+        {
+            ExportToExcel(dgvSum, "مصروفات_" + dtFrom.Value.ToString("yyyyMMdd") + "_" + dtTo.Value.ToString("yyyyMMdd"));
+        }
+
+        private void ExportToExcel(DataGridView dgv, string sheetHint)
+        {
+            try
+            {
+                if (dgv.Rows.Count == 0)
+                {
+                    MessageBox.Show("لا توجد بيانات للتصدير", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                Microsoft.Office.Interop.Excel.Application XcelApp = new Microsoft.Office.Interop.Excel.Application();
+                XcelApp.Application.Workbooks.Add(Type.Missing);
+                ((Microsoft.Office.Interop.Excel.Worksheet)XcelApp.ActiveSheet).DisplayRightToLeft = true;
+                ((Microsoft.Office.Interop.Excel.Worksheet)XcelApp.ActiveSheet).Name = "المصروفات";
+
+                List<int> cols = new List<int>();
+                for (int c = 0; c < dgv.Columns.Count; c++)
+                {
+                    if (dgv.Columns[c].Visible)
+                        cols.Add(c);
+                }
+
+                for (int i = 0; i < cols.Count; i++)
+                {
+                    XcelApp.Cells[1, i + 1] = dgv.Columns[cols[i]].HeaderText;
+                }
+
+                for (int i = 0; i < dgv.Rows.Count; i++)
+                {
+                    for (int j = 0; j < cols.Count; j++)
+                    {
+                        var value = dgv.Rows[i].Cells[cols[j]].Value;
+                        XcelApp.Cells[i + 2, j + 1] = value == null ? "" : value.ToString();
+                    }
+                }
+
+                int totalRow = dgv.Rows.Count + 2;
+                XcelApp.Cells[totalRow, 1] = "الإجمالي";
+                if (dgv == dgvSearch)
+                    XcelApp.Cells[totalRow, 3] = lblSearchTotal.Text;
+                else
+                    XcelApp.Cells[totalRow, 3] = lblSumTotal.Text;
+
+                XcelApp.Columns.AutoFit();
+                XcelApp.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("تعذر التصدير إلى Excel. تأكد من تثبيت Microsoft Excel.\n" + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void txtPrice_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.' && e.KeyChar != ',')
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void tabExpenses_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (tabExpenses.SelectedIndex == 1)
+                LoadAllExpenses();
+        }
+    }
+}

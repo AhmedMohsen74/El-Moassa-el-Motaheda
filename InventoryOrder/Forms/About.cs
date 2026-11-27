@@ -19,7 +19,7 @@ namespace InventoryOrder.Forms
 
         private void linkLabel2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://api.whatsapp.com/send/?phone=%2B201094245097&text&type=phone_number&app_absent=0");
+            System.Diagnostics.Process.Start("https://api.whatsapp.com/send/?phone=%2B201123723324&text&type=phone_number&app_absent=0");
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

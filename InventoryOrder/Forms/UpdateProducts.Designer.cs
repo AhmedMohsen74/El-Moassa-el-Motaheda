@@ -40,6 +40,8 @@ namespace InventoryOrder.Forms
             this.txtname = new System.Windows.Forms.TextBox();
             this.txtID = new System.Windows.Forms.TextBox();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.label8 = new System.Windows.Forms.Label();
+            this.txtrealQTY = new System.Windows.Forms.TextBox();
             this.label7 = new System.Windows.Forms.Label();
             this.label6 = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
@@ -47,8 +49,6 @@ namespace InventoryOrder.Forms
             this.label3 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.txtrealQTY = new System.Windows.Forms.TextBox();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -58,7 +58,7 @@ namespace InventoryOrder.Forms
             this.txtFatId.Location = new System.Drawing.Point(79, 62);
             this.txtFatId.Name = "txtFatId";
             this.txtFatId.ReadOnly = true;
-            this.txtFatId.Size = new System.Drawing.Size(414, 33);
+            this.txtFatId.Size = new System.Drawing.Size(414, 34);
             this.txtFatId.TabIndex = 25;
             // 
             // txttotal
@@ -67,7 +67,7 @@ namespace InventoryOrder.Forms
             this.txttotal.Location = new System.Drawing.Point(79, 538);
             this.txttotal.Name = "txttotal";
             this.txttotal.ReadOnly = true;
-            this.txttotal.Size = new System.Drawing.Size(414, 33);
+            this.txttotal.Size = new System.Drawing.Size(414, 34);
             this.txttotal.TabIndex = 24;
             // 
             // button1
@@ -106,7 +106,7 @@ namespace InventoryOrder.Forms
             this.txtsell.Location = new System.Drawing.Point(79, 470);
             this.txtsell.Name = "txtsell";
             this.txtsell.ReadOnly = true;
-            this.txtsell.Size = new System.Drawing.Size(414, 33);
+            this.txtsell.Size = new System.Drawing.Size(414, 34);
             this.txtsell.TabIndex = 19;
             // 
             // txtpurch
@@ -114,7 +114,7 @@ namespace InventoryOrder.Forms
             this.txtpurch.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtpurch.Location = new System.Drawing.Point(79, 402);
             this.txtpurch.Name = "txtpurch";
-            this.txtpurch.Size = new System.Drawing.Size(414, 33);
+            this.txtpurch.Size = new System.Drawing.Size(414, 34);
             this.txtpurch.TabIndex = 18;
             this.txtpurch.TextChanged += new System.EventHandler(this.txtpurch_TextChanged);
             this.txtpurch.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtpurch_KeyPress);
@@ -125,7 +125,7 @@ namespace InventoryOrder.Forms
             this.txtQTY.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtQTY.Location = new System.Drawing.Point(79, 334);
             this.txtQTY.Name = "txtQTY";
-            this.txtQTY.Size = new System.Drawing.Size(414, 33);
+            this.txtQTY.Size = new System.Drawing.Size(414, 34);
             this.txtQTY.TabIndex = 17;
             this.txtQTY.TextChanged += new System.EventHandler(this.txtQTY_TextChanged);
             this.txtQTY.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtQTY_KeyPress);
@@ -136,7 +136,7 @@ namespace InventoryOrder.Forms
             this.txtname.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtname.Location = new System.Drawing.Point(79, 198);
             this.txtname.Name = "txtname";
-            this.txtname.Size = new System.Drawing.Size(414, 33);
+            this.txtname.Size = new System.Drawing.Size(414, 34);
             this.txtname.TabIndex = 16;
             // 
             // txtID
@@ -144,7 +144,7 @@ namespace InventoryOrder.Forms
             this.txtID.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtID.Location = new System.Drawing.Point(79, 130);
             this.txtID.Name = "txtID";
-            this.txtID.Size = new System.Drawing.Size(414, 33);
+            this.txtID.Size = new System.Drawing.Size(414, 34);
             this.txtID.TabIndex = 15;
             this.txtID.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtID_KeyPress);
             // 
@@ -175,6 +175,26 @@ namespace InventoryOrder.Forms
             this.panel1.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.panel1.Size = new System.Drawing.Size(679, 703);
             this.panel1.TabIndex = 2;
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label8.Location = new System.Drawing.Point(499, 266);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(140, 31);
+            this.label8.TabIndex = 48;
+            this.label8.Text = "الكمية الاصلية:";
+            // 
+            // txtrealQTY
+            // 
+            this.txtrealQTY.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtrealQTY.Location = new System.Drawing.Point(79, 266);
+            this.txtrealQTY.Name = "txtrealQTY";
+            this.txtrealQTY.Size = new System.Drawing.Size(414, 34);
+            this.txtrealQTY.TabIndex = 47;
+            this.txtrealQTY.TextChanged += new System.EventHandler(this.txtrealQTY_TextChanged);
+            this.txtrealQTY.Validating += new System.ComponentModel.CancelEventHandler(this.txtrealQTY_Validating);
             // 
             // label7
             // 
@@ -246,27 +266,9 @@ namespace InventoryOrder.Forms
             this.label1.TabIndex = 40;
             this.label1.Text = "كود الفاتورة:";
             // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.Location = new System.Drawing.Point(499, 266);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(140, 31);
-            this.label8.TabIndex = 48;
-            this.label8.Text = "الكمية الاصلية:";
-            // 
-            // txtrealQTY
-            // 
-            this.txtrealQTY.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtrealQTY.Location = new System.Drawing.Point(79, 266);
-            this.txtrealQTY.Name = "txtrealQTY";
-            this.txtrealQTY.Size = new System.Drawing.Size(414, 33);
-            this.txtrealQTY.TabIndex = 47;
-            // 
             // UpdateProducts
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 24F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(679, 703);
             this.Controls.Add(this.panel1);

@@ -89,7 +89,7 @@ namespace InventoryOrder.Forms
             dt = bs.veirfyFatoraID(txtfatoraid.Text);
             if (dt.Rows.Count > 0)
             {
-                MessageBox.Show("قد تم ادخال هذا الرقم مسبقا", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("لقد تم ادخال هذا الرقم مسبقا", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 txtfatoraid.Text = "";
             }
         }
