@@ -96,10 +96,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Classes\AuditLog.cs" />
     <Compile Include="Classes\CLS_Clients.cs" />
     <Compile Include="Classes\CLS_Fatora.cs" />
     <Compile Include="Classes\CLS_Products.cs" />
     <Compile Include="Classes\CLS_Users.cs" />
+    <Compile Include="Classes\Db.cs" />
     <Compile Include="DAL\DataAccessLayer.cs" />
     <Compile Include="Forms\About.cs">
       <SubType>Form</SubType>
@@ -192,6 +194,9 @@
     </Compile>
     <Compile Include="Forms\Cash.Designer.cs">
       <DependentUpon>Cash.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ProfitReport.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\Product.cs">
       <SubType>Form</SubType>

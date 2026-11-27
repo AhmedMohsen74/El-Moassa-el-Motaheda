@@ -1,9 +1,9 @@
 ﻿using System;
 using System.ComponentModel;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
@@ -18,16 +18,46 @@ namespace InventoryOrder.Forms
         string stitle = "المؤسسة المتحدة للتكيف";
 
         Classes.CLS_Products bs = new Classes.CLS_Products();
-        string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
+        string CS = Db.CS;
         public Cash()
         {
             InitializeComponent();
+            KeyPreview = true;
+            KeyDown += Cash_KeyDown;
             GetTranNo();
             date.Text = DateTime.Now.ToShortDateString();
             gbCash.Enabled = false;
             pItems.Enabled = false;
             gbOrder.Enabled = false;
             btnLookUpProd.Enabled = false;
+        }
+
+        private void Cash_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F2)
+            {
+                e.Handled = true;
+                if (btnLookUpProd.Enabled)
+                    btnLookUpProd_Click_1(sender, e);
+            }
+            else if (e.KeyCode == Keys.F5)
+            {
+                e.Handled = true;
+                if (gbOrder.Enabled)
+                    btnAddorder_Click(sender, e);
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                e.Handled = true;
+                if (btnCancel.Enabled)
+                    btnCancel_Click_1(sender, e);
+            }
+            else if (e.KeyCode == Keys.Enter && txtBarcode.Focused)
+            {
+                // TextChanged بيضيف تلقائي؛ Enter بس بيأكد التركيز
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+            }
         }
 
         private void txtSearchprod_TextChanged(object sender, EventArgs e)
@@ -162,7 +192,6 @@ namespace InventoryOrder.Forms
         #region method
         public void ShowData(string query)
         {
-            string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
             using (SqlConnection con = new SqlConnection(CS))
             {
                 try
@@ -278,7 +307,7 @@ namespace InventoryOrder.Forms
                     {
                         if (qty < (_qty + cart_qty))
                         {
-                            MessageBox.Show("نفذت الكمية " + qty, "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            MessageBox.Show("نفدت الكمية المتاحة: " + qty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
                         cn.Open();
@@ -295,7 +324,7 @@ namespace InventoryOrder.Forms
                     {
                         if (qty < _qty)
                         {
-                            MessageBox.Show("غير قادر على التقديم. الكمية المتبقية في متناول اليد " + qty, "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            MessageBox.Show("لا يمكن الإضافة. الكمية المتبقية في المخزون: " + qty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
                         cn.Open();
@@ -336,17 +365,20 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    if (string.IsNullOrWhiteSpace(txtBarcode.Text)) return;
+                    string barcode = txtBarcode.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(barcode)) return;
+
+                    // انتظر اكتمال مسح الباركود (معظم القارئات تنتهي بـ Enter؛ هنا نتجنب الضوضاء القصيرة)
+                    if (barcode.Length < 3) return;
 
                     int requestedQty;
                     if (!int.TryParse(txtQty.Text, out requestedQty) || requestedQty <= 0)
                     {
-                        MessageBox.Show("من فضلك أدخل كمية صحيحة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show("من فضلك أدخل كمية صحيحة قبل المسح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
 
-                    // نفس الباركود ممكن يكون في أكتر من فاتورة:
-                    // ناخد أقدم صف (FIFO حسب ID) اللي فيه كمية كافية
+                    // FIFO: أقدم صف فيه كمية كافية؛ لو مفيش، نجمع من أكتر من صف بنفس الباركود
                     cn.Open();
                     string query = @"SELECT TOP 1 ID, Product_id, fatora_id, Product_SellPrice, product_QTY
                                      FROM tblProduct
@@ -356,7 +388,7 @@ namespace InventoryOrder.Forms
                                        AND product_QTY >= @needQty
                                      ORDER BY ID ASC";
                     cm = new SqlCommand(query, cn);
-                    cm.Parameters.AddWithValue("@barcode", txtBarcode.Text.Trim());
+                    cm.Parameters.AddWithValue("@barcode", barcode);
                     cm.Parameters.AddWithValue("@needQty", requestedQty);
                     dr = cm.ExecuteReader();
 
@@ -371,24 +403,61 @@ namespace InventoryOrder.Forms
                         cn.Close();
 
                         AddToCart(_pid, _pcode, _fatoracode, _price, requestedQty);
-                        txtBarcode.Text = "";
+                        txtBarcode.Clear();
+                        txtBarcode.Focus();
+                        return;
                     }
-                    else
+                    dr.Close();
+
+                    cm = new SqlCommand(@"SELECT ISNULL(SUM(product_QTY),0) FROM tblProduct
+                                          WHERE f_status = 1 AND pf_status = 1 AND Product_id = @barcode AND product_QTY > 0", cn);
+                    cm.Parameters.AddWithValue("@barcode", barcode);
+                    int totalAvailable = Convert.ToInt32(cm.ExecuteScalar());
+
+                    if (totalAvailable <= 0)
                     {
-                        dr.Close();
-
-                        // لو مفيش صف فيه كمية كافية، نشوف هل الباركود موجود أصلًا
-                        cm = new SqlCommand(@"SELECT COUNT(*) FROM tblProduct
-                                              WHERE f_status = 1 AND pf_status = 1 AND Product_id = @barcode AND product_QTY > 0", cn);
-                        cm.Parameters.AddWithValue("@barcode", txtBarcode.Text.Trim());
-                        int availableRows = Convert.ToInt32(cm.ExecuteScalar());
                         cn.Close();
-
-                        if (availableRows > 0)
-                        {
-                            MessageBox.Show("الكمية غير كافية في صف واحد. استخدم البحث لاختيار الفاتورة المناسبة أو قلل الكمية.", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        }
+                        MessageBox.Show("الباركود غير موجود أو بدون كمية: " + barcode, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtBarcode.SelectAll();
+                        return;
                     }
+
+                    if (totalAvailable < requestedQty)
+                    {
+                        cn.Close();
+                        MessageBox.Show("الكمية غير كافية. المتاح إجماليًا: " + totalAvailable + " — المطلوب: " + requestedQty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtBarcode.SelectAll();
+                        return;
+                    }
+
+                    // توزيع الكمية على عدة صفوف FIFO
+                    cm = new SqlCommand(@"SELECT ID, Product_id, fatora_id, Product_SellPrice, product_QTY
+                                         FROM tblProduct
+                                         WHERE f_status = 1 AND pf_status = 1 AND Product_id = @barcode AND product_QTY > 0
+                                         ORDER BY ID ASC", cn);
+                    cm.Parameters.AddWithValue("@barcode", barcode);
+                    DataTable lots = new DataTable();
+                    using (SqlDataAdapter da = new SqlDataAdapter(cm))
+                        da.Fill(lots);
+                    cn.Close();
+
+                    int remain = requestedQty;
+                    foreach (DataRow row in lots.Rows)
+                    {
+                        if (remain <= 0) break;
+                        int lotQty = Convert.ToInt32(row["product_QTY"]);
+                        int take = Math.Min(lotQty, remain);
+                        AddToCart(
+                            Convert.ToInt32(row["ID"]),
+                            row["Product_id"].ToString(),
+                            row["fatora_id"].ToString(),
+                            Convert.ToDouble(row["Product_SellPrice"]),
+                            take);
+                        remain -= take;
+                    }
+
+                    txtBarcode.Clear();
+                    txtBarcode.Focus();
                 }
                 catch (Exception ex)
                 {
@@ -409,7 +478,7 @@ namespace InventoryOrder.Forms
 
             if (colName == "Delete")
             {
-                if (MessageBox.Show("Remove this item", "Remove item", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (MessageBox.Show("هل تريد حذف هذا الصنف من السلة؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     using (SqlConnection cn = new SqlConnection(CS))
                     {
@@ -524,6 +593,9 @@ namespace InventoryOrder.Forms
                     }
 
                     tran.Commit();
+
+                    AuditLog.Write("SaleConfirm", "Cash", lblTranNo.Text,
+                        "أصناف: " + dgvCash.Rows.Count + " | الإجمالي: " + lbltotal.Text);
 
                     Reciept recept = new Reciept(this);
                     recept.LoadRecept();

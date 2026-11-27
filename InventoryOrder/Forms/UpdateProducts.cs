@@ -47,7 +47,7 @@ namespace InventoryOrder.Forms
                         string query = "Sp_UpdateProduct";
                         SqlCommand cmd = new SqlCommand(query, cn);
                         cmd.CommandType = CommandType.StoredProcedure;
-                        SqlParameter[] param = new SqlParameter[8];
+                        SqlParameter[] param = new SqlParameter[9];
 
                         param[0] = new SqlParameter("@fatora_id", SqlDbType.VarChar,50);
                         param[0].Value = txtFatId.Text;
@@ -73,10 +73,14 @@ namespace InventoryOrder.Forms
                         param[7] = new SqlParameter("@product_total", SqlDbType.VarChar,100);
                         param[7].Value = txttotal.Text;
 
+                        param[8] = new SqlParameter("@MinQty", SqlDbType.Int);
+                        param[8].Value = 5;
+
                         cmd.Parameters.AddRange(param);
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
+                        Classes.AuditLog.Write("ProductUpdate", "Product", txtID.Text, "فاتورة: " + txtFatId.Text + " | كمية: " + txtQTY.Text);
                         MessageBox.Show("تم التعديل بنجاح", "التعديل", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.Dispose();
                         Classes.CLS_Products bs = new Classes.CLS_Products();

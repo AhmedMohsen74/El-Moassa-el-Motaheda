@@ -1,11 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace InventoryOrder.Forms
@@ -15,6 +10,29 @@ namespace InventoryOrder.Forms
         public About()
         {
             InitializeComponent();
+            ShowVersion();
+        }
+
+        private void ShowVersion()
+        {
+            string ver = Application.ProductVersion;
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly().GetName().Version;
+                if (asm != null) ver = asm.ToString();
+            }
+            catch { }
+
+            var lblVersion = new Label
+            {
+                AutoSize = true,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                ForeColor = Color.DarkSlateGray,
+                Location = new Point(28, 20),
+                Text = "إصدار البرنامج: " + ver
+            };
+            Controls.Add(lblVersion);
+            lblVersion.BringToFront();
         }
 
         private void linkLabel2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

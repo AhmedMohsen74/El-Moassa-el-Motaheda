@@ -295,9 +295,9 @@ namespace InventoryOrder.Forms
                         SqlCommand cmd = new SqlCommand(query, cn);
                         cmd.CommandType = CommandType.StoredProcedure;
 
-                        SqlParameter[] param = new SqlParameter[8];
+                        SqlParameter[] param = new SqlParameter[9];
 
-                        param[0] = new SqlParameter("@Fatora_ID", SqlDbType.VarChar, 50);
+                        param[0] = new SqlParameter("@fatora_id", SqlDbType.VarChar, 50);
 
                         if (fat_id == "mohsen")
                         {
@@ -312,7 +312,7 @@ namespace InventoryOrder.Forms
                         param[1] = new SqlParameter("@Product_id", SqlDbType.VarChar, 50);
                         param[1].Value = txtID.Text;
 
-                        param[2] = new SqlParameter("@product_Name", SqlDbType.VarChar, 100);
+                        param[2] = new SqlParameter("@product_Name", SqlDbType.NVarChar, 100);
                         param[2].Value = txtname.Text;
 
                         param[3] = new SqlParameter("@product_QTY", SqlDbType.Int);
@@ -330,14 +330,15 @@ namespace InventoryOrder.Forms
                         param[7] = new SqlParameter("@product_total", SqlDbType.VarChar, 100);
                         param[7].Value = txttotal.Text;
 
-                        string fat_ID = param[0].Value.ToString();
-                        string prod_ID = param[0].Value.ToString();
+                        param[8] = new SqlParameter("@MinQty", SqlDbType.Int);
+                        param[8].Value = 5;
 
                         cmd.Parameters.AddRange(param);
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
-                        MessageBox.Show("تمت الاضافة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+                        Classes.AuditLog.Write("ProductAdd", "Product", txtID.Text, "فاتورة: " + txtFatId.Text + " | كمية: " + txtQTY.Text);
+                        MessageBox.Show("تمت الإضافة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         string query2 = @"IF NOT EXISTS (
                                               SELECT 1 FROM tblFatoraItem

@@ -145,6 +145,9 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
                     }
                 }
 
+                Classes.AuditLog.Write("ExpenseAdd", "Expenses", txtName.Text.Trim(),
+                    "السعر: " + price.ToString("0.00") + " | التاريخ: " + dtAddDate.Value.ToString("yyyy-MM-dd"));
+
                 MessageBox.Show("تمت إضافة المصروف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtName.Clear();
                 txtPrice.Clear();

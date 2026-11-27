@@ -53,6 +53,7 @@ namespace InventoryOrder.Forms
             this.ادارةالمستخدمينToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.التقاريرToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.المبيعاتاليوميةToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.تقريرالأرباحToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.المصروفاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.اضافةمصروفToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.بحثمصروفاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -274,7 +275,8 @@ namespace InventoryOrder.Forms
             // التقاريرToolStripMenuItem
             // 
             this.التقاريرToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.المبيعاتاليوميةToolStripMenuItem});
+            this.المبيعاتاليوميةToolStripMenuItem,
+            this.تقريرالأرباحToolStripMenuItem});
             this.التقاريرToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.التقاريرToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.التقاريرToolStripMenuItem.Name = "التقاريرToolStripMenuItem";
@@ -288,6 +290,13 @@ namespace InventoryOrder.Forms
             this.المبيعاتاليوميةToolStripMenuItem.Size = new System.Drawing.Size(204, 30);
             this.المبيعاتاليوميةToolStripMenuItem.Text = "تقرير المبيعات";
             this.المبيعاتاليوميةToolStripMenuItem.Click += new System.EventHandler(this.المبيعاتاليوميةToolStripMenuItem_Click);
+            // 
+            // تقريرالأرباحToolStripMenuItem
+            // 
+            this.تقريرالأرباحToolStripMenuItem.Name = "تقريرالأرباحToolStripMenuItem";
+            this.تقريرالأرباحToolStripMenuItem.Size = new System.Drawing.Size(204, 30);
+            this.تقريرالأرباحToolStripMenuItem.Text = "تقرير الأرباح";
+            this.تقريرالأرباحToolStripMenuItem.Click += new System.EventHandler(this.تقريرالأرباحToolStripMenuItem_Click);
             // 
             // المصروفاتToolStripMenuItem
             // 
@@ -580,6 +589,7 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.ToolStripMenuItem عملBackUPToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem بياناتالشركةToolStripMenuItem1;
         private System.Windows.Forms.ToolStripMenuItem المبيعاتاليوميةToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem تقريرالأرباحToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem المصروفاتToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem اضافةمصروفToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem بحثمصروفاتToolStripMenuItem;

@@ -5,18 +5,15 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Data.SqlClient;
 using System.Data;
-using System.Configuration;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.DAL
 {
     class DataAccessLayer
     {
         SqlConnection cn;
-        public string CS = ConfigurationManager.ConnectionStrings["CS"].ConnectionString;
-        private string con;
+        public string CS = Db.CS;
         SqlCommand cm = new SqlCommand();
-        SqlDataReader dr;
-       
         
         public DataAccessLayer()
         {

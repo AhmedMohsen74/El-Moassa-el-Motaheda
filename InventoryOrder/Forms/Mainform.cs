@@ -73,10 +73,15 @@ namespace InventoryOrder.Forms
             {
                 // إذا كان Dashboard موجود، نحدث البيانات
                 Dashboard dash = activeForm as Dashboard;
-                dash.Clients();
-                dash.fatora();
-                dash.Products();
+                dash.RefreshAll();
             }
+        }
+
+        private void تقريرالأرباحToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            CloseChildForm();
+            ProfitReport f = new ProfitReport();
+            f.ShowDialog();
         }
         private void اضافةفاتورةToolStripMenuItem_Click(object sender, EventArgs e)
         {
