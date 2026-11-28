@@ -1,5 +1,4 @@
-﻿
-namespace InventoryOrder.Forms
+﻿namespace InventoryOrder.Forms
 {
     partial class About
     {
@@ -30,157 +29,223 @@ namespace InventoryOrder.Forms
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(About));
-            this.label1 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.linkLabel1 = new System.Windows.Forms.LinkLabel();
-            this.label3 = new System.Windows.Forms.Label();
-            this.label4 = new System.Windows.Forms.Label();
-            this.label5 = new System.Windows.Forms.Label();
-            this.linkLabel2 = new System.Windows.Forms.LinkLabel();
-            this.panel1 = new System.Windows.Forms.Panel();
-            this.panel2 = new System.Windows.Forms.Panel();
+            this.panelHeader = new System.Windows.Forms.Panel();
+            this.lblAppTitle = new System.Windows.Forms.Label();
+            this.lblBrand = new System.Windows.Forms.Label();
+            this.panelBody = new System.Windows.Forms.Panel();
             this.lblVersion = new System.Windows.Forms.Label();
+            this.lblSupport = new System.Windows.Forms.Label();
+            this.lblContactHint = new System.Windows.Forms.Label();
+            this.linkDeveloper = new System.Windows.Forms.LinkLabel();
+            this.linkWhatsApp = new System.Windows.Forms.LinkLabel();
+            this.lblWhatsAppHint = new System.Windows.Forms.Label();
+            this.panelFooter = new System.Windows.Forms.Panel();
+            this.btnClose = new System.Windows.Forms.Button();
+            this.panelHeader.SuspendLayout();
+            this.panelBody.SuspendLayout();
+            this.panelFooter.SuspendLayout();
             this.SuspendLayout();
+            // 
+            // panelHeader
+            // 
+            this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
+            this.panelHeader.Controls.Add(this.lblAppTitle);
+            this.panelHeader.Controls.Add(this.lblBrand);
+            this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panelHeader.Location = new System.Drawing.Point(0, 0);
+            this.panelHeader.Name = "panelHeader";
+            this.panelHeader.Size = new System.Drawing.Size(620, 110);
+            this.panelHeader.TabIndex = 0;
+            // 
+            // lblBrand
+            // 
+            this.lblBrand.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblBrand.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
+            this.lblBrand.ForeColor = System.Drawing.Color.White;
+            this.lblBrand.Location = new System.Drawing.Point(0, 0);
+            this.lblBrand.Name = "lblBrand";
+            this.lblBrand.Size = new System.Drawing.Size(620, 64);
+            this.lblBrand.TabIndex = 0;
+            this.lblBrand.Text = "المؤسسة المتحدة للتكيف";
+            this.lblBrand.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            // 
+            // lblAppTitle
+            // 
+            this.lblAppTitle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblAppTitle.Font = new System.Drawing.Font("Segoe UI", 11F);
+            this.lblAppTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(210)))), ((int)(((byte)(230)))));
+            this.lblAppTitle.Location = new System.Drawing.Point(0, 64);
+            this.lblAppTitle.Name = "lblAppTitle";
+            this.lblAppTitle.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.lblAppTitle.Size = new System.Drawing.Size(620, 46);
+            this.lblAppTitle.TabIndex = 1;
+            this.lblAppTitle.Text = "نظام إدارة المخزون • المبيعات • المصروفات";
+            this.lblAppTitle.TextAlign = System.Drawing.ContentAlignment.TopCenter;
+            // 
+            // panelBody
+            // 
+            this.panelBody.BackColor = System.Drawing.Color.White;
+            this.panelBody.Controls.Add(this.linkWhatsApp);
+            this.panelBody.Controls.Add(this.lblWhatsAppHint);
+            this.panelBody.Controls.Add(this.linkDeveloper);
+            this.panelBody.Controls.Add(this.lblContactHint);
+            this.panelBody.Controls.Add(this.lblSupport);
+            this.panelBody.Controls.Add(this.lblVersion);
+            this.panelBody.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelBody.Location = new System.Drawing.Point(0, 110);
+            this.panelBody.Name = "panelBody";
+            this.panelBody.Padding = new System.Windows.Forms.Padding(28, 20, 28, 10);
+            this.panelBody.Size = new System.Drawing.Size(620, 250);
+            this.panelBody.TabIndex = 1;
             // 
             // lblVersion
             // 
-            this.lblVersion.AutoSize = true;
+            this.lblVersion.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblVersion.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.lblVersion.ForeColor = System.Drawing.Color.DarkSlateGray;
+            this.lblVersion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
             this.lblVersion.Location = new System.Drawing.Point(28, 20);
             this.lblVersion.Name = "lblVersion";
-            this.lblVersion.Size = new System.Drawing.Size(148, 25);
-            this.lblVersion.TabIndex = 31;
+            this.lblVersion.Size = new System.Drawing.Size(564, 32);
+            this.lblVersion.TabIndex = 0;
             this.lblVersion.Text = "إصدار البرنامج: ";
+            this.lblVersion.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // label1
+            // lblSupport
             // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Arabic Typesetting", 19.69811F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(28, 95);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(646, 36);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "في حال واجهت أي مشاكل أثناء استخدام البرنامج أو كنت بحاجة إلى دعم أو الوصول .";
+            this.lblSupport.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblSupport.Font = new System.Drawing.Font("Segoe UI", 11F);
+            this.lblSupport.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(55)))), ((int)(((byte)(65)))), ((int)(((byte)(75)))));
+            this.lblSupport.Location = new System.Drawing.Point(28, 52);
+            this.lblSupport.Name = "lblSupport";
+            this.lblSupport.Size = new System.Drawing.Size(564, 56);
+            this.lblSupport.TabIndex = 1;
+            this.lblSupport.Text = "في حال واجهت أي مشكلة أثناء استخدام البرنامج، أو احتجت دعمًا أو استفسارًا، تواصل مع المطوّر:";
+            this.lblSupport.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // label2
+            // lblContactHint
             // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Arabic Typesetting", 19.69811F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(341, 152);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(320, 36);
-            this.label2.TabIndex = 1;
-            this.label2.Text = "إلى خدمات او أي سؤال حوله تواصل مع";
+            this.lblContactHint.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblContactHint.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.lblContactHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(110)))), ((int)(((byte)(120)))));
+            this.lblContactHint.Location = new System.Drawing.Point(28, 108);
+            this.lblContactHint.Name = "lblContactHint";
+            this.lblContactHint.Size = new System.Drawing.Size(564, 28);
+            this.lblContactHint.TabIndex = 2;
+            this.lblContactHint.Text = "صفحة فيسبوك";
+            this.lblContactHint.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // linkLabel1
+            // linkDeveloper
             // 
-            this.linkLabel1.AutoSize = true;
-            this.linkLabel1.Font = new System.Drawing.Font("Arabic Typesetting", 27.84906F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel1.Location = new System.Drawing.Point(121, 142);
-            this.linkLabel1.Name = "linkLabel1";
-            this.linkLabel1.Size = new System.Drawing.Size(214, 50);
-            this.linkLabel1.TabIndex = 22;
-            this.linkLabel1.TabStop = true;
-            this.linkLabel1.Text = "م/ احمد محسن محمد";
-            this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
+            this.linkDeveloper.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(110)))), ((int)(((byte)(160)))));
+            this.linkDeveloper.Dock = System.Windows.Forms.DockStyle.Top;
+            this.linkDeveloper.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
+            this.linkDeveloper.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(98)))), ((int)(((byte)(140)))));
+            this.linkDeveloper.Location = new System.Drawing.Point(28, 136);
+            this.linkDeveloper.Name = "linkDeveloper";
+            this.linkDeveloper.Size = new System.Drawing.Size(564, 36);
+            this.linkDeveloper.TabIndex = 3;
+            this.linkDeveloper.TabStop = true;
+            this.linkDeveloper.Text = "م/ أحمد محسن محمد";
+            this.linkDeveloper.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.linkDeveloper.VisitedLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(98)))), ((int)(((byte)(140)))));
+            this.linkDeveloper.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkDeveloper_LinkClicked);
             // 
-            // label3
+            // lblWhatsAppHint
             // 
-            this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Arabic Typesetting", 19.69811F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(360, 211);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(303, 36);
-            this.label3.TabIndex = 24;
-            this.label3.Text = "WhatsApp   او ارسل لي رسالة علي";
+            this.lblWhatsAppHint.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblWhatsAppHint.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.lblWhatsAppHint.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(110)))), ((int)(((byte)(120)))));
+            this.lblWhatsAppHint.Location = new System.Drawing.Point(28, 172);
+            this.lblWhatsAppHint.Name = "lblWhatsAppHint";
+            this.lblWhatsAppHint.Size = new System.Drawing.Size(564, 28);
+            this.lblWhatsAppHint.TabIndex = 4;
+            this.lblWhatsAppHint.Text = "أو تواصل عبر واتساب";
+            this.lblWhatsAppHint.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
-            // label4
+            // linkWhatsApp
             // 
-            this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Microsoft Sans Serif", 18.33962F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(665, 98);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(25, 33);
-            this.label4.TabIndex = 25;
-            this.label4.Text = "-";
+            this.linkWhatsApp.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(140)))), ((int)(((byte)(70)))));
+            this.linkWhatsApp.Dock = System.Windows.Forms.DockStyle.Top;
+            this.linkWhatsApp.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
+            this.linkWhatsApp.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(51)))));
+            this.linkWhatsApp.Location = new System.Drawing.Point(28, 200);
+            this.linkWhatsApp.Name = "linkWhatsApp";
+            this.linkWhatsApp.Size = new System.Drawing.Size(564, 34);
+            this.linkWhatsApp.TabIndex = 5;
+            this.linkWhatsApp.TabStop = true;
+            this.linkWhatsApp.Text = "01123723324";
+            this.linkWhatsApp.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.linkWhatsApp.VisitedLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(51)))));
+            this.linkWhatsApp.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkWhatsApp_LinkClicked);
             // 
-            // label5
+            // panelFooter
             // 
-            this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 18.33962F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(665, 214);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(25, 33);
-            this.label5.TabIndex = 26;
-            this.label5.Text = "-";
+            this.panelFooter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
+            this.panelFooter.Controls.Add(this.btnClose);
+            this.panelFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.panelFooter.Location = new System.Drawing.Point(0, 360);
+            this.panelFooter.Name = "panelFooter";
+            this.panelFooter.Size = new System.Drawing.Size(620, 64);
+            this.panelFooter.TabIndex = 2;
             // 
-            // linkLabel2
+            // btnClose
             // 
-            this.linkLabel2.AutoSize = true;
-            this.linkLabel2.Location = new System.Drawing.Point(155, 211);
-            this.linkLabel2.Name = "linkLabel2";
-            this.linkLabel2.Size = new System.Drawing.Size(144, 26);
-            this.linkLabel2.TabIndex = 27;
-            this.linkLabel2.TabStop = true;
-            this.linkLabel2.Text = "01123723324\r\n";
-            this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
-            // 
-            // panel1
-            // 
-            this.panel1.BackColor = System.Drawing.Color.Blue;
-            this.panel1.Location = new System.Drawing.Point(64, 40);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(610, 3);
-            this.panel1.TabIndex = 29;
-            // 
-            // panel2
-            // 
-            this.panel2.BackColor = System.Drawing.Color.Blue;
-            this.panel2.Location = new System.Drawing.Point(64, 298);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(610, 3);
-            this.panel2.TabIndex = 30;
+            this.btnClose.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.btnClose.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
+            this.btnClose.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnClose.FlatAppearance.BorderSize = 0;
+            this.btnClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnClose.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.btnClose.ForeColor = System.Drawing.Color.White;
+            this.btnClose.Location = new System.Drawing.Point(210, 12);
+            this.btnClose.Name = "btnClose";
+            this.btnClose.Size = new System.Drawing.Size(200, 40);
+            this.btnClose.TabIndex = 0;
+            this.btnClose.Text = "إغلاق (Esc)";
+            this.btnClose.UseVisualStyleBackColor = false;
+            this.btnClose.Click += new System.EventHandler(this.btnClose_Click);
             // 
             // About
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(13F, 26F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.SystemColors.Control;
-            this.ClientSize = new System.Drawing.Size(757, 353);
-            this.Controls.Add(this.lblVersion);
-            this.Controls.Add(this.panel2);
-            this.Controls.Add(this.panel1);
-            this.Controls.Add(this.linkLabel2);
-            this.Controls.Add(this.label5);
-            this.Controls.Add(this.label4);
-            this.Controls.Add(this.label3);
-            this.Controls.Add(this.linkLabel1);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.label1);
-            this.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BackColor = System.Drawing.Color.White;
+            this.ClientSize = new System.Drawing.Size(620, 424);
+            this.Controls.Add(this.panelBody);
+            this.Controls.Add(this.panelFooter);
+            this.Controls.Add(this.panelHeader);
+            this.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.Margin = new System.Windows.Forms.Padding(6);
+            this.KeyPreview = true;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
             this.Name = "About";
+            this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = true;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "ENG\\Ahmed Mohsen Mohamed";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "حول البرنامج";
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.About_KeyDown);
+            this.panelHeader.ResumeLayout(false);
+            this.panelBody.ResumeLayout(false);
+            this.panelFooter.ResumeLayout(false);
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.LinkLabel linkLabel1;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.LinkLabel linkLabel2;
-        private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.Panel panel2;
+        private System.Windows.Forms.Panel panelHeader;
+        private System.Windows.Forms.Label lblBrand;
+        private System.Windows.Forms.Label lblAppTitle;
+        private System.Windows.Forms.Panel panelBody;
         private System.Windows.Forms.Label lblVersion;
+        private System.Windows.Forms.Label lblSupport;
+        private System.Windows.Forms.Label lblContactHint;
+        private System.Windows.Forms.LinkLabel linkDeveloper;
+        private System.Windows.Forms.Label lblWhatsAppHint;
+        private System.Windows.Forms.LinkLabel linkWhatsApp;
+        private System.Windows.Forms.Panel panelFooter;
+        private System.Windows.Forms.Button btnClose;
     }
 }

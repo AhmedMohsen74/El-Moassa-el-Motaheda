@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -19,6 +19,7 @@ namespace InventoryOrder.Forms
         public ReturnRealdataaboutfatora(string fatoraid)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             fatID = fatoraid;
             Loadfatora();
             lblfat.Text = fatID;
@@ -60,11 +61,9 @@ namespace InventoryOrder.Forms
             }
         }
 
-        private void btnprint_Click(object sender, EventArgs e)
+        private async void btnprint_Click(object sender, EventArgs e)
         {
-            Reports report = new Reports(fatID);
             string param = lblfat.Text;
-
             string safeFatId = (lblfat.Text ?? "").Replace("'", "''");
             string query = @"SELECT p.Product_id, p.product_Name, p.realQTY, p.product_QTY,
                                     p.Product_PurchPrice, p.Product_SellPrice, p.product_total
@@ -74,8 +73,15 @@ namespace InventoryOrder.Forms
                                AND p.f_status = 1
                              ORDER BY p.ID DESC";
 
-            report.LoadFatoraItems(query, param);
-            report.ShowDialog();
+            Reports report = null;
+            await ButtonLoader.RunAsync(btnprint, () =>
+            {
+                report = new Reports(fatID);
+                report.LoadFatoraItems(query, param);
+            }, "جاري التجهيز...");
+
+            if (report != null)
+                report.ShowDialog();
         }
     }
 }

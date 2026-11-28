@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,6 +20,7 @@ namespace InventoryOrder.Forms
         public Fatora()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             //this.dgvfatora.DataSource = getfatora.loadFatora();
             Loadfatora();
         }
@@ -41,7 +42,7 @@ namespace InventoryOrder.Forms
             }
             else
             {
-                MessageBox.Show("من فضلك اختار كود الفاتورة من الجدول");
+                AppMsg.Show("من فضلك اختار كود الفاتورة من الجدول");
             }
           
         }
@@ -129,9 +130,9 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    if (MessageBox.Show("هل تريد حذف الفاتورة؟\nسيتم إخفاء جميع الأصناف التابعة لهذه الفاتورة.", "حذف فاتورة", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    if (AppMsg.Show("هل تريد حذف الفاتورة؟\nسيتم إخفاء جميع الأصناف التابعة لهذه الفاتورة.", "حذف فاتورة", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     {
-                        MessageBox.Show("تم إلغاء حذف الفاتورة", "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        AppMsg.Show("تم إلغاء حذف الفاتورة", "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
 
@@ -158,15 +159,15 @@ namespace InventoryOrder.Forms
                         throw;
                     }
 
-                    AuditLog.Write("FatoraDelete", "Fatora", fatId, "حذف ناعم للفاتورة وأصنافها");
-                    MessageBox.Show("تم حذف الفاتورة بنجاح", "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AuditLog.Write("FatoraDelete", "Fatora", fatId, "حذف الفاتورة وأصنافها");
+                    AppMsg.Show("تم حذف الفاتورة بنجاح", "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     Loadfatora();
                     Classes.CLS_Products cs = new Classes.CLS_Products();
                     cs.loadproducts();
                 }
                 catch(Exception ex)
                 {
-                    MessageBox.Show("تعذر حذف الفاتورة:\n" + ex.Message, "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show("تعذر حذف الفاتورة:\n" + ex.Message, "حذف فاتورة", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
@@ -175,11 +176,17 @@ namespace InventoryOrder.Forms
             }
         }
 
-        private void btnprintFatoras_Click(object sender, EventArgs e)
+        private async void btnprintFatoras_Click(object sender, EventArgs e)
         {
-            Reports reports = new Reports("");
-            reports.LoadFatora();
-            reports.ShowDialog();
+            Reports reports = null;
+            await ButtonLoader.RunAsync(btnprintFatoras, () =>
+            {
+                reports = new Reports("");
+                reports.LoadFatora();
+            }, "جاري التجهيز...");
+
+            if (reports != null)
+                reports.ShowDialog();
         }
     }
 }

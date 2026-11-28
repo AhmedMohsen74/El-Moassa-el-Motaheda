@@ -1,6 +1,9 @@
-﻿using System;
+using System;
+using System.Diagnostics;
 using System.Reflection;
 using System.Windows.Forms;
+
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
@@ -9,6 +12,7 @@ namespace InventoryOrder.Forms
         public About()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             ShowVersion();
         }
 
@@ -25,14 +29,41 @@ namespace InventoryOrder.Forms
             lblVersion.Text = "إصدار البرنامج: " + ver;
         }
 
-        private void linkLabel2_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void linkDeveloper_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://api.whatsapp.com/send/?phone=%2B201123723324&text&type=phone_number&app_absent=0");
+            OpenUrl("https://www.facebook.com/A.Mohsen74/");
         }
 
-        private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private void linkWhatsApp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.facebook.com/A.Mohsen74/");
+            OpenUrl("https://api.whatsapp.com/send/?phone=%2B201123723324&text&type=phone_number&app_absent=0");
+        }
+
+        private static void OpenUrl(string url)
+        {
+            try
+            {
+                Process.Start(url);
+            }
+            catch (Exception ex)
+            {
+                AppMsg.Show("تعذر فتح الرابط:\n" + ex.Message, "حول البرنامج",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void About_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                e.Handled = true;
+                Close();
+            }
         }
     }
 }

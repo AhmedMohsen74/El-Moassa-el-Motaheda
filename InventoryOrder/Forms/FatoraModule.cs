@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -19,6 +19,7 @@ namespace InventoryOrder.Forms
         public FatoraModule()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
         }
 
         private void dateTimePicker1_ValueChanged(object sender, EventArgs e)
@@ -35,7 +36,7 @@ namespace InventoryOrder.Forms
         {
             if (txtfatoraid.Text == "")
             {
-                MessageBox.Show("قم باضافة رقم الفاتورة","", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("قم باضافة رقم الفاتورة","", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
             {
@@ -65,13 +66,13 @@ namespace InventoryOrder.Forms
                     string msg = param[2].Value.ToString();
                     if (msg == "Done!")
                     {
-                        MessageBox.Show("تمت الاضافة بنجاح", "", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+                        AppMsg.Show("تمت الاضافة بنجاح", "", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
                         Forms.Fatora f = new Forms.Fatora();
                         this.Dispose();
                     }
                     else
                     {
-                        MessageBox.Show("خطأ في الادخال", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        AppMsg.Show("خطأ في الادخال", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
@@ -89,7 +90,7 @@ namespace InventoryOrder.Forms
             dt = bs.veirfyFatoraID(txtfatoraid.Text);
             if (dt.Rows.Count > 0)
             {
-                MessageBox.Show("لقد تم ادخال هذا الرقم مسبقا", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("لقد تم ادخال هذا الرقم مسبقا", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 txtfatoraid.Text = "";
             }
         }

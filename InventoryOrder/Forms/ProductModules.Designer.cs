@@ -237,7 +237,7 @@ namespace InventoryOrder.Forms
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(106, 31);
             this.label2.TabIndex = 27;
-            this.label2.Text = "كود المنتج:";
+            this.label2.Text = "كود الصنف:";
             // 
             // label1
             // 

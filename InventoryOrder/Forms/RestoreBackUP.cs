@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -18,13 +18,14 @@ namespace InventoryOrder.Forms
         public RestoreBackUP()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
         }
 
         //private void btnCreate_Click(object sender, EventArgs e)
         //{
         //    if (txtPath.Text == string.Empty)
         //    {
-        //        MessageBox.Show("قم باختيار المكان", "Missing Path", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //        AppMsg.Show("قم باختيار المكان", "Missing Path", MessageBoxButtons.OK, MessageBoxIcon.Error);
         //    }
         //    else
         //    {
@@ -37,7 +38,7 @@ namespace InventoryOrder.Forms
         //            con.Open();
         //            cmd.ExecuteNonQuery();
         //            con.Close();
-        //            MessageBox.Show("The Backup has been Restored successfully", "BackUP Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        //            AppMsg.Show("The Backup has been Restored successfully", "BackUP Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
         //        }
         //    }
         //}
@@ -45,13 +46,13 @@ namespace InventoryOrder.Forms
         {
             if (string.IsNullOrWhiteSpace(txtPath.Text))
             {
-                MessageBox.Show("قم باختيار ملف النسخة الاحتياطية");
+                AppMsg.Show("قم باختيار ملف النسخة الاحتياطية");
                 return;
             }
 
             if (!File.Exists(txtPath.Text))
             {
-                MessageBox.Show("الملف غير موجود");
+                AppMsg.Show("الملف غير موجود");
                 return;
             }
 
@@ -90,11 +91,11 @@ namespace InventoryOrder.Forms
                 btnCreate.Enabled = true;
                 btnBrowse.Enabled = true;
                 Cursor = Cursors.Default;
-                MessageBox.Show("✅ تم استرجاع النسخة الاحتياطية بنجاح", "BackUP Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppMsg.Show("✅ تم استرجاع النسخة الاحتياطية بنجاح", "BackUP Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Restore Error");
+                AppMsg.Show(ex.Message, "Restore Error");
             }
             finally
             {

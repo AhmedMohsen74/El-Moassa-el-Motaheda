@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -27,6 +27,7 @@ namespace InventoryOrder.Forms
         public Reciept(Cash c)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             cash = c;
 
             LoadStore();
@@ -124,7 +125,7 @@ namespace InventoryOrder.Forms
                 catch (Exception ex)
                 {
                     cn.Close();
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {

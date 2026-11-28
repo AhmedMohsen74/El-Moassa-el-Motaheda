@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -22,6 +22,7 @@ namespace InventoryOrder.Forms
         public LookUpProducts(Cash c)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             loadprod();
             cash = c;
         }

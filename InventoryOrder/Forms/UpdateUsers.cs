@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -23,6 +23,7 @@ namespace InventoryOrder.Forms
     public UpdateUsers(Users u)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             user = u;
         }
 
@@ -31,7 +32,7 @@ namespace InventoryOrder.Forms
         {
             if (txtusername.Text == "" || txtpass.Text == "" || txtpass.Text == "") 
             {
-                MessageBox.Show("قم بادخال البيانات", "خطأ");
+                AppMsg.Show("قم بادخال البيانات", "خطأ");
                 return; // return to the data field and form
             }
 
@@ -68,14 +69,14 @@ namespace InventoryOrder.Forms
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
-                        MessageBox.Show("تم تعديل المستخدم بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        AppMsg.Show("تم تعديل المستخدم بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.Close();
                         this.user.dgvUsers.DataSource = bs.LoadUsers();
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {
@@ -118,14 +119,14 @@ namespace InventoryOrder.Forms
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
-                        MessageBox.Show("تمت إضافة المستخدم بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        AppMsg.Show("تمت إضافة المستخدم بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.user.dgvUsers.DataSource = bs.LoadUsers();
 
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {

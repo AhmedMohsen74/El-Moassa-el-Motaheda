@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
@@ -17,6 +19,7 @@ namespace InventoryOrder.Forms
         public Forgetpass(Login log)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             l = log;
         }
 
@@ -29,7 +32,7 @@ namespace InventoryOrder.Forms
         {
             if (Security.Text == "21222425")
             {
-                MessageBox.Show("اهلا بك", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppMsg.Show("اهلا بك", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 l.Hide();
 
                 Mainform s = new Mainform();
@@ -38,7 +41,7 @@ namespace InventoryOrder.Forms
             }
             else
             {
-                MessageBox.Show("ليست لديك احقية الدخول", title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("ليست لديك احقية الدخول", title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

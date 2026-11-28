@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
 
@@ -22,6 +23,7 @@ namespace InventoryOrder.Forms
         public Cash()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             KeyPreview = true;
             KeyDown += Cash_KeyDown;
             GetTranNo();
@@ -31,12 +33,49 @@ namespace InventoryOrder.Forms
             gbOrder.Enabled = false;
             btnLookUpProd.Enabled = false;
             // تلميح الاختصارات في شريط العنوان
-            this.Text = "البيع السريع  |  F2 بحث  |  F5 تأكيد  |  Esc إلغاء  |  Enter بعد الباركود";
+            this.Text = "البيع السريع  |  F2 بحث  |  F5 تأكيد  |  F6 تأكيد وطباعة  |  Esc إلغاء  |  Enter بعد كود الصنف / الكمية";
 
             // مهم: الإضافة تتم بعد Enter فقط (مش أثناء الكتابة TextChanged)
             txtBarcode.TextChanged -= txtBarcode_TextChanged;
             txtBarcode.KeyDown -= txtBarcode_KeyDown;
             txtBarcode.KeyDown += txtBarcode_KeyDown;
+
+            Resize += Cash_ResizeLayout;
+            Shown += (s, ev) => LayoutCashPanels();
+        }
+
+        private void Cash_ResizeLayout(object sender, EventArgs e)
+        {
+            LayoutCashPanels();
+        }
+
+        /// <summary>
+        /// يظبط الجدول وشريط الأزرار مع أي حجم فورم من غير تداخل ولا سكرول.
+        /// </summary>
+        private void LayoutCashPanels()
+        {
+            if (gbCash == null || gbOrder == null || pItems == null) return;
+
+            const int margin = 12;
+            const int gap = 8;
+
+            int rightColLeft = groupBox1.Left;
+            int rightColWidth = groupBox1.Width;
+
+            btnLookUpProd.Left = rightColLeft;
+            btnLookUpProd.Width = rightColWidth;
+
+            pItems.Left = rightColLeft;
+            pItems.Width = rightColWidth;
+            pItems.Top = btnLookUpProd.Bottom + gap;
+            pItems.Height = Math.Max(120, ClientSize.Height - pItems.Top - margin);
+
+            gbOrder.Left = gbCash.Left;
+            gbOrder.Width = Math.Max(200, ClientSize.Width - gbCash.Left - margin);
+            gbOrder.Top = Math.Max(gbCash.Top + 100, ClientSize.Height - gbOrder.Height - margin);
+
+            gbCash.Width = Math.Max(200, gbOrder.Left + gbOrder.Width - gbCash.Left);
+            gbCash.Height = Math.Max(100, gbOrder.Top - gbCash.Top - gap);
         }
 
         private void Cash_KeyDown(object sender, KeyEventArgs e)
@@ -48,15 +87,23 @@ namespace InventoryOrder.Forms
                 if (btnLookUpProd.Enabled)
                     btnLookUpProd_Click_1(sender, e);
                 else
-                    MessageBox.Show("ابدأ عملية البيع أولًا ثم استخدم F2 للبحث عن صنف", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show("ابدأ عملية البيع أولًا ثم استخدم F2 للبحث عن صنف", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (e.KeyCode == Keys.F5)
             {
                 e.Handled = true;
                 if (gbOrder.Enabled)
-                    btnAddorder_Click(sender, e);
+                    ConfirmOrder(printReceipt: false);
                 else
-                    MessageBox.Show("لا توجد عملية بيع مفتوحة للتأكيد", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show("لا توجد عملية بيع مفتوحة للتأكيد", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else if (e.KeyCode == Keys.F6)
+            {
+                e.Handled = true;
+                if (gbOrder.Enabled)
+                    ConfirmOrder(printReceipt: true);
+                else
+                    AppMsg.Show("لا توجد عملية بيع مفتوحة للتأكيد", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (e.KeyCode == Keys.Escape)
             {
@@ -151,7 +198,7 @@ namespace InventoryOrder.Forms
                 {
                     if (txtCname.Text == "" || txtCReportNumb.Text == "")
                     {
-                        MessageBox.Show("قم بادخال البيانات ", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        AppMsg.Show("قم بادخال البيانات ", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     else
                     {
@@ -170,7 +217,7 @@ namespace InventoryOrder.Forms
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
-                        MessageBox.Show("تمت إضافة العميل بنجاح", "تمت", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        AppMsg.Show("تمت إضافة العميل بنجاح", "تمت", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         txtCname.Enabled = false;
                         txtCReportNumb.Enabled = false;
                         btnAdd.Enabled = false;
@@ -184,7 +231,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {
@@ -201,14 +248,14 @@ namespace InventoryOrder.Forms
         {
             using (SqlConnection cn = new SqlConnection(CS))
             {
-                if (MessageBox.Show("هل تريد إلغاء هذه العملية؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (AppMsg.Show("هل تريد إلغاء هذه العملية؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     cn.Open();
                     cm = new SqlCommand("DELETE FROM tblCash WHERE transno = @transno AND C_Status = 'Pending'", cn);
                     cm.Parameters.AddWithValue("@transno", lblTranNo.Text);
                     cm.ExecuteNonQuery();
                     cn.Close();
-                    MessageBox.Show("تم إلغاء العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show("تم إلغاء العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadCart();
                     txtBarcode.Clear();
                     ResetQtyToDefault();
@@ -260,7 +307,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -316,7 +363,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, stitle);
+                    AppMsg.Show(ex.Message, stitle);
                 }
                 finally
                 {
@@ -332,7 +379,7 @@ namespace InventoryOrder.Forms
         {
             if (_qty <= 0)
             {
-                MessageBox.Show("الكمية يجب أن تكون أكبر من صفر", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("الكمية يجب أن تكون أكبر من صفر", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -357,7 +404,7 @@ namespace InventoryOrder.Forms
 
                     if (stockObj == null || stockObj == DBNull.Value)
                     {
-                        MessageBox.Show("الصنف غير متاح في هذه الفاتورة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show("الصنف غير متاح في هذه الفاتورة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return false;
                     }
 
@@ -397,7 +444,7 @@ namespace InventoryOrder.Forms
                     {
                         if (stockQty < (_qty + cart_qty))
                         {
-                            MessageBox.Show(
+                            AppMsg.Show(
                                 "الكمية غير كافية لهذه الفاتورة.\nالمتاح: " + stockQty + " | في السلة: " + cart_qty + " | المطلوب إضافة: " + _qty,
                                 stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return false;
@@ -415,7 +462,7 @@ namespace InventoryOrder.Forms
                     {
                         if (stockQty < _qty)
                         {
-                            MessageBox.Show(
+                            AppMsg.Show(
                                 "لا يمكن الإضافة. الكمية المتبقية في هذه الفاتورة: " + stockQty,
                                 stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return false;
@@ -440,7 +487,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, stitle);
+                    AppMsg.Show(ex.Message, stitle);
                     return false;
                 }
                 finally
@@ -463,7 +510,7 @@ namespace InventoryOrder.Forms
         {
             if (!pItems.Enabled || !txtBarcode.Enabled)
             {
-                MessageBox.Show("ابدأ عملية البيع أولًا (أدخل رقم العميل)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppMsg.Show("ابدأ عملية البيع أولًا (أدخل رقم العميل)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -477,7 +524,7 @@ namespace InventoryOrder.Forms
                     int requestedQty;
                     if (!int.TryParse((txtQty.Text ?? "").Trim(), out requestedQty) || requestedQty <= 0)
                     {
-                        MessageBox.Show("من فضلك أدخل كمية صحيحة قبل المسح (رقم أكبر من صفر)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show("من فضلك أدخل كمية صحيحة قبل المسح (رقم أكبر من صفر)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtQty.Text = "1";
                         txtQty.Focus();
                         txtQty.SelectAll();
@@ -486,13 +533,13 @@ namespace InventoryOrder.Forms
 
                     if (requestedQty > 9999)
                     {
-                        MessageBox.Show("الكمية كبيرة جدًا. الحد الأقصى 9999", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show("الكمية كبيرة جدًا. الحد الأقصى 9999", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtQty.Focus();
                         txtQty.SelectAll();
                         return;
                     }
 
-                    // FIFO: أقدم صف فيه كمية كافية؛ لو مفيش، نجمع من أكتر من صف بنفس الباركود
+                    // FIFO: أقدم صف فيه كمية كافية؛ لو مفيش، نجمع من أكتر من صف بنفس كود الصنف
                     cn.Open();
                     string query = @"SELECT TOP 1 ID, Product_id, fatora_id, Product_SellPrice, product_QTY
                                      FROM tblProduct
@@ -527,7 +574,7 @@ namespace InventoryOrder.Forms
                     }
                     dr.Close();
 
-                    // المتاح الفعلي = مخزون - اللي في السلة المعلّقة لنفس الباركود
+                    // المتاح الفعلي = مخزون - اللي في السلة المعلّقة لنفس كود الصنف
                     cm = new SqlCommand(@"
 SELECT ISNULL((
     SELECT SUM(product_QTY) FROM tblProduct
@@ -546,7 +593,7 @@ ISNULL((
                     if (totalAvailable <= 0)
                     {
                         cn.Close();
-                        MessageBox.Show("الباركود غير موجود أو بدون كمية متاحة: " + barcode, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show("كود الصنف غير موجود أو بدون كمية متاحة: " + barcode, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtBarcode.SelectAll();
                         return;
                     }
@@ -554,7 +601,7 @@ ISNULL((
                     if (totalAvailable < requestedQty)
                     {
                         cn.Close();
-                        MessageBox.Show("الكمية غير كافية. المتاح إجماليًا: " + totalAvailable + " — المطلوب: " + requestedQty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show("الكمية غير كافية. المتاح إجماليًا: " + totalAvailable + " — المطلوب: " + requestedQty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtBarcode.SelectAll();
                         return;
                     }
@@ -595,13 +642,13 @@ ISNULL((
 
                     if (added <= 0)
                     {
-                        MessageBox.Show("تعذر إضافة الصنف للسلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show("تعذر إضافة الصنف للسلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
 
                     if (remain > 0)
                     {
-                        MessageBox.Show("تم إضافة " + added + " فقط من أصل " + requestedQty + " (الكمية المتاحة أقل من المطلوب)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show("تم إضافة " + added + " فقط من أصل " + requestedQty + " (الكمية المتاحة أقل من المطلوب)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
 
                     txtBarcode.Clear();
@@ -611,7 +658,7 @@ ISNULL((
                 catch (Exception ex)
                 {
                     cn.Close();
-                    MessageBox.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    AppMsg.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 finally
                 {
@@ -627,7 +674,7 @@ ISNULL((
 
             if (colName == "Delete")
             {
-                if (MessageBox.Show("هل تريد حذف هذا الصنف من السلة؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (AppMsg.Show("هل تريد حذف هذا الصنف من السلة؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     using (SqlConnection cn = new SqlConnection(CS))
                     {
@@ -637,7 +684,7 @@ ISNULL((
                         cm.ExecuteNonQuery();
                         cn.Close();
                     }
-                    MessageBox.Show("تم الحذف بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show("تم الحذف بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadCart();
                 }
             }
@@ -653,6 +700,7 @@ ISNULL((
 
         private void Cash_Load(object sender, EventArgs e)
         {
+            LayoutCashPanels();
         }
 
         private void btnLookUpProd_Click_1(object sender, EventArgs e)
@@ -664,13 +712,27 @@ ISNULL((
 
         private void btnAddorder_Click(object sender, EventArgs e)
         {
+            ConfirmOrder(printReceipt: false);
+        }
+
+        private void btnConfirmPrint_Click(object sender, EventArgs e)
+        {
+            ConfirmOrder(printReceipt: true);
+        }
+
+        private void ConfirmOrder(bool printReceipt)
+        {
             if (dgvCash.Rows.Count == 0)
             {
-                MessageBox.Show("لا توجد أصناف في السلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("لا توجد أصناف في السلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (MessageBox.Show("هل تريد تأكيد هذه العملية؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            string confirmMsg = printReceipt
+                ? "هل تريد تأكيد هذه العملية وطباعة الريسيت؟"
+                : "هل تريد تأكيد هذه العملية؟";
+
+            if (AppMsg.Show(confirmMsg, stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
             using (SqlConnection cn = new SqlConnection(CS))
@@ -743,13 +805,17 @@ ISNULL((
 
                     tran.Commit();
 
-                    AuditLog.Write("SaleConfirm", "Cash", lblTranNo.Text,
+                    AuditLog.Write(printReceipt ? "SaleConfirmPrint" : "SaleConfirm", "Cash", lblTranNo.Text,
                         "أصناف: " + dgvCash.Rows.Count + " | الإجمالي: " + lbltotal.Text);
 
-                    Reciept recept = new Reciept(this);
-                    recept.LoadRecept();
-                    recept.ShowDialog();
-                    MessageBox.Show("تمت العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    if (printReceipt)
+                    {
+                        Reciept recept = new Reciept(this);
+                        recept.LoadRecept();
+                        recept.ShowDialog();
+                    }
+
+                    AppMsg.Show("تمت العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     GetTranNo();
                     LoadCart();
                     txtBarcode.Clear();
@@ -760,7 +826,7 @@ ISNULL((
                 catch (Exception ex)
                 {
                     try { tran.Rollback(); } catch { }
-                    MessageBox.Show("تم إلغاء العملية بالكامل:\n" + ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show("تم إلغاء العملية بالكامل:\n" + ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

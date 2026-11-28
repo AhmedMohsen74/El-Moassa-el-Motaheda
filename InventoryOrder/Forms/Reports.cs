@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -26,6 +26,7 @@ namespace InventoryOrder.Forms
         public Reports(string fatID)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             fatoraID = fatID;
         }
 
@@ -51,12 +52,22 @@ namespace InventoryOrder.Forms
 
         public void LoadSoldItems(string sql, string param)
         {
+            LoadSoldStyleReport(@"\Reports\rptSoldItems.rdlc", sql, param);
+        }
+
+        public void LoadProfit(string sql, string param)
+        {
+            LoadSoldStyleReport(@"\Reports\rptProfit.rdlc", sql, param);
+        }
+
+        private void LoadSoldStyleReport(string relativeReportPath, string sql, string param)
+        {
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
                 {
                     ReportDataSource rptDS;
-                    this.reportViewer1.LocalReport.ReportPath = Application.StartupPath + @"\Reports\rptSoldItems.rdlc";
+                    this.reportViewer1.LocalReport.ReportPath = Application.StartupPath + relativeReportPath;
                     this.reportViewer1.LocalReport.DataSources.Clear();
 
                     DataSet1 ds = new DataSet1();
@@ -71,13 +82,13 @@ namespace InventoryOrder.Forms
                     rptDS = new ReportDataSource("DataSet1", ds.Tables["DtSoldItem"]);
                     reportViewer1.LocalReport.DataSources.Add(rptDS);
                     reportViewer1.SetDisplayMode(Microsoft.Reporting.WinForms.DisplayMode.PrintLayout);
-                    reportViewer1.ZoomMode = ZoomMode.Percent;                 
+                    reportViewer1.ZoomMode = ZoomMode.Percent;
                     reportViewer1.ZoomPercent = 100;
                 }
                 catch (Exception ex)
                 {
                     cn.Close();
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {
@@ -114,7 +125,7 @@ namespace InventoryOrder.Forms
                 catch (Exception ex)
                 {
                     cn.Close();
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {
@@ -153,7 +164,7 @@ namespace InventoryOrder.Forms
                 catch (Exception ex)
                 {
                     cn.Close();
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {

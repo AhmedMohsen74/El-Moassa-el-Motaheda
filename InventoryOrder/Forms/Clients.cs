@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -24,6 +24,7 @@ namespace InventoryOrder.Forms
         public Clients()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             //this.dgvClients.DataSource = clients.loadClients();
             LoadClient();
         }
@@ -47,11 +48,11 @@ namespace InventoryOrder.Forms
         {
             if (!TryGetSelectedClient(out string reportId, out _))
             {
-                MessageBox.Show("من فضلك اختر عميلًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("من فضلك اختر عميلًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (MessageBox.Show("هل تريد حذف العميل؟", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (AppMsg.Show("هل تريد حذف العميل؟", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 using (SqlConnection con = new SqlConnection(CS))
                 {
@@ -62,12 +63,12 @@ namespace InventoryOrder.Forms
                         cmd.Parameters.Add(new SqlParameter("@ID", SqlDbType.Int) { Value = reportId });
                         con.Open();
                         cmd.ExecuteNonQuery();
-                        MessageBox.Show("تم الحذف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+                        AppMsg.Show("تم الحذف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
                         LoadClient();                
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        AppMsg.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
@@ -76,7 +77,7 @@ namespace InventoryOrder.Forms
         {
             if (!TryGetSelectedClient(out string reportId, out string clientName))
             {
-                MessageBox.Show("من فضلك اختر عميلًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("من فضلك اختر عميلًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

@@ -31,7 +31,6 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Dashboard));
             this.panelHeader = new System.Windows.Forms.Panel();
             this.lblHeaderTitle = new System.Windows.Forms.Label();
@@ -55,14 +54,11 @@
             this.panelLowStock = new System.Windows.Forms.Panel();
             this.panelLowShell = new System.Windows.Forms.Panel();
             this.dgvLowStock = new System.Windows.Forms.DataGridView();
-            this.colBarcode = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colFatora = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colMinQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.panelLowHeader = new System.Windows.Forms.Panel();
-            this.btnEditLowStock = new System.Windows.Forms.Button();
             this.lblLowStockTitle = new System.Windows.Forms.Label();
+            this.panelLowSearch = new System.Windows.Forms.Panel();
+            this.txtLowStockSearch = new System.Windows.Forms.TextBox();
+            this.lblLowStockSearch = new System.Windows.Forms.Label();
             this.panelLowAccent = new System.Windows.Forms.Panel();
             this.panelHeader.SuspendLayout();
             this.kpiRow.SuspendLayout();
@@ -75,6 +71,7 @@
             this.panelLowShell.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvLowStock)).BeginInit();
             this.panelLowHeader.SuspendLayout();
+            this.panelLowSearch.SuspendLayout();
             this.SuspendLayout();
             // 
             // panelHeader
@@ -94,9 +91,9 @@
             this.lblHeaderTitle.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblHeaderTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblHeaderTitle.ForeColor = System.Drawing.Color.White;
-            this.lblHeaderTitle.Location = new System.Drawing.Point(300, 0);
+            this.lblHeaderTitle.Location = new System.Drawing.Point(400, 0);
             this.lblHeaderTitle.Name = "lblHeaderTitle";
-            this.lblHeaderTitle.Size = new System.Drawing.Size(904, 58);
+            this.lblHeaderTitle.Size = new System.Drawing.Size(804, 58);
             this.lblHeaderTitle.TabIndex = 0;
             this.lblHeaderTitle.Text = "لوحة التحكم";
             this.lblHeaderTitle.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -133,7 +130,7 @@
             this.kpiRow.Padding = new System.Windows.Forms.Padding(16, 10, 16, 4);
             this.kpiRow.RowCount = 1;
             this.kpiRow.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.kpiRow.Size = new System.Drawing.Size(1224, 148);
+            this.kpiRow.Size = new System.Drawing.Size(1224, 240);
             this.kpiRow.TabIndex = 1;
             // 
             // panelSales
@@ -142,10 +139,10 @@
             this.panelSales.Controls.Add(this.lblSalesToday);
             this.panelSales.Controls.Add(this.lblSalesTitle);
             this.panelSales.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelSales.Location = new System.Drawing.Point(1000, 18);
+            this.panelSales.Location = new System.Drawing.Point(978, 14);
             this.panelSales.Margin = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelSales.Name = "panelSales";
-            this.panelSales.Size = new System.Drawing.Size(200, 140);
+            this.panelSales.Size = new System.Drawing.Size(222, 218);
             this.panelSales.TabIndex = 0;
             // 
             // lblSalesToday
@@ -155,7 +152,7 @@
             this.lblSalesToday.ForeColor = System.Drawing.Color.White;
             this.lblSalesToday.Location = new System.Drawing.Point(0, 42);
             this.lblSalesToday.Name = "lblSalesToday";
-            this.lblSalesToday.Size = new System.Drawing.Size(200, 98);
+            this.lblSalesToday.Size = new System.Drawing.Size(222, 176);
             this.lblSalesToday.TabIndex = 1;
             this.lblSalesToday.Text = "0.00";
             this.lblSalesToday.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -168,7 +165,7 @@
             this.lblSalesTitle.Location = new System.Drawing.Point(0, 0);
             this.lblSalesTitle.Name = "lblSalesTitle";
             this.lblSalesTitle.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
-            this.lblSalesTitle.Size = new System.Drawing.Size(200, 42);
+            this.lblSalesTitle.Size = new System.Drawing.Size(222, 42);
             this.lblSalesTitle.TabIndex = 0;
             this.lblSalesTitle.Text = "مبيعات اليوم";
             this.lblSalesTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -179,10 +176,10 @@
             this.panel2.Controls.Add(this.lblTotalFatora);
             this.panel2.Controls.Add(this.label2);
             this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel2.Location = new System.Drawing.Point(776, 18);
+            this.panel2.Location = new System.Drawing.Point(740, 14);
             this.panel2.Margin = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(200, 140);
+            this.panel2.Size = new System.Drawing.Size(222, 218);
             this.panel2.TabIndex = 1;
             // 
             // lblTotalFatora
@@ -192,7 +189,7 @@
             this.lblTotalFatora.ForeColor = System.Drawing.Color.White;
             this.lblTotalFatora.Location = new System.Drawing.Point(0, 42);
             this.lblTotalFatora.Name = "lblTotalFatora";
-            this.lblTotalFatora.Size = new System.Drawing.Size(200, 98);
+            this.lblTotalFatora.Size = new System.Drawing.Size(222, 176);
             this.lblTotalFatora.TabIndex = 1;
             this.lblTotalFatora.Text = "0";
             this.lblTotalFatora.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -205,7 +202,7 @@
             this.label2.Location = new System.Drawing.Point(0, 0);
             this.label2.Name = "label2";
             this.label2.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
-            this.label2.Size = new System.Drawing.Size(200, 42);
+            this.label2.Size = new System.Drawing.Size(222, 42);
             this.label2.TabIndex = 0;
             this.label2.Text = "عدد الفواتير";
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -216,10 +213,10 @@
             this.panelExpenses.Controls.Add(this.lblExpensesToday);
             this.panelExpenses.Controls.Add(this.lblExpensesTitle);
             this.panelExpenses.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelExpenses.Location = new System.Drawing.Point(552, 18);
+            this.panelExpenses.Location = new System.Drawing.Point(502, 14);
             this.panelExpenses.Margin = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelExpenses.Name = "panelExpenses";
-            this.panelExpenses.Size = new System.Drawing.Size(200, 140);
+            this.panelExpenses.Size = new System.Drawing.Size(222, 218);
             this.panelExpenses.TabIndex = 2;
             // 
             // lblExpensesToday
@@ -229,7 +226,7 @@
             this.lblExpensesToday.ForeColor = System.Drawing.Color.White;
             this.lblExpensesToday.Location = new System.Drawing.Point(0, 42);
             this.lblExpensesToday.Name = "lblExpensesToday";
-            this.lblExpensesToday.Size = new System.Drawing.Size(200, 98);
+            this.lblExpensesToday.Size = new System.Drawing.Size(222, 176);
             this.lblExpensesToday.TabIndex = 1;
             this.lblExpensesToday.Text = "0.00";
             this.lblExpensesToday.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -242,7 +239,7 @@
             this.lblExpensesTitle.Location = new System.Drawing.Point(0, 0);
             this.lblExpensesTitle.Name = "lblExpensesTitle";
             this.lblExpensesTitle.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
-            this.lblExpensesTitle.Size = new System.Drawing.Size(200, 42);
+            this.lblExpensesTitle.Size = new System.Drawing.Size(222, 42);
             this.lblExpensesTitle.TabIndex = 0;
             this.lblExpensesTitle.Text = "مصروفات اليوم";
             this.lblExpensesTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -253,10 +250,10 @@
             this.panel4.Controls.Add(this.lblTotalClients);
             this.panel4.Controls.Add(this.label4);
             this.panel4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel4.Location = new System.Drawing.Point(328, 18);
+            this.panel4.Location = new System.Drawing.Point(264, 14);
             this.panel4.Margin = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(200, 140);
+            this.panel4.Size = new System.Drawing.Size(222, 218);
             this.panel4.TabIndex = 3;
             // 
             // lblTotalClients
@@ -266,7 +263,7 @@
             this.lblTotalClients.ForeColor = System.Drawing.Color.White;
             this.lblTotalClients.Location = new System.Drawing.Point(0, 42);
             this.lblTotalClients.Name = "lblTotalClients";
-            this.lblTotalClients.Size = new System.Drawing.Size(200, 98);
+            this.lblTotalClients.Size = new System.Drawing.Size(222, 176);
             this.lblTotalClients.TabIndex = 1;
             this.lblTotalClients.Text = "0";
             this.lblTotalClients.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -279,7 +276,7 @@
             this.label4.Location = new System.Drawing.Point(0, 0);
             this.label4.Name = "label4";
             this.label4.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
-            this.label4.Size = new System.Drawing.Size(200, 42);
+            this.label4.Size = new System.Drawing.Size(222, 42);
             this.label4.TabIndex = 0;
             this.label4.Text = "عدد العملاء";
             this.label4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -290,10 +287,10 @@
             this.panel3.Controls.Add(this.lblTotalProducts);
             this.panel3.Controls.Add(this.label3);
             this.panel3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel3.Location = new System.Drawing.Point(24, 18);
+            this.panel3.Location = new System.Drawing.Point(24, 14);
             this.panel3.Margin = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(200, 140);
+            this.panel3.Size = new System.Drawing.Size(224, 218);
             this.panel3.TabIndex = 4;
             // 
             // lblTotalProducts
@@ -303,7 +300,7 @@
             this.lblTotalProducts.ForeColor = System.Drawing.Color.White;
             this.lblTotalProducts.Location = new System.Drawing.Point(0, 42);
             this.lblTotalProducts.Name = "lblTotalProducts";
-            this.lblTotalProducts.Size = new System.Drawing.Size(200, 98);
+            this.lblTotalProducts.Size = new System.Drawing.Size(224, 176);
             this.lblTotalProducts.TabIndex = 1;
             this.lblTotalProducts.Text = "0";
             this.lblTotalProducts.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -316,7 +313,7 @@
             this.label3.Location = new System.Drawing.Point(0, 0);
             this.label3.Name = "label3";
             this.label3.Padding = new System.Windows.Forms.Padding(0, 10, 0, 0);
-            this.label3.Size = new System.Drawing.Size(200, 42);
+            this.label3.Size = new System.Drawing.Size(224, 42);
             this.label3.TabIndex = 0;
             this.label3.Text = "عدد المنتجات";
             this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -326,10 +323,10 @@
             this.panelLowStock.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.panelLowStock.Controls.Add(this.panelLowShell);
             this.panelLowStock.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelLowStock.Location = new System.Drawing.Point(0, 206);
+            this.panelLowStock.Location = new System.Drawing.Point(0, 298);
             this.panelLowStock.Name = "panelLowStock";
             this.panelLowStock.Padding = new System.Windows.Forms.Padding(16, 14, 16, 10);
-            this.panelLowStock.Size = new System.Drawing.Size(1224, 442);
+            this.panelLowStock.Size = new System.Drawing.Size(1224, 350);
             this.panelLowStock.TabIndex = 2;
             // 
             // panelLowShell
@@ -339,9 +336,9 @@
             this.panelLowShell.Controls.Add(this.dgvLowStock);
             this.panelLowShell.Controls.Add(this.panelLowHeader);
             this.panelLowShell.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelLowShell.Location = new System.Drawing.Point(16, 6);
+            this.panelLowShell.Location = new System.Drawing.Point(16, 14);
             this.panelLowShell.Name = "panelLowShell";
-            this.panelLowShell.Size = new System.Drawing.Size(1192, 400);
+            this.panelLowShell.Size = new System.Drawing.Size(1192, 326);
             this.panelLowShell.TabIndex = 0;
             // 
             // dgvLowStock
@@ -354,30 +351,23 @@
             dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(152)))), ((int)(((byte)(219)))));
             dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.White;
             this.dgvLowStock.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
-            this.dgvLowStock.AutoGenerateColumns = false;
             this.dgvLowStock.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvLowStock.BackgroundColor = System.Drawing.Color.White;
             this.dgvLowStock.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvLowStock.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
-            this.dgvLowStock.ColumnHeadersHeight = 36;
-            this.dgvLowStock.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Arial Narrow", 10.86792F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             this.dgvLowStock.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvLowStock.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colBarcode,
-            this.colName,
-            this.colFatora,
-            this.colQty,
-            this.colMinQty});
+            this.dgvLowStock.ColumnHeadersHeight = 36;
+            this.dgvLowStock.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F);
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Arial Narrow", 10.86792F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(25)))));
             dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(152)))), ((int)(((byte)(219)))));
             dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.White;
@@ -392,64 +382,19 @@
             this.dgvLowStock.ReadOnly = true;
             this.dgvLowStock.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.dgvLowStock.RowHeadersVisible = false;
+            this.dgvLowStock.RowHeadersWidth = 47;
             this.dgvLowStock.RowTemplate.Height = 36;
             this.dgvLowStock.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvLowStock.Size = new System.Drawing.Size(1190, 356);
+            this.dgvLowStock.Size = new System.Drawing.Size(1190, 282);
             this.dgvLowStock.TabIndex = 1;
+            this.dgvLowStock.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvLowStock_CellContentClick);
             this.dgvLowStock.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvLowStock_CellDoubleClick);
-            // 
-            // colBarcode
-            // 
-            this.colBarcode.DataPropertyName = "Barcode";
-            this.colBarcode.FillWeight = 16F;
-            this.colBarcode.HeaderText = "الباركود";
-            this.colBarcode.MinimumWidth = 100;
-            this.colBarcode.Name = "colBarcode";
-            this.colBarcode.ReadOnly = true;
-            // 
-            // colName
-            // 
-            this.colName.DataPropertyName = "Name";
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colName.DefaultCellStyle = dataGridViewCellStyle4;
-            this.colName.FillWeight = 36F;
-            this.colName.HeaderText = "الصنف";
-            this.colName.MinimumWidth = 160;
-            this.colName.Name = "colName";
-            this.colName.ReadOnly = true;
-            // 
-            // colFatora
-            // 
-            this.colFatora.DataPropertyName = "Fatora";
-            this.colFatora.FillWeight = 18F;
-            this.colFatora.HeaderText = "الفاتورة";
-            this.colFatora.MinimumWidth = 100;
-            this.colFatora.Name = "colFatora";
-            this.colFatora.ReadOnly = true;
-            // 
-            // colQty
-            // 
-            this.colQty.DataPropertyName = "Qty";
-            this.colQty.FillWeight = 15F;
-            this.colQty.HeaderText = "الكمية";
-            this.colQty.MinimumWidth = 70;
-            this.colQty.Name = "colQty";
-            this.colQty.ReadOnly = true;
-            // 
-            // colMinQty
-            // 
-            this.colMinQty.DataPropertyName = "MinQty";
-            this.colMinQty.FillWeight = 15F;
-            this.colMinQty.HeaderText = "الحد الأدنى";
-            this.colMinQty.MinimumWidth = 80;
-            this.colMinQty.Name = "colMinQty";
-            this.colMinQty.ReadOnly = true;
             // 
             // panelLowHeader
             // 
             this.panelLowHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(245)))));
             this.panelLowHeader.Controls.Add(this.lblLowStockTitle);
-            this.panelLowHeader.Controls.Add(this.btnEditLowStock);
+            this.panelLowHeader.Controls.Add(this.panelLowSearch);
             this.panelLowHeader.Controls.Add(this.panelLowAccent);
             this.panelLowHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelLowHeader.Location = new System.Drawing.Point(0, 0);
@@ -457,35 +402,53 @@
             this.panelLowHeader.Size = new System.Drawing.Size(1190, 42);
             this.panelLowHeader.TabIndex = 0;
             // 
-            // btnEditLowStock
-            // 
-            this.btnEditLowStock.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(98)))), ((int)(((byte)(140)))));
-            this.btnEditLowStock.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnEditLowStock.Dock = System.Windows.Forms.DockStyle.Left;
-            this.btnEditLowStock.FlatAppearance.BorderSize = 0;
-            this.btnEditLowStock.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnEditLowStock.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnEditLowStock.ForeColor = System.Drawing.Color.White;
-            this.btnEditLowStock.Location = new System.Drawing.Point(0, 0);
-            this.btnEditLowStock.Name = "btnEditLowStock";
-            this.btnEditLowStock.Size = new System.Drawing.Size(150, 42);
-            this.btnEditLowStock.TabIndex = 2;
-            this.btnEditLowStock.Text = "تعديل المنتج";
-            this.btnEditLowStock.UseVisualStyleBackColor = false;
-            this.btnEditLowStock.Click += new System.EventHandler(this.btnEditLowStock_Click);
-            // 
             // lblLowStockTitle
             // 
-            this.lblLowStockTitle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblLowStockTitle.Dock = System.Windows.Forms.DockStyle.Left;
             this.lblLowStockTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblLowStockTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(40)))), ((int)(((byte)(30)))));
-            this.lblLowStockTitle.Location = new System.Drawing.Point(150, 0);
+            this.lblLowStockTitle.Location = new System.Drawing.Point(0, 0);
             this.lblLowStockTitle.Name = "lblLowStockTitle";
-            this.lblLowStockTitle.Padding = new System.Windows.Forms.Padding(0, 0, 12, 0);
-            this.lblLowStockTitle.Size = new System.Drawing.Size(1035, 42);
+            this.lblLowStockTitle.Padding = new System.Windows.Forms.Padding(12, 0, 8, 0);
+            this.lblLowStockTitle.Size = new System.Drawing.Size(560, 42);
             this.lblLowStockTitle.TabIndex = 0;
             this.lblLowStockTitle.Text = "تنبيه نقص المخزون";
-            this.lblLowStockTitle.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblLowStockTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // panelLowSearch
+            // 
+            this.panelLowSearch.Controls.Add(this.txtLowStockSearch);
+            this.panelLowSearch.Controls.Add(this.lblLowStockSearch);
+            this.panelLowSearch.Dock = System.Windows.Forms.DockStyle.Right;
+            this.panelLowSearch.Location = new System.Drawing.Point(615, 0);
+            this.panelLowSearch.Name = "panelLowSearch";
+            this.panelLowSearch.Padding = new System.Windows.Forms.Padding(8, 6, 8, 6);
+            this.panelLowSearch.Size = new System.Drawing.Size(570, 42);
+            this.panelLowSearch.TabIndex = 2;
+            // 
+            // txtLowStockSearch
+            // 
+            this.txtLowStockSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtLowStockSearch.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtLowStockSearch.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.txtLowStockSearch.Location = new System.Drawing.Point(8, 6);
+            this.txtLowStockSearch.Name = "txtLowStockSearch";
+            this.txtLowStockSearch.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
+            this.txtLowStockSearch.Size = new System.Drawing.Size(454, 28);
+            this.txtLowStockSearch.TabIndex = 0;
+            this.txtLowStockSearch.TextChanged += new System.EventHandler(this.txtLowStockSearch_TextChanged);
+            // 
+            // lblLowStockSearch
+            // 
+            this.lblLowStockSearch.Dock = System.Windows.Forms.DockStyle.Right;
+            this.lblLowStockSearch.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblLowStockSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(40)))), ((int)(((byte)(30)))));
+            this.lblLowStockSearch.Location = new System.Drawing.Point(462, 6);
+            this.lblLowStockSearch.Name = "lblLowStockSearch";
+            this.lblLowStockSearch.Size = new System.Drawing.Size(100, 30);
+            this.lblLowStockSearch.TabIndex = 1;
+            this.lblLowStockSearch.Text = "بحث كود/فاتورة";
+            this.lblLowStockSearch.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // panelLowAccent
             // 
@@ -513,7 +476,7 @@
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = true;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Dashboard";
+            this.Text = "Dashboard (F5)";
             this.Load += new System.EventHandler(this.Dashboard_Load);
             this.Enter += new System.EventHandler(this.Dashboard_Enter);
             this.panelHeader.ResumeLayout(false);
@@ -527,13 +490,17 @@
             this.panelLowShell.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvLowStock)).EndInit();
             this.panelLowHeader.ResumeLayout(false);
+            this.panelLowSearch.ResumeLayout(false);
+            this.panelLowSearch.PerformLayout();
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Button btnEditLowStock;
+        private System.Windows.Forms.Panel panelLowSearch;
+        private System.Windows.Forms.TextBox txtLowStockSearch;
+        private System.Windows.Forms.Label lblLowStockSearch;
         private System.Windows.Forms.Panel panelHeader;
         private System.Windows.Forms.Label lblHeaderTitle;
         private System.Windows.Forms.Label lblHeaderDate;

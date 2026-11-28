@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -25,8 +25,16 @@ namespace InventoryOrder.Forms
         private void CenterCard()
         {
             if (cardPanel == null || formPanel == null) return;
+
+            // طول الكارت يتناسب مع المساحة مع هامش متساوي فوق وتحت
+            int margin = 28;
+            int targetHeight = Math.Max(520, formPanel.ClientSize.Height - (margin * 2));
+            if (targetHeight > formPanel.ClientSize.Height - 16)
+                targetHeight = Math.Max(480, formPanel.ClientSize.Height - 16);
+            cardPanel.Height = targetHeight;
+
             cardPanel.Left = Math.Max(20, (formPanel.ClientSize.Width - cardPanel.Width) / 2);
-            cardPanel.Top = Math.Max(40, (formPanel.ClientSize.Height - cardPanel.Height) / 2 - 10);
+            cardPanel.Top = Math.Max(margin, (formPanel.ClientSize.Height - cardPanel.Height) / 2);
             button4.Left = formPanel.ClientSize.Width - button4.Width - 14;
             button4.Top = 10;
         }
@@ -84,7 +92,7 @@ namespace InventoryOrder.Forms
         {
             if (string.IsNullOrWhiteSpace(txtName.Text) || string.IsNullOrWhiteSpace(txtPassword.Text))
             {
-                MessageBox.Show("من فضلك أدخل اسم المستخدم وكلمة المرور", "تسجيل الدخول",
+                AppMsg.Show("من فضلك أدخل اسم المستخدم وكلمة المرور", "تسجيل الدخول",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtName.Focus();
                 return;
@@ -103,29 +111,53 @@ namespace InventoryOrder.Forms
                     if (dr.Read())
                     {
                         empname = dr[1].ToString();
-                        MessageBox.Show("أهلًا بك يا " + empname, "تم تسجيل الدخول",
+                        AppMsg.Show("أهلًا بك يا " + empname, "تم تسجيل الدخول",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        dr.Close();
+                        cn.Close();
 
-                        this.Hide();
-                        Mainform main = new Mainform();
-                        main.ShowDialog();
+                        // مهم: Show مش ShowDialog — عشان الاختصارات والصفحات المتداخلة متتكسرش
+                        OpenMainForm();
+                        return;
                     }
-                    else
-                    {
-                        MessageBox.Show("اسم المستخدم أو كلمة المرور غير صحيحة", "فشل تسجيل الدخول",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        txtPassword.SelectAll();
-                        txtPassword.Focus();
-                    }
+
+                    AppMsg.Show("اسم المستخدم أو كلمة المرور غير صحيحة", "فشل تسجيل الدخول",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    txtPassword.SelectAll();
+                    txtPassword.Focus();
                     dr.Close();
                     cn.Close();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("تعذر الاتصال أو تسجيل الدخول:\n" + ex.Message, "خطأ",
+                    AppMsg.Show("تعذر الاتصال أو تسجيل الدخول:\n" + ex.Message, "خطأ",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+
+        private void OpenMainForm()
+        {
+            this.Hide();
+            Mainform main = new Mainform();
+            main.FormClosed += (s, e) =>
+            {
+                // رجوع لشاشة الدخول بعد إغلاق الرئيسية (تسجيل خروج)
+                // أو إنهاء البرنامج لو مفيش Login
+                bool shown = false;
+                foreach (Form f in Application.OpenForms)
+                {
+                    if (f is Login)
+                    {
+                        f.Show();
+                        shown = true;
+                        break;
+                    }
+                }
+                if (!shown)
+                    Application.Exit();
+            };
+            main.Show();
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
@@ -151,7 +183,7 @@ namespace InventoryOrder.Forms
 
         private void button4_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("هل تريد إغلاق البرنامج؟", "تأكيد", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (AppMsg.Show("هل تريد إغلاق البرنامج؟", "تأكيد", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 Application.Exit();
             }
@@ -179,7 +211,11 @@ namespace InventoryOrder.Forms
 
         private void label5_Click(object sender, EventArgs e)
         {
-
+            try
+            {
+                System.Diagnostics.Process.Start("https://www.facebook.com/A.Mohsen74/");
+            }
+            catch { }
         }
     }
 }

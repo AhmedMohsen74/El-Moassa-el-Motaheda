@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.Data;
 using System.Globalization;
@@ -19,6 +19,7 @@ namespace InventoryOrder.Forms
         public UpdateProducts()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             this.Shown += UpdateProducts_Shown;
         }
 
@@ -69,7 +70,7 @@ namespace InventoryOrder.Forms
         {
             if (txtsell.Text == "" || txtID.Text == "" || txtname.Text == "" || txtpurch.Text == "" || txtQTY.Text == ""||txttotal.Text=="")
             {
-                MessageBox.Show("قم بإدخال البيانات كاملة", "تعديل منتج", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("قم بإدخال البيانات كاملة", "تعديل منتج", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -89,7 +90,7 @@ WHERE Product_id = @pid AND f_status = 1 AND pf_status = 1", cn))
 
         private void ApplyPricesToAllFatoras(SqlConnection cn, SqlTransaction tran, string productId, string purch, string sell)
         {
-            // يحدّث السعر فقط في كل الفواتير لنفس الباركود (الكميات تفضل لكل فاتورة)
+            // يحدّث السعر فقط في كل الفواتير لنفس كود الصنف (الكميات تفضل لكل فاتورة)
             using (SqlCommand cmd = new SqlCommand(@"
 UPDATE tblProduct
 SET Product_PurchPrice = @purch,
@@ -136,9 +137,9 @@ WHERE Product_id = @pid
 
                     if (priceChanged && fatoraCount > 1)
                     {
-                        DialogResult ans = MessageBox.Show(
+                        DialogResult ans = AppMsg.Show(
                             "تنبيه مهم:\n" +
-                            "هذا المنتج (الباركود: " + productId + ") موجود في " + fatoraCount + " فاتورة.\n\n" +
+                            "هذا المنتج (كود الصنف: " + productId + ") موجود في " + fatoraCount + " فاتورة.\n\n" +
                             "لو أكدت تطبيق السعر على الكل، سعر الشراء/البيع هيتغيّر في كل الفواتير اللي فيها المنتج ده.\n\n" +
                             "هل تريد تطبيق السعر الجديد على كل الفواتير؟\n\n" +
                             "نعم = كل الفواتير\n" +
@@ -152,7 +153,7 @@ WHERE Product_id = @pid
                         if (ans == DialogResult.Yes)
                         {
                             // تأكيد ثاني إجباري قبل التعديل الجماعي
-                            DialogResult confirm2 = MessageBox.Show(
+                            DialogResult confirm2 = AppMsg.Show(
                                 "تأكيد أخير:\n\n" +
                                 "هيتغيّر السعر في " + fatoraCount + " فاتورة للمنتج " + productId + ".\n" +
                                 "شراء: " + newPurch + "\n" +
@@ -203,7 +204,7 @@ WHERE Product_id = @pid
                     AuditLog.Write("ProductUpdate", "Product", productId,
                         "فاتورة: " + fatId + " | " + scope + " | شراء: " + newPurch + " | بيع: " + newSell);
 
-                    MessageBox.Show("تم التعديل بنجاح.\n" + scope, "تعديل منتج",
+                    AppMsg.Show("تم التعديل بنجاح.\n" + scope, "تعديل منتج",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     this.Dispose();
                     Classes.CLS_Products bs = new Classes.CLS_Products();
@@ -211,7 +212,7 @@ WHERE Product_id = @pid
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("تعذر تعديل المنتج:\n" + ex.Message, "تعديل منتج",
+                    AppMsg.Show("تعذر تعديل المنتج:\n" + ex.Message, "تعديل منتج",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
@@ -234,7 +235,7 @@ WHERE Product_id = @pid
             {
                 if (qty > realQty)
                 {
-                    MessageBox.Show("الكمية المتبقية لديك في المخزن لا يمكن أن تكون أكبر من الكمية الأصلية التي قمت باضافتها في الفاتورة", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show("الكمية المتبقية لديك في المخزن لا يمكن أن تكون أكبر من الكمية الأصلية التي قمت باضافتها في الفاتورة", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     e.Cancel = true;
                     return;
                 }
@@ -249,13 +250,13 @@ WHERE Product_id = @pid
                 }
                 else
                 {
-                    MessageBox.Show("الرجاء إدخال سعر شراء صحيح.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show("الرجاء إدخال سعر شراء صحيح.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     e.Cancel = true;
                 }
             }
             else
             {
-                MessageBox.Show("الرجاء إدخال قيم صحيحة للكمية.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("الرجاء إدخال قيم صحيحة للكمية.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 e.Cancel = true;
             }
         }
@@ -270,7 +271,7 @@ WHERE Product_id = @pid
 
                 if (!TryParseMoney(txtpurch.Text, out double purch) || !int.TryParse(txtQTY.Text, out int qty))
                 {
-                    MessageBox.Show("ادخل السعر والكمية بشكل صحيح", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show("ادخل السعر والكمية بشكل صحيح", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     e.Cancel = true;
                     return;
                 }
@@ -281,7 +282,7 @@ WHERE Product_id = @pid
             }
             catch
             {
-                MessageBox.Show("ادخل السعر", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("ادخل السعر", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -330,7 +331,7 @@ WHERE Product_id = @pid
                 if (realQty < qty)
                 {
                     // لو الكمية الأصلية أقل من كمية البيع، نعرض رسالة خطأ توضح أن هذا غير مسموح
-                    MessageBox.Show("الكمية الأصلية لا يمكن أن تكون أقل من الكمية المتبقية في المخزن.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show("الكمية الأصلية لا يمكن أن تكون أقل من الكمية المتبقية في المخزن.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     // نمنع المستخدم من الخروج من حقل الكمية الأصلية حتى يصحح الخطأ
                     e.Cancel = true;
                 }
@@ -338,7 +339,7 @@ WHERE Product_id = @pid
             else
             {
                 // لو لم نستطع تحويل النصوص لأعداد صحيحة (أي أن الإدخال غير صالح)
-                MessageBox.Show("الرجاء إدخال قيم صحيحة للكمية.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("الرجاء إدخال قيم صحيحة للكمية.", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 // نمنع المستخدم من الخروج من الحقل حتى يدخل قيم صحيحة
                 e.Cancel = true;
             }

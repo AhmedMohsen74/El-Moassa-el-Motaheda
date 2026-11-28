@@ -1,5 +1,8 @@
 using System;
+using System.Drawing;
 using System.Data.SqlClient;
+using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
 
@@ -10,6 +13,29 @@ namespace InventoryOrder.Forms
         public ProfitReport()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
+            ApplyPrintIcon();
+        }
+
+        private void ApplyPrintIcon()
+        {
+            try
+            {
+                string iconPath = Path.Combine(Application.StartupPath, "images", "3643740_device_paper_print_printer_write_icon.png");
+                if (!File.Exists(iconPath))
+                    iconPath = Path.Combine(Application.StartupPath, "3643740_device_paper_print_printer_write_icon.png");
+                if (!File.Exists(iconPath))
+                    return;
+
+                Image icon = Image.FromFile(iconPath);
+                btnPrint.Image = new Bitmap(icon, new Size(48, 48));
+                btnPrint.ImageAlign = ContentAlignment.MiddleCenter;
+                btnPrint.Text = "";
+            }
+            catch
+            {
+                // الزر يفضل شغال بدون صورة
+            }
         }
 
         private void ProfitReport_Load(object sender, EventArgs e)
@@ -39,6 +65,49 @@ namespace InventoryOrder.Forms
             LoadProfit();
         }
 
+        private async void btnPrint_Click(object sender, EventArgs e)
+        {
+            if (dtFrom.Value.Date > dtTo.Value.Date)
+            {
+                AppMsg.Show("تاريخ البداية يجب أن يكون قبل أو يساوي تاريخ النهاية", "تقرير الأرباح",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string param = "تقرير الأرباح  |  من: " + dtFrom.Value.ToString("dd/MM/yyyy")
+                           + "  إلى: " + dtTo.Value.ToString("dd/MM/yyyy");
+            string from = dtFrom.Value.ToString("yyyy-MM-dd");
+            string to = dtTo.Value.ToString("yyyy-MM-dd");
+
+            string query = @"
+SELECT p.fatora_id,
+       c.product_id,
+       p.product_Name,
+       AVG(c.price) AS price,
+       CAST(SUM(c.QTY) AS nvarchar(50)) AS qty,
+       SUM(c.total) - SUM(c.QTY * CASE WHEN ISNUMERIC(p.Product_PurchPrice)=1
+                                       THEN CONVERT(float, p.Product_PurchPrice) ELSE 0 END) AS Total
+FROM tblCash AS c
+INNER JOIN tblProduct AS p
+  ON c.ProductID = p.ID
+ AND c.product_id = p.Product_id
+ AND c.fatora_id = p.fatora_id
+WHERE c.C_Status = 'Sold'
+  AND CONVERT(date, c.sdate) BETWEEN '" + from + "' AND '" + to + @"'
+GROUP BY p.fatora_id, c.product_id, p.product_Name
+ORDER BY p.fatora_id, c.product_id";
+
+            Reports report = null;
+            await ButtonLoader.RunAsync(btnPrint, () =>
+            {
+                report = new Reports("");
+                report.LoadProfit(query, param);
+            }, "جاري التجهيز...");
+
+            if (report != null)
+                report.ShowDialog();
+        }
+
         private void LoadProfit()
         {
             dgv.Rows.Clear();
@@ -47,7 +116,7 @@ namespace InventoryOrder.Forms
             {
                 if (dtFrom.Value.Date > dtTo.Value.Date)
                 {
-                    MessageBox.Show("تاريخ البداية يجب أن يكون قبل أو يساوي تاريخ النهاية", "تقرير الأرباح",
+                    AppMsg.Show("تاريخ البداية يجب أن يكون قبل أو يساوي تاريخ النهاية", "تقرير الأرباح",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -127,7 +196,7 @@ ELSE SELECT ISNULL(SUM(Expense_Price),0) FROM tblExpenses
             }
             catch (Exception ex)
             {
-                MessageBox.Show("تعذر تحميل تقرير الأرباح:\n" + ex.Message, "تقرير الأرباح",
+                AppMsg.Show("تعذر تحميل تقرير الأرباح:\n" + ex.Message, "تقرير الأرباح",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

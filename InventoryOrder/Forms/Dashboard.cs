@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
@@ -12,6 +12,7 @@ namespace InventoryOrder.Forms
     {
         private readonly Timer clockTimer = new Timer();
         private static readonly CultureInfo ArEg = new CultureInfo("ar-EG");
+        private DataTable lowStockTable;
 
         public Dashboard()
         {
@@ -135,13 +136,14 @@ WHERE f_status = 1 AND pf_status = 1
                         if (col == null || col == DBNull.Value)
                         {
                             lblLowStockTitle.Text = "تنبيه نقص المخزون  |  شغّل سكربت الترحيل أولًا";
+                            lowStockTable = null;
                             dgvLowStock.DataSource = null;
                             return;
                         }
                     }
 
                     using (SqlCommand cmd = new SqlCommand(@"
-SELECT TOP 100
+SELECT
     CAST(Product_id AS nvarchar(50)) AS Barcode,
     ISNULL(product_Name, N'') AS Name,
     CAST(fatora_id AS nvarchar(50)) AS Fatora,
@@ -156,24 +158,83 @@ ORDER BY product_QTY ASC, Product_id", con))
                         using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                             da.Fill(dt);
 
-                        dgvLowStock.DataSource = dt;
+                        lowStockTable = dt;
+                        dgvLowStock.AutoGenerateColumns = true;
+                        dgvLowStock.DataSource = null;
+                        dgvLowStock.Columns.Clear();
+                        dgvLowStock.DataSource = lowStockTable.DefaultView;
+                        EnsureEditButtonColumn();
                         ApplyLowStockGridStyle();
-                        string extra = dt.Rows.Count >= 100 ? " (أعلى 100)" : "";
-                        lblLowStockTitle.Text = "تنبيه نقص المخزون  |  " + dt.Rows.Count + " صنف" + extra
-                            + "  ·  الحد الأدنى = 2";
+                        ApplyLowStockFilter();
                     }
                 }
             }
             catch (Exception ex)
             {
                 lblLowStockTitle.Text = "تنبيه نقص المخزون  |  تعذر التحميل";
+                lowStockTable = null;
                 try { dgvLowStock.DataSource = null; } catch { }
                 System.Diagnostics.Debug.WriteLine(ex.Message);
             }
         }
 
+        private void EnsureEditButtonColumn()
+        {
+            if (!dgvLowStock.Columns.Contains("colEdit"))
+            {
+                DataGridViewButtonColumn btn = new DataGridViewButtonColumn();
+                btn.Name = "colEdit";
+                btn.HeaderText = "تعديل";
+                btn.Text = "تعديل";
+                btn.UseColumnTextForButtonValue = true;
+                btn.FlatStyle = FlatStyle.Flat;
+                btn.Width = 90;
+                btn.MinimumWidth = 80;
+                btn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+                btn.DefaultCellStyle.BackColor = Color.FromArgb(41, 98, 140);
+                btn.DefaultCellStyle.ForeColor = Color.White;
+                btn.DefaultCellStyle.SelectionBackColor = Color.FromArgb(36, 110, 160);
+                btn.DefaultCellStyle.SelectionForeColor = Color.White;
+                btn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvLowStock.Columns.Add(btn);
+            }
+
+            // RTL: DisplayIndex الأكبر يظهر في أقصى اليسار (جنب الحد الأدنى)
+            SetDisplayIndex("Barcode", 0);
+            SetDisplayIndex("Name", 1);
+            SetDisplayIndex("Fatora", 2);
+            SetDisplayIndex("Qty", 3);
+            SetDisplayIndex("MinQty", 4);
+            SetDisplayIndex("colEdit", 5);
+        }
+
+        private void SetDisplayIndex(string columnName, int index)
+        {
+            if (dgvLowStock.Columns.Contains(columnName))
+                dgvLowStock.Columns[columnName].DisplayIndex = index;
+        }
+
         private void ApplyLowStockGridStyle()
         {
+            SetHeader("Barcode", "كود الصنف");
+            SetHeader("Name", "اسم الصنف");
+            SetHeader("Fatora", "الفاتورة");
+            SetHeader("Qty", "الكمية");
+            SetHeader("MinQty", "الحد الأدنى");
+            SetHeader("colEdit", "تعديل");
+            EnsureEditButtonColumn();
+
+            foreach (DataGridViewColumn col in dgvLowStock.Columns)
+            {
+                if (col.Name == "colEdit")
+                {
+                    col.ReadOnly = false;
+                    continue;
+                }
+                col.ReadOnly = true;
+            }
+
+            dgvLowStock.ReadOnly = false;
             dgvLowStock.DefaultCellStyle.ForeColor = Color.FromArgb(25, 25, 25);
             dgvLowStock.DefaultCellStyle.BackColor = Color.White;
             dgvLowStock.DefaultCellStyle.SelectionBackColor = Color.FromArgb(52, 152, 219);
@@ -185,37 +246,109 @@ ORDER BY product_QTY ASC, Product_id", con))
                 dgvLowStock.FirstDisplayedScrollingRowIndex = 0;
         }
 
+        private void SetHeader(string columnName, string arabicHeader)
+        {
+            if (dgvLowStock.Columns.Contains(columnName))
+                dgvLowStock.Columns[columnName].HeaderText = arabicHeader;
+        }
+
+        private void txtLowStockSearch_TextChanged(object sender, EventArgs e)
+        {
+            ApplyLowStockFilter();
+        }
+
+        private void ApplyLowStockFilter()
+        {
+            if (lowStockTable == null)
+            {
+                UpdateLowStockTitle(0, 0);
+                return;
+            }
+
+            string q = (txtLowStockSearch.Text ?? "").Trim();
+            try
+            {
+                if (string.IsNullOrEmpty(q))
+                {
+                    lowStockTable.DefaultView.RowFilter = "";
+                }
+                else
+                {
+                    string safe = q.Replace("'", "''").Replace("*", "[*]").Replace("%", "[%]");
+                    lowStockTable.DefaultView.RowFilter =
+                        "Barcode LIKE '%" + safe + "%' OR Fatora LIKE '%" + safe + "%'";
+                }
+            }
+            catch
+            {
+                lowStockTable.DefaultView.RowFilter = "";
+            }
+
+            UpdateLowStockTitle(lowStockTable.DefaultView.Count, lowStockTable.Rows.Count);
+        }
+
+        private void UpdateLowStockTitle(int shown, int total)
+        {
+            if (total <= 0)
+            {
+                lblLowStockTitle.Text = "تنبيه نقص المخزون  |  لا توجد أصناف";
+                return;
+            }
+
+            if (shown == total)
+                lblLowStockTitle.Text = "تنبيه نقص المخزون  |  " + total + " صنف  ·  الحد الأدنى = 2";
+            else
+                lblLowStockTitle.Text = "تنبيه نقص المخزون  |  ظاهر " + shown + " من " + total + "  ·  بحث مباشر";
+        }
+
+        private static string GetCellText(DataGridViewRow row, params string[] columnNames)
+        {
+            if (row == null) return "";
+            foreach (string name in columnNames)
+            {
+                if (string.IsNullOrEmpty(name)) continue;
+                if (!row.DataGridView.Columns.Contains(name)) continue;
+                object value = row.Cells[name].Value;
+                if (value == null || value == DBNull.Value) continue;
+                string text = Convert.ToString(value);
+                if (!string.IsNullOrWhiteSpace(text))
+                    return text.Trim();
+            }
+            return "";
+        }
+
         private static string FormatMoney(double value)
         {
             return value.ToString("#,##0.00", CultureInfo.InvariantCulture) + " ج.م";
         }
 
-        private void btnEditLowStock_Click(object sender, EventArgs e)
+        private void dgvLowStock_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            OpenSelectedLowStockProduct();
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgvLowStock.Columns[e.ColumnIndex].Name != "colEdit") return;
+            OpenLowStockProduct(dgvLowStock.Rows[e.RowIndex]);
         }
 
         private void dgvLowStock_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
-                OpenSelectedLowStockProduct();
+                OpenLowStockProduct(dgvLowStock.Rows[e.RowIndex]);
         }
 
-        private void OpenSelectedLowStockProduct()
+        private void OpenLowStockProduct(DataGridViewRow row)
         {
-            DataGridViewRow row = dgvLowStock.CurrentRow;
             if (row == null || row.Index < 0)
             {
-                MessageBox.Show("من فضلك اختر صنفًا من جدول نقص المخزون أولًا", "تعديل منتج",
+                AppMsg.Show("من فضلك اختر صنفًا من جدول نقص المخزون أولًا", "تعديل منتج",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string barcode = Convert.ToString(row.Cells["colBarcode"].Value ?? row.Cells["Barcode"].Value);
-            string fatora = Convert.ToString(row.Cells["colFatora"].Value ?? row.Cells["Fatora"].Value);
+            string barcode = GetCellText(row, "Barcode", "colBarcode");
+            string fatora = GetCellText(row, "Fatora", "colFatora");
             if (string.IsNullOrWhiteSpace(barcode) || string.IsNullOrWhiteSpace(fatora))
             {
-                MessageBox.Show("بيانات الصف غير مكتملة", "تعديل منتج",
+                AppMsg.Show("بيانات الصف غير مكتملة", "تعديل منتج",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -245,7 +378,7 @@ WHERE Product_id = @pid AND fatora_id = @fid
                         {
                             if (!dr.Read())
                             {
-                                MessageBox.Show("تعذر العثور على المنتج في قاعدة البيانات", "تعديل منتج",
+                                AppMsg.Show("تعذر العثور على المنتج في قاعدة البيانات", "تعديل منتج",
                                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return;
                             }
@@ -267,11 +400,14 @@ WHERE Product_id = @pid AND fatora_id = @fid
                     }
                 }
 
+                string keepSearch = txtLowStockSearch.Text;
                 RefreshAll();
+                txtLowStockSearch.Text = keepSearch;
+                ApplyLowStockFilter();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("تعذر فتح تعديل المنتج:\n" + ex.Message, "تعديل منتج",
+                AppMsg.Show("تعذر فتح تعديل المنتج:\n" + ex.Message, "تعديل منتج",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

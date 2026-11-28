@@ -4,6 +4,7 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
 
@@ -21,6 +22,7 @@ namespace InventoryOrder.Forms
         public Expenses(int tabIndex)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             EnsureExpensesTable();
             ApplyExcelIcons();
             dtAddDate.Value = DateTime.Today;
@@ -35,8 +37,9 @@ namespace InventoryOrder.Forms
 
             tabExpenses.SelectedIndex = tabIndex;
 
+            // الديفولت: مصروفات اليوم — «عرض الكل» بيجيب كل الأيام
             if (tabIndex == 1)
-                LoadAllExpenses();
+                LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
         }
 
         private void ApplyExcelIcons()
@@ -102,7 +105,7 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             }
             catch (Exception ex)
             {
-                MessageBox.Show("تعذر تجهيز جدول المصروفات: " + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("تعذر تجهيز جدول المصروفات: " + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -110,7 +113,7 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
         {
             if (string.IsNullOrWhiteSpace(txtName.Text))
             {
-                MessageBox.Show("من فضلك أدخل اسم المصروف", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("من فضلك أدخل اسم المصروف", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtName.Focus();
                 return;
             }
@@ -119,7 +122,7 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             string priceText = txtPrice.Text.Trim().Replace(',', '.');
             if (!decimal.TryParse(priceText, NumberStyles.Number, CultureInfo.InvariantCulture, out price) || price < 0)
             {
-                MessageBox.Show("من فضلك أدخل سعر صحيح", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("من فضلك أدخل سعر صحيح", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPrice.Focus();
                 return;
             }
@@ -148,20 +151,20 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
                 Classes.AuditLog.Write("ExpenseAdd", "Expenses", txtName.Text.Trim(),
                     "السعر: " + price.ToString("0.00") + " | التاريخ: " + dtAddDate.Value.ToString("yyyy-MM-dd"));
 
-                MessageBox.Show("تمت إضافة المصروف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppMsg.Show("تمت إضافة المصروف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtName.Clear();
                 txtPrice.Clear();
                 txtNotes.Clear();
                 dtAddDate.Value = DateTime.Today;
                 txtName.Focus();
 
-                // تحديث جدول البحث لو مفتوح
-                if (tabExpenses.SelectedIndex == 1 || dgvSearch.Rows.Count >= 0)
-                    LoadAllExpenses();
+                // تحديث جدول البحث بمصروفات اليوم (الديفولت)
+                LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
+                dtSearchDate.Value = DateTime.Today;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -188,7 +191,7 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
         {
             if (dtFrom.Value.Date > dtTo.Value.Date)
             {
-                MessageBox.Show("تاريخ البداية يجب أن يكون قبل أو يساوي تاريخ النهاية", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("تاريخ البداية يجب أن يكون قبل أو يساوي تاريخ النهاية", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -215,7 +218,7 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -241,7 +244,7 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -268,7 +271,7 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -304,26 +307,32 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             return value.ToString("#,##0.00", CultureInfo.InvariantCulture) + " ج.م";
         }
 
-        private void btnExportSearch_Click(object sender, EventArgs e)
+        private async void btnExportSearch_Click(object sender, EventArgs e)
         {
-            ExportToExcel(dgvSearch, "مصروفات_بحث");
+            await ExportToExcelAsync(btnExportSearch, dgvSearch, "مصروفات_بحث");
         }
 
-        private void btnExportSum_Click(object sender, EventArgs e)
+        private async void btnExportSum_Click(object sender, EventArgs e)
         {
-            ExportToExcel(dgvSum, "مصروفات_" + dtFrom.Value.ToString("yyyyMMdd") + "_" + dtTo.Value.ToString("yyyyMMdd"));
+            await ExportToExcelAsync(btnExportSum, dgvSum,
+                "مصروفات_" + dtFrom.Value.ToString("yyyyMMdd") + "_" + dtTo.Value.ToString("yyyyMMdd"));
+        }
+
+        private async Task ExportToExcelAsync(Control button, DataGridView dgv, string sheetHint)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                AppMsg.Show("لا توجد بيانات للتصدير", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            await ButtonLoader.RunAsync(button, () => ExportToExcel(dgv, sheetHint), "جاري التصدير...");
         }
 
         private void ExportToExcel(DataGridView dgv, string sheetHint)
         {
             try
             {
-                if (dgv.Rows.Count == 0)
-                {
-                    MessageBox.Show("لا توجد بيانات للتصدير", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
                 Microsoft.Office.Interop.Excel.Application XcelApp = new Microsoft.Office.Interop.Excel.Application();
                 XcelApp.Application.Workbooks.Add(Type.Missing);
                 ((Microsoft.Office.Interop.Excel.Worksheet)XcelApp.ActiveSheet).DisplayRightToLeft = true;
@@ -338,31 +347,31 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
 
                 for (int i = 0; i < cols.Count; i++)
                 {
-                    XcelApp.Cells[1, i + 1] = dgv.Columns[cols[i]].HeaderText;
+                    //يعني لو غيّرت اسم العمود في الـ Designer، هيتغيّر في الإكسيل أوتوماتيك.
+                    XcelApp.Cells[1, i + 1] = ExcelExport.Text(dgv.Columns[cols[i]].HeaderText);
                 }
 
                 for (int i = 0; i < dgv.Rows.Count; i++)
                 {
                     for (int j = 0; j < cols.Count; j++)
                     {
-                        var value = dgv.Rows[i].Cells[cols[j]].Value;
-                        XcelApp.Cells[i + 2, j + 1] = value == null ? "" : value.ToString();
+                        XcelApp.Cells[i + 2, j + 1] = ExcelExport.Text(dgv.Rows[i].Cells[cols[j]].Value);
                     }
                 }
 
                 int totalRow = dgv.Rows.Count + 2;
-                XcelApp.Cells[totalRow, 1] = "الإجمالي";
+                XcelApp.Cells[totalRow, 1] = ExcelExport.Text("الإجمالي");
                 if (dgv == dgvSearch)
-                    XcelApp.Cells[totalRow, 3] = lblSearchTotal.Text;
+                    XcelApp.Cells[totalRow, 3] = ExcelExport.Text(lblSearchTotal.Text);
                 else
-                    XcelApp.Cells[totalRow, 3] = lblSumTotal.Text;
+                    XcelApp.Cells[totalRow, 3] = ExcelExport.Text(lblSumTotal.Text);
 
                 XcelApp.Columns.AutoFit();
                 XcelApp.Visible = true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show("تعذر التصدير إلى Excel. تأكد من تثبيت Microsoft Excel.\n" + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("تعذر التصدير إلى Excel. تأكد من تثبيت Microsoft Excel.\n" + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -382,7 +391,10 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
         private void tabExpenses_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (tabExpenses.SelectedIndex == 1)
-                LoadAllExpenses();
+            {
+                dtSearchDate.Value = DateTime.Today;
+                LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
+            }
         }
     }
 }

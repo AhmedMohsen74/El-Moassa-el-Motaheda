@@ -1,4 +1,4 @@
-﻿/*using System;
+/*using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -86,7 +86,7 @@ namespace InventoryOrder.Forms
                             // التحقق من أن الكمية المطلوبة + الكمية الموجودة في السلة لا تتجاوز الكمية المتاحة
                             if (qty < (int.Parse(txtQty.Text) + cart_qty))
                             {
-                                MessageBox.Show("الكمية المتاحة: " + qty + " - الكمية في السلة: " + cart_qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                AppMsg.Show("الكمية المتاحة: " + qty + " - الكمية في السلة: " + cart_qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return;
                             }
                             else
@@ -108,7 +108,7 @@ namespace InventoryOrder.Forms
                             // عند إضافة منتج جديد، التحقق من الكمية المتاحة فقط
                             if (qty < int.Parse(txtQty.Text))
                             {
-                                MessageBox.Show("الكمية المتاحة: " + qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                AppMsg.Show("الكمية المتاحة: " + qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return;
                             }
                             cn.Open();
@@ -131,7 +131,7 @@ namespace InventoryOrder.Forms
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(ex.Message, stitle);
+                        AppMsg.Show(ex.Message, stitle);
                     }
                     finally
                     {
@@ -178,7 +178,7 @@ namespace InventoryOrder.Forms
                             // التحقق من أن الكمية المطلوبة + الكمية الموجودة في السلة لا تتجاوز الكمية المتاحة
                             if (qty < (int.Parse(txtQty.Text) + cart_qty))
                             {
-                                MessageBox.Show("الكمية المتاحة: " + qty + " - الكمية في السلة: " + cart_qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                AppMsg.Show("الكمية المتاحة: " + qty + " - الكمية في السلة: " + cart_qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return;
                             }
                             cn.Open();
@@ -197,7 +197,7 @@ namespace InventoryOrder.Forms
                             // عند إضافة منتج جديد، التحقق من الكمية المتاحة فقط
                             if (qty < int.Parse(txtQty.Text))
                             {
-                                MessageBox.Show("الكمية المتاحة: " + qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                AppMsg.Show("الكمية المتاحة: " + qty + " - الكمية المطلوبة غير كافية", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 return;
                             }
                             cn.Open();
@@ -220,7 +220,7 @@ namespace InventoryOrder.Forms
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        AppMsg.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     finally
                     {
@@ -257,6 +257,7 @@ namespace InventoryOrder.Forms
         public Qty(Cash c)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             cash = c;
         }
 
@@ -304,13 +305,13 @@ namespace InventoryOrder.Forms
 
             if (!int.TryParse(txtQty.Text, out int requestedQty))
             {
-                MessageBox.Show("من فضلك أدخل رقم صحيح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("من فضلك أدخل رقم صحيح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (requestedQty <= 0)
             {
-                MessageBox.Show("الكمية يجب أن تكون أكبر من صفر", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("الكمية يجب أن تكون أكبر من صفر", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtQty.Focus();
                 txtQty.SelectAll();
                 return;
@@ -352,7 +353,7 @@ namespace InventoryOrder.Forms
                     {
                         if (qty < requestedQty + cartQty)
                         {
-                            MessageBox.Show(
+                            AppMsg.Show(
                                 $"الكمية المتاحة: {qty}\nالكمية في السلة: {cartQty}\nالكمية المطلوبة غير كافية",
                                 "Warning",
                                 MessageBoxButtons.OK,
@@ -374,7 +375,7 @@ namespace InventoryOrder.Forms
                     {
                         if (qty < requestedQty)
                         {
-                            MessageBox.Show(
+                            AppMsg.Show(
                                 $"الكمية المتاحة: {qty}\nالكمية المطلوبة غير كافية",
                                 "Warning",
                                 MessageBoxButtons.OK,
@@ -410,7 +411,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

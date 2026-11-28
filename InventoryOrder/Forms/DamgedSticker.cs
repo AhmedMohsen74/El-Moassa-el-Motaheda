@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -23,6 +23,7 @@ namespace InventoryOrder.Forms
         public DamgedSticker(Damaged d)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             damge = d;
         }
         public void LoadDamgedSticker()
@@ -38,11 +39,11 @@ namespace InventoryOrder.Forms
                     DataSet1 ds = new DataSet1();
                     SqlDataAdapter da = new SqlDataAdapter();
 
-                    ReportParameter pStoreName = new ReportParameter("pStoreName", damge.txtname.Text);
-                    ReportParameter pStoreCode = new ReportParameter("pStoreCode", damge.txtCode.Text);
-                    ReportParameter pClientReport = new ReportParameter("pClientReport", damge.txtReport.Text);
-                    ReportParameter pProductCode = new ReportParameter("pProductCode", damge.txtProductid.Text);
-                    ReportParameter pFatoraCode = new ReportParameter("pFatoraCode", damge.txtFatoraid.Text);
+                    ReportParameter pStoreName = new ReportParameter("pStoreName", Param(damge.txtname.Text));
+                    ReportParameter pStoreCode = new ReportParameter("pStoreCode", Param(damge.txtCode.Text));
+                    ReportParameter pClientReport = new ReportParameter("pClientReport", Param(damge.txtReport.Text));
+                    ReportParameter pProductCode = new ReportParameter("pProductCode", Param(damge.txtProductid.Text));
+                    ReportParameter pFatoraCode = new ReportParameter("pFatoraCode", Param(damge.txtFatoraid.Text));
 
                     reportViewer1.LocalReport.SetParameters(pStoreName);
                     reportViewer1.LocalReport.SetParameters(pStoreCode);
@@ -66,7 +67,7 @@ namespace InventoryOrder.Forms
                 catch (Exception ex)
                 {
                     cn.Close();
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {
@@ -74,6 +75,11 @@ namespace InventoryOrder.Forms
                 }
             }
         }
+        private static string Param(string value)
+        {
+            return string.IsNullOrEmpty(value) ? " " : value;
+        }
+
         void rpvInformes_PrintingBegin(object sender, ReportPrintEventArgs e)
         {
             e.PrinterSettings.DefaultPageSettings.Landscape = false;

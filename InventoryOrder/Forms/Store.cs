@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -24,6 +24,7 @@ namespace InventoryOrder.Forms
         public Store()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             LoadStore();
         }
 
@@ -54,7 +55,7 @@ namespace InventoryOrder.Forms
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Error");
+                AppMsg.Show(ex.Message, "Error");
             }
             finally
             {
@@ -67,7 +68,7 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    if (MessageBox.Show("حفظ التعديلات؟", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    if (AppMsg.Show("حفظ التعديلات؟", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     {
                         if (havestoreinfo)
                         {
@@ -117,13 +118,13 @@ namespace InventoryOrder.Forms
                             cmd.ExecuteNonQuery();
                             cn.Close();
                         }
-                        MessageBox.Show("!تم حفظ بيانات الشركة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        AppMsg.Show("!تم حفظ بيانات الشركة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.Close();
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, "Error");
+                    AppMsg.Show(ex.Message, "Error");
                 }
                 finally
                 {

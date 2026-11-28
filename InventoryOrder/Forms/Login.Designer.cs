@@ -37,6 +37,7 @@
             this.formPanel = new System.Windows.Forms.Panel();
             this.cardPanel = new System.Windows.Forms.Panel();
             this.fieldsPanel = new System.Windows.Forms.Panel();
+            this.btnCancel = new System.Windows.Forms.Button();
             this.btnLogin = new System.Windows.Forms.Button();
             this.ShowPass = new System.Windows.Forms.CheckBox();
             this.lblForgotPass = new System.Windows.Forms.Label();
@@ -48,11 +49,10 @@
             this.lblWelcome = new System.Windows.Forms.Label();
             this.footerPanel = new System.Windows.Forms.Panel();
             this.linksPanel = new System.Windows.Forms.FlowLayoutPanel();
-            this.linkLabel1 = new System.Windows.Forms.LinkLabel();
             this.linkLabel2 = new System.Windows.Forms.LinkLabel();
+            this.linkLabel1 = new System.Windows.Forms.LinkLabel();
             this.label5 = new System.Windows.Forms.Label();
             this.button4 = new System.Windows.Forms.Button();
-            this.btnCancel = new System.Windows.Forms.Button();
             this.brandPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.formPanel.SuspendLayout();
@@ -94,7 +94,7 @@
             this.lblBrandSub.BackColor = System.Drawing.Color.Transparent;
             this.lblBrandSub.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.lblBrandSub.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(170)))), ((int)(((byte)(190)))), ((int)(((byte)(210)))));
-            this.lblBrandSub.Location = new System.Drawing.Point(20, 350);
+            this.lblBrandSub.Location = new System.Drawing.Point(20, 369);
             this.lblBrandSub.Name = "lblBrandSub";
             this.lblBrandSub.Size = new System.Drawing.Size(380, 36);
             this.lblBrandSub.TabIndex = 2;
@@ -106,7 +106,7 @@
             this.lblBrandTitle.BackColor = System.Drawing.Color.Transparent;
             this.lblBrandTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
             this.lblBrandTitle.ForeColor = System.Drawing.Color.White;
-            this.lblBrandTitle.Location = new System.Drawing.Point(20, 300);
+            this.lblBrandTitle.Location = new System.Drawing.Point(20, 319);
             this.lblBrandTitle.Name = "lblBrandTitle";
             this.lblBrandTitle.Size = new System.Drawing.Size(380, 50);
             this.lblBrandTitle.TabIndex = 1;
@@ -117,9 +117,9 @@
             // 
             this.pictureBox1.BackColor = System.Drawing.Color.Transparent;
             this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
-            this.pictureBox1.Location = new System.Drawing.Point(100, 110);
+            this.pictureBox1.Location = new System.Drawing.Point(82, 110);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(220, 160);
+            this.pictureBox1.Size = new System.Drawing.Size(253, 187);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 0;
             this.pictureBox1.TabStop = false;
@@ -132,7 +132,7 @@
             this.formPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.formPanel.Location = new System.Drawing.Point(420, 0);
             this.formPanel.Name = "formPanel";
-            this.formPanel.Padding = new System.Windows.Forms.Padding(40);
+            this.formPanel.Padding = new System.Windows.Forms.Padding(28);
             this.formPanel.Size = new System.Drawing.Size(620, 640);
             this.formPanel.TabIndex = 1;
             this.formPanel.Resize += new System.EventHandler(this.formPanel_Resize);
@@ -145,9 +145,9 @@
             this.cardPanel.Controls.Add(this.lblWelcomeSub);
             this.cardPanel.Controls.Add(this.lblWelcome);
             this.cardPanel.Controls.Add(this.footerPanel);
-            this.cardPanel.Location = new System.Drawing.Point(73, 94);
+            this.cardPanel.Location = new System.Drawing.Point(73, 48);
             this.cardPanel.Name = "cardPanel";
-            this.cardPanel.Size = new System.Drawing.Size(481, 511);
+            this.cardPanel.Size = new System.Drawing.Size(481, 560);
             this.cardPanel.TabIndex = 0;
             this.cardPanel.Paint += new System.Windows.Forms.PaintEventHandler(this.CardPanel_Paint);
             // 
@@ -165,9 +165,26 @@
             this.fieldsPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.fieldsPanel.Location = new System.Drawing.Point(0, 68);
             this.fieldsPanel.Name = "fieldsPanel";
-            this.fieldsPanel.Padding = new System.Windows.Forms.Padding(28, 12, 28, 20);
-            this.fieldsPanel.Size = new System.Drawing.Size(479, 385);
+            this.fieldsPanel.Padding = new System.Windows.Forms.Padding(28, 16, 28, 24);
+            this.fieldsPanel.Size = new System.Drawing.Size(479, 351);
             this.fieldsPanel.TabIndex = 2;
+            // 
+            // btnCancel
+            // 
+            this.btnCancel.BackColor = System.Drawing.Color.White;
+            this.btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(210)))), ((int)(((byte)(220)))));
+            this.btnCancel.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 11F);
+            this.btnCancel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(36)))), ((int)(((byte)(52)))));
+            this.btnCancel.Location = new System.Drawing.Point(67, 348);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(360, 42);
+            this.btnCancel.TabIndex = 7;
+            this.btnCancel.Text = "إلغاء";
+            this.btnCancel.UseVisualStyleBackColor = false;
+            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
             // btnLogin
             // 
@@ -179,11 +196,11 @@
             this.btnLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogin.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.btnLogin.ForeColor = System.Drawing.Color.White;
-            this.btnLogin.Location = new System.Drawing.Point(67, 248);
+            this.btnLogin.Location = new System.Drawing.Point(67, 288);
             this.btnLogin.Name = "btnLogin";
             this.btnLogin.Size = new System.Drawing.Size(360, 46);
             this.btnLogin.TabIndex = 6;
-            this.btnLogin.Text = "دخول";
+            this.btnLogin.Text = "دخول (Enter)";
             this.btnLogin.UseVisualStyleBackColor = false;
             this.btnLogin.Click += new System.EventHandler(this.btnLogin_Click);
             // 
@@ -192,7 +209,7 @@
             this.ShowPass.AutoSize = true;
             this.ShowPass.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.ShowPass.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(130)))), ((int)(((byte)(145)))));
-            this.ShowPass.Location = new System.Drawing.Point(296, 187);
+            this.ShowPass.Location = new System.Drawing.Point(296, 210);
             this.ShowPass.Name = "ShowPass";
             this.ShowPass.Size = new System.Drawing.Size(131, 23);
             this.ShowPass.TabIndex = 5;
@@ -206,7 +223,7 @@
             this.lblForgotPass.Cursor = System.Windows.Forms.Cursors.Hand;
             this.lblForgotPass.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Underline);
             this.lblForgotPass.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.lblForgotPass.Location = new System.Drawing.Point(90, 187);
+            this.lblForgotPass.Location = new System.Drawing.Point(90, 210);
             this.lblForgotPass.Name = "lblForgotPass";
             this.lblForgotPass.Size = new System.Drawing.Size(120, 19);
             this.lblForgotPass.TabIndex = 4;
@@ -218,7 +235,7 @@
             this.txtPassword.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
             this.txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 12F);
-            this.txtPassword.Location = new System.Drawing.Point(67, 123);
+            this.txtPassword.Location = new System.Drawing.Point(67, 136);
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(360, 32);
             this.txtPassword.TabIndex = 3;
@@ -230,7 +247,7 @@
             // 
             this.label2.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(36)))), ((int)(((byte)(52)))));
-            this.label2.Location = new System.Drawing.Point(63, 96);
+            this.label2.Location = new System.Drawing.Point(63, 108);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(360, 24);
             this.label2.TabIndex = 2;
@@ -287,69 +304,71 @@
             // 
             // footerPanel
             // 
-            this.footerPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(251)))), ((int)(((byte)(252)))));
+            this.footerPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(242)))), ((int)(((byte)(248)))));
             this.footerPanel.Controls.Add(this.linksPanel);
             this.footerPanel.Controls.Add(this.label5);
             this.footerPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.footerPanel.Location = new System.Drawing.Point(0, 453);
+            this.footerPanel.Location = new System.Drawing.Point(0, 419);
             this.footerPanel.Name = "footerPanel";
-            this.footerPanel.Padding = new System.Windows.Forms.Padding(16, 6, 16, 6);
-            this.footerPanel.Size = new System.Drawing.Size(479, 56);
+            this.footerPanel.Padding = new System.Windows.Forms.Padding(12, 8, 12, 8);
+            this.footerPanel.Size = new System.Drawing.Size(479, 90);
             this.footerPanel.TabIndex = 3;
             // 
             // linksPanel
             // 
-            this.linksPanel.Controls.Add(this.linkLabel1);
             this.linksPanel.Controls.Add(this.linkLabel2);
+            this.linksPanel.Controls.Add(this.linkLabel1);
             this.linksPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.linksPanel.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            this.linksPanel.Location = new System.Drawing.Point(16, 28);
+            this.linksPanel.Location = new System.Drawing.Point(12, 42);
             this.linksPanel.Name = "linksPanel";
-            this.linksPanel.Size = new System.Drawing.Size(447, 22);
+            this.linksPanel.Padding = new System.Windows.Forms.Padding(40, 4, 40, 0);
+            this.linksPanel.Size = new System.Drawing.Size(455, 40);
             this.linksPanel.TabIndex = 1;
             this.linksPanel.WrapContents = false;
             // 
+            // linkLabel2
+            // 
+            this.linkLabel2.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(140)))), ((int)(((byte)(70)))));
+            this.linkLabel2.AutoSize = true;
+            this.linkLabel2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.linkLabel2.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(51)))));
+            this.linkLabel2.Location = new System.Drawing.Point(178, 8);
+            this.linkLabel2.Margin = new System.Windows.Forms.Padding(14, 4, 14, 0);
+            this.linkLabel2.Name = "linkLabel2";
+            this.linkLabel2.Size = new System.Drawing.Size(183, 23);
+            this.linkLabel2.TabIndex = 1;
+            this.linkLabel2.TabStop = true;
+            this.linkLabel2.Text = "واتساب: 01123723324";
+            this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
+            // 
             // linkLabel1
             // 
-            this.linkLabel1.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(152)))), ((int)(((byte)(219)))));
+            this.linkLabel1.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(110)))), ((int)(((byte)(160)))));
             this.linkLabel1.AutoSize = true;
-            this.linkLabel1.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.linkLabel1.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.linkLabel1.Location = new System.Drawing.Point(387, 2);
-            this.linkLabel1.Margin = new System.Windows.Forms.Padding(8, 2, 8, 0);
+            this.linkLabel1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+            this.linkLabel1.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(98)))), ((int)(((byte)(140)))));
+            this.linkLabel1.Location = new System.Drawing.Point(82, 8);
+            this.linkLabel1.Margin = new System.Windows.Forms.Padding(14, 4, 14, 0);
             this.linkLabel1.Name = "linkLabel1";
-            this.linkLabel1.Size = new System.Drawing.Size(52, 17);
+            this.linkLabel1.Size = new System.Drawing.Size(68, 23);
             this.linkLabel1.TabIndex = 0;
             this.linkLabel1.TabStop = true;
             this.linkLabel1.Text = "فيسبوك";
             this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
             // 
-            // linkLabel2
-            // 
-            this.linkLabel2.ActiveLinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(152)))), ((int)(((byte)(219)))));
-            this.linkLabel2.AutoSize = true;
-            this.linkLabel2.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.linkLabel2.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.linkLabel2.Location = new System.Drawing.Point(242, 2);
-            this.linkLabel2.Margin = new System.Windows.Forms.Padding(8, 2, 8, 0);
-            this.linkLabel2.Name = "linkLabel2";
-            this.linkLabel2.Size = new System.Drawing.Size(129, 17);
-            this.linkLabel2.TabIndex = 1;
-            this.linkLabel2.TabStop = true;
-            this.linkLabel2.Text = "واتساب 01123723324";
-            this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
-            // 
             // label5
             // 
+            this.label5.Cursor = System.Windows.Forms.Cursors.Hand;
             this.label5.Dock = System.Windows.Forms.DockStyle.Top;
-            this.label5.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.label5.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.label5.ForeColor = System.Drawing.Color.RoyalBlue;
-            this.label5.Location = new System.Drawing.Point(16, 6);
+            this.label5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.label5.Font = new System.Drawing.Font("Segoe UI", 12.5F, System.Drawing.FontStyle.Bold);
+            this.label5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(36)))), ((int)(((byte)(52)))));
+            this.label5.Location = new System.Drawing.Point(12, 8);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(447, 22);
+            this.label5.Size = new System.Drawing.Size(455, 34);
             this.label5.TabIndex = 0;
-            this.label5.Text = "برمجة م/ أحمد محسن محمد أحمد";
+            this.label5.Text = "تطوير وبرمجة: م/ أحمد محسن محمد";
             this.label5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.label5.Click += new System.EventHandler(this.label5_Click);
             // 
@@ -368,23 +387,6 @@
             this.button4.UseVisualStyleBackColor = true;
             this.button4.Click += new System.EventHandler(this.button4_Click);
             // 
-            // btnCancel
-            // 
-            this.btnCancel.BackColor = System.Drawing.Color.White;
-            this.btnCancel.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(210)))), ((int)(((byte)(220)))));
-            this.btnCancel.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
-            this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 11F);
-            this.btnCancel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(36)))), ((int)(((byte)(52)))));
-            this.btnCancel.Location = new System.Drawing.Point(67, 320);
-            this.btnCancel.Name = "btnCancel";
-            this.btnCancel.Size = new System.Drawing.Size(360, 42);
-            this.btnCancel.TabIndex = 7;
-            this.btnCancel.Text = "إلغاء";
-            this.btnCancel.UseVisualStyleBackColor = false;
-            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
-            // 
             // Login
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
@@ -399,7 +401,7 @@
             this.KeyPreview = true;
             this.Name = "Login";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Login";
+            this.Text = "Login | Esc إغلاق";
             this.Load += new System.EventHandler(this.Login_Load);
             this.Shown += new System.EventHandler(this.Login_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Login_KeyDown);

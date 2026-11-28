@@ -18,6 +18,7 @@ namespace InventoryOrder.Forms
         private void InitializeComponent()
         {
             this.panelTop = new System.Windows.Forms.Panel();
+            this.btnPrint = new System.Windows.Forms.Button();
             this.lblPeriod = new System.Windows.Forms.Label();
             this.btnLoad = new System.Windows.Forms.Button();
             this.dtTo = new System.Windows.Forms.DateTimePicker();
@@ -50,6 +51,8 @@ namespace InventoryOrder.Forms
             // 
             // panelTop
             // 
+            this.panelTop.BackColor = System.Drawing.Color.White;
+            this.panelTop.Controls.Add(this.btnPrint);
             this.panelTop.Controls.Add(this.lblPeriod);
             this.panelTop.Controls.Add(this.btnLoad);
             this.panelTop.Controls.Add(this.dtTo);
@@ -61,14 +64,27 @@ namespace InventoryOrder.Forms
             this.panelTop.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelTop.Location = new System.Drawing.Point(0, 0);
             this.panelTop.Name = "panelTop";
-            this.panelTop.Size = new System.Drawing.Size(1100, 78);
+            this.panelTop.Size = new System.Drawing.Size(1100, 102);
             this.panelTop.TabIndex = 0;
+            // 
+            // btnPrint
+            // 
+            this.btnPrint.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnPrint.BackColor = System.Drawing.Color.White;
+            this.btnPrint.FlatAppearance.BorderSize = 0;
+            this.btnPrint.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPrint.Location = new System.Drawing.Point(20, 10);
+            this.btnPrint.Name = "btnPrint";
+            this.btnPrint.Size = new System.Drawing.Size(77, 83);
+            this.btnPrint.TabIndex = 8;
+            this.btnPrint.UseVisualStyleBackColor = false;
+            this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
             // 
             // lblPeriod
             // 
             this.lblPeriod.AutoSize = true;
             this.lblPeriod.ForeColor = System.Drawing.Color.DarkSlateGray;
-            this.lblPeriod.Location = new System.Drawing.Point(20, 16);
+            this.lblPeriod.Location = new System.Drawing.Point(110, 16);
             this.lblPeriod.Name = "lblPeriod";
             this.lblPeriod.Size = new System.Drawing.Size(0, 23);
             this.lblPeriod.TabIndex = 7;
@@ -212,11 +228,11 @@ namespace InventoryOrder.Forms
             this.colCost,
             this.colProfit});
             this.dgv.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgv.Location = new System.Drawing.Point(0, 78);
+            this.dgv.Location = new System.Drawing.Point(0, 102);
             this.dgv.Name = "dgv";
             this.dgv.ReadOnly = true;
             this.dgv.RowTemplate.Height = 32;
-            this.dgv.Size = new System.Drawing.Size(1100, 472);
+            this.dgv.Size = new System.Drawing.Size(1100, 448);
             this.dgv.TabIndex = 2;
             // 
             // colNo
@@ -233,7 +249,7 @@ namespace InventoryOrder.Forms
             // 
             // colBarcode
             // 
-            this.colBarcode.HeaderText = "الباركود";
+            this.colBarcode.HeaderText = "كود الصنف";
             this.colBarcode.Name = "colBarcode";
             this.colBarcode.ReadOnly = true;
             // 
@@ -306,6 +322,7 @@ namespace InventoryOrder.Forms
         #endregion
 
         private System.Windows.Forms.Panel panelTop;
+        private System.Windows.Forms.Button btnPrint;
         private System.Windows.Forms.Label lblPeriod;
         private System.Windows.Forms.Button btnLoad;
         private System.Windows.Forms.DateTimePicker dtTo;

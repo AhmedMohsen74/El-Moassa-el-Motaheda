@@ -52,7 +52,7 @@ namespace InventoryOrder.Forms
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Reciept";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "الريسيت(فاتورة)";
+            this.Text = "الريسيت (فاتورة) | Esc إغلاق";
             this.Load += new System.EventHandler(this.Reciept_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Reciept_KeyDown);
             this.ResumeLayout(false);

@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Data.SqlClient;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
 
@@ -12,6 +13,7 @@ namespace InventoryOrder.Forms
         public Record()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
         }
 
         private void btnLoadCancel_Click(object sender, EventArgs e)
@@ -71,7 +73,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {
@@ -85,12 +87,9 @@ namespace InventoryOrder.Forms
             LoadSoldItems();
         }
 
-        private void btnPrintSoldItems_Click(object sender, EventArgs e)
+        private async void btnPrintSoldItems_Click(object sender, EventArgs e)
         {
-            Reports report = new Reports("");
             string param = "From : " + dtFromSoldItems.Value.ToString("dd/MM/yyyy") + " To : " + dtToSoldItems.Value.ToString("dd/MM/yyyy");
-
-            // التقرير بياخد SQL نصي؛ بنمرر التواريخ بصيغة آمنة yyyy-MM-dd
             string from = dtFromSoldItems.Value.ToString("yyyy-MM-dd");
             string to = dtToSoldItems.Value.ToString("yyyy-MM-dd");
 
@@ -105,8 +104,15 @@ namespace InventoryOrder.Forms
                                AND CONVERT(date, c.sdate) BETWEEN '" + from + "' AND '" + to + @"'
                              GROUP BY p.fatora_id, c.product_id, p.product_Name, c.price";
 
-            report.LoadSoldItems(query, param);
-            report.ShowDialog();
+            Reports report = null;
+            await ButtonLoader.RunAsync(btnPrintSoldItems, () =>
+            {
+                report = new Reports("");
+                report.LoadSoldItems(query, param);
+            }, "جاري التجهيز...");
+
+            if (report != null)
+                report.ShowDialog();
         }
     }
 }

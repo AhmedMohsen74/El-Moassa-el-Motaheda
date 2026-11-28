@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using InventoryOrder.Classes;
 
 namespace InventoryOrder.Forms
 {
@@ -22,8 +23,21 @@ namespace InventoryOrder.Forms
 
         private void Mainform_KeyDown(object sender, KeyEventArgs e)
         {
+            // شاشة البيع لها اختصاراتها (F2/F5/F6/Esc) — متتداخلش معاها
+            if (activeForm is Cash)
+            {
+                if (e.KeyCode == Keys.F2 || e.KeyCode == Keys.F5 ||
+                    e.KeyCode == Keys.F6 || e.KeyCode == Keys.Escape)
+                    return;
+            }
+
             // اختصارات رئيسية — تفتح الشاشات مباشرة
-            if (e.KeyCode == Keys.F2)
+            if (e.KeyCode == Keys.F1)
+            {
+                e.Handled = true;
+                OpenExpenses(1);
+            }
+            else if (e.KeyCode == Keys.F2)
             {
                 e.Handled = true;
                 صرفمنتجاتToolStripMenuItem1_Click(sender, e);
@@ -31,12 +45,12 @@ namespace InventoryOrder.Forms
             else if (e.KeyCode == Keys.F3)
             {
                 e.Handled = true;
-                تقريرالأرباحToolStripMenuItem_Click(sender, e);
+                استرجاعمنتجاتToolStripMenuItem_Click(sender, e);
             }
             else if (e.KeyCode == Keys.F4)
             {
                 e.Handled = true;
-                OpenExpenses(1);
+                مرتجعاتToolStripMenuItem_Click(sender, e);
             }
             else if (e.KeyCode == Keys.F5)
             {
@@ -53,9 +67,15 @@ namespace InventoryOrder.Forms
                 e.Handled = true;
                 ادارةالمستخدمينToolStripMenuItem_Click(sender, e);
             }
+            else if (e.KeyCode == Keys.F8)
+            {
+                e.Handled = true;
+                المبيعاتاليوميةToolStripMenuItem_Click(sender, e);
+            }
         }
         private Form activeForm = null;
         private Dashboard dashboardForm = null;
+        private bool isShowingAppDialog = false;
         //public void openChildForm(Form childForm)
         //{
         //    if (activeForm != null)
@@ -90,13 +110,80 @@ namespace InventoryOrder.Forms
         }
         public void CloseChildForm()
         {
-            panelchildform.Visible = false;
+            // متخفيش البانل عشان متظهرش الخلفية الغامقة ورا الديالوجات
+            // سيّب آخر شاشة (عادة Dashboard) ظاهرة في الخلفية
+            EnsureBackgroundForm();
+        }
+
+        private void EnsureBackgroundForm()
+        {
+            panelchildform.Visible = true;
+
+            if (activeForm != null && !activeForm.IsDisposed)
+            {
+                activeForm.BringToFront();
+                return;
+            }
+
+            Forms.Dashboard f = new Forms.Dashboard();
+            openChildForm(f);
+        }
+
+        /// <summary>
+        /// يفتح صفحة فوق الداشبورد مع تعتيم شفاف (الداشبورد يبان وراه).
+        /// </summary>
+        private void ShowAppDialog(Form dialog)
+        {
+            EnsureBackgroundForm();
+            isShowingAppDialog = true;
+            Form dimmer = null;
+            try
+            {
+                dimmer = CreateDimmer();
+                // Owner = this عشان الطبقة تبقى فوق الرئيسية وتحت الديالوج
+                dimmer.Show(this);
+                Application.DoEvents();
+                FormUi.DisableResize(dialog);
+                dialog.ShowDialog(this);
+            }
+            finally
+            {
+                if (dimmer != null && !dimmer.IsDisposed)
+                {
+                    dimmer.Close();
+                    dimmer.Dispose();
+                }
+                isShowingAppDialog = false;
+            }
+        }
+
+        private Form CreateDimmer()
+        {
+            Form dimmer = new Form();
+            dimmer.FormBorderStyle = FormBorderStyle.None;
+            dimmer.ShowInTaskbar = false;
+            dimmer.StartPosition = FormStartPosition.Manual;
+            dimmer.ControlBox = false;
+            dimmer.MaximizeBox = false;
+            dimmer.MinimizeBox = false;
+            dimmer.BackColor = Color.Black;
+            dimmer.Opacity = 0.45; // تعتيم خفيف — الداشبورد يفضل باين
+            dimmer.Bounds = GetDimmerBounds();
+            return dimmer;
+        }
+
+        private Rectangle GetDimmerBounds()
+        {
+            Rectangle area = panelchildform.RectangleToScreen(panelchildform.ClientRectangle);
+            if (panel1 != null && panel1.Visible)
+                area = Rectangle.Union(area, panel1.RectangleToScreen(panel1.ClientRectangle));
+            return area;
         }
         
         private void RestoreDashboard()
         {
             // إذا كان panelchildform غير مرئي أو لا يحتوي على Dashboard، نعيد فتحه
-            if (!panelchildform.Visible || activeForm == null || !(activeForm is Dashboard))
+            if (!panelchildform.Visible || activeForm == null || activeForm.IsDisposed || !(activeForm is Dashboard))
             {
                 if (dashboardForm != null && !dashboardForm.IsDisposed)
                 {
@@ -115,22 +202,16 @@ namespace InventoryOrder.Forms
 
         private void تقريرالأرباحToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            ProfitReport f = new ProfitReport();
-            f.ShowDialog();
+            ShowAppDialog(new ProfitReport());
         }
         private void اضافةفاتورةToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Forms.FatoraModule f = new Forms.FatoraModule();
-            f.ShowDialog();
+            ShowAppDialog(new Forms.FatoraModule());
         }
 
         private void ادارةالفواتيرToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Forms.Fatora f = new Forms.Fatora();
-            f.ShowDialog();
+            ShowAppDialog(new Forms.Fatora());
         }
 
         private void اضافةمنتجToolStripMenuItem_Click(object sender, EventArgs e)
@@ -140,76 +221,55 @@ namespace InventoryOrder.Forms
 
         private void اداToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Forms.Product f = new Forms.Product();
-            f.ShowDialog();
+            ShowAppDialog(new Forms.Product());
         }
 
         private void اضافةاصنافالفاتورةToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Forms.ProductModules f = new Forms.ProductModules("mohsen");
-            f.ShowDialog();
+            ShowAppDialog(new Forms.ProductModules("mohsen"));
         }
 
         private void صرفمنتجاتToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Forms.Cash f = new Forms.Cash();
-            f.ShowDialog();
+            ShowAppDialog(new Forms.Cash());
         }
 
         private void منتجاتالفاتورةالأصليةToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
             Forms.Product f = new Forms.Product();
             f.groupBox2.Enabled = false;
             f.btnRefresh.Enabled = false;
-            f.ShowDialog();
+            ShowAppDialog(f);
         }
 
         private void عملBackUPToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            RestoreBackUP f = new RestoreBackUP();
-            f.ShowDialog();
+            ShowAppDialog(new RestoreBackUP());
         }
 
         private void بياناتالشركةToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Store f = new Store();
-            f.ShowDialog();
+            ShowAppDialog(new Store());
         }
 
         private void استرجاعبياناتToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            GenerateBackUP f = new GenerateBackUP();
-            f.ShowDialog();
+            ShowAppDialog(new GenerateBackUP());
         }
 
         private void ادارةالمستخدمينToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Clients f =new Clients();
-            f.ShowDialog();
-
+            ShowAppDialog(new Clients());
         }
 
         private void المبيعاتاليوميةToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Record f = new Record();
-            f.ShowDialog();
-
+            ShowAppDialog(new Record());
         }
 
         private void OpenExpenses(int tabIndex)
         {
-            CloseChildForm();
-            Expenses f = new Expenses(tabIndex);
-            f.ShowDialog();
+            ShowAppDialog(new Expenses(tabIndex));
         }
 
         private void اضافةمصروفToolStripMenuItem_Click(object sender, EventArgs e)
@@ -233,19 +293,14 @@ namespace InventoryOrder.Forms
 
         private void toolStripMenuItem2_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            About f = new About();
-            f.ShowDialog();
-
+            ShowAppDialog(new About());
         }
 
         private void تسجيلالخروجToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("هل تريد تسجيل الخروج من البرنامج؟", "تسجيل الخروج", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (AppMsg.Show("هل تريد تسجيل الخروج من البرنامج؟", "تسجيل الخروج", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                this.Hide();
-                Login f = new Login();
-                f.ShowDialog();
+                Close(); // يرجع لشاشة Login تلقائيًا
             }
         }
 
@@ -256,10 +311,22 @@ namespace InventoryOrder.Forms
 
         private void إدارةالمستخدمينToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Users f = new Users();
-            f.ShowDialog();
+            ShowAppDialog(new Users());
+        }
 
+        private void سجلToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new AuditLogForm());
+        }
+
+        private void ريسايكلمنتجاتToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new RecycleProductsForm());
+        }
+
+        private void ريسايكلفواتيرToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new RecycleFatoraForm());
         }
 
         private void اضافةمستخدمجديدToolStripMenuItem_Click(object sender, EventArgs e)
@@ -281,9 +348,12 @@ namespace InventoryOrder.Forms
 
         private void استرجاعمنتجاتToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            CloseChildForm();
-            Damaged f = new Damaged();
-            f.ShowDialog();
+            ShowAppDialog(new Damaged());
+        }
+
+        private void مرتجعاتToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new Returns());
         }
 
         private void إغلاقToolStripMenuItem_Click(object sender, EventArgs e)
@@ -327,7 +397,7 @@ namespace InventoryOrder.Forms
 
                 if (count > 0)
                 {
-                    MessageBox.Show(
+                    AppMsg.Show(
                         "تنبيه نقص مخزون:\nيوجد " + count + " صنف وصلت كميته للحد الأدنى أو أقل.\nراجع لوحة التنبيهات في الشاشة الرئيسية.",
                         "تنبيه المخزون",
                         MessageBoxButtons.OK,
@@ -347,7 +417,8 @@ namespace InventoryOrder.Forms
 
         private void Mainform_Activated(object sender, EventArgs e)
         {
-            // عندما يعود Mainform للعمل بعد إغلاق أي نموذج، نعيد فتح Dashboard
+            // متلمسش الداشبورد وإحنا فاتحين ديالوج (F2 وغيره)
+            if (isShowingAppDialog) return;
             RestoreDashboard();
         }
 

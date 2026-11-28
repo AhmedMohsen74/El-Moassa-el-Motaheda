@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,6 +20,7 @@ namespace InventoryOrder.Forms
         public Users()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             this.dgvUsers.DataSource = users.LoadUsers();
         }
 
@@ -38,7 +39,7 @@ namespace InventoryOrder.Forms
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("هل تريد حذف المستخدم؟", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (AppMsg.Show("هل تريد حذف المستخدم؟", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 using (SqlConnection con = new SqlConnection(CS))
                 {
@@ -54,12 +55,12 @@ namespace InventoryOrder.Forms
                         cmd.Parameters.Add(param);
                         con.Open();
                         cmd.ExecuteNonQuery();
-                        MessageBox.Show("تم الحذف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+                        AppMsg.Show("تم الحذف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
                         this.dgvUsers.DataSource = users.LoadUsers();
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        AppMsg.Show(ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     finally
                     {

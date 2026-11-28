@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -21,6 +21,7 @@ namespace InventoryOrder.Forms
         public UpdateClients(Clients c)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             client = c;
         }
 
@@ -36,7 +37,7 @@ namespace InventoryOrder.Forms
             //dt = bs.veirfyClient(txtCReportNumb.Text);
             //if (dt.Rows.Count > 0)
             //{
-            //    MessageBox.Show("قد تم ادخال هذا العميل مسبقا", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            //    AppMsg.Show("قد تم ادخال هذا العميل مسبقا", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
             //    txtCname.Text = "";
             //    txtCReportNumb.Text = "";
             //    txtCReportNumb.SelectionStart = 0;
@@ -49,7 +50,7 @@ namespace InventoryOrder.Forms
         {
             if (txtCname.Text == "" || txtCReportNumb.Text == "")
             {
-                MessageBox.Show("قم بادخال البيانات", "خطأ",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                AppMsg.Show("قم بادخال البيانات", "خطأ",MessageBoxButtons.OK,MessageBoxIcon.Error);
                 return; // return to the data field and form
             }
 
@@ -82,7 +83,7 @@ namespace InventoryOrder.Forms
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
-                        MessageBox.Show("تم التعديل بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        AppMsg.Show("تم التعديل بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.Close();
                         //Classes.CLS_Clients bs = new Classes.CLS_Clients();
                         //this.client.dgvClients.DataSource = bs.loadClients();
@@ -91,7 +92,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message);
+                    AppMsg.Show(ex.Message);
                 }
                 finally
                 {

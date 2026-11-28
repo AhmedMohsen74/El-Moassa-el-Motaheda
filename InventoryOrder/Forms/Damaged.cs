@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -23,6 +23,7 @@ namespace InventoryOrder.Forms
         public Damaged()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             txtCode.ReadOnly = true;
             txtname.ReadOnly = true;
             LoadStore();
@@ -55,7 +56,7 @@ namespace InventoryOrder.Forms
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, "Error");
+                    AppMsg.Show(ex.Message, "Error");
                 }
                 finally
                 {
@@ -75,16 +76,9 @@ namespace InventoryOrder.Forms
 
         private void button1_Click_1(object sender, EventArgs e)
         {
-            if (txtProductid.Text == "" || txtReport.Text == "" || txtFatoraid.Text == "") 
-            {
-                MessageBox.Show("قم بإدخال بيانات","",MessageBoxButtons.OK,MessageBoxIcon.Error);
-            }
-            else
-            {
-                DamgedSticker report = new DamgedSticker(this);
-                report.LoadDamgedSticker();
-                report.ShowDialog();
-            }
+            DamgedSticker report = new DamgedSticker(this);
+            report.LoadDamgedSticker();
+            report.ShowDialog();
         }
 
         private void txtReport_KeyPress(object sender, KeyPressEventArgs e)

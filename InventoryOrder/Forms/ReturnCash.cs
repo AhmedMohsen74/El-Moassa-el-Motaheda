@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,6 +20,7 @@ namespace InventoryOrder.Forms
         public ReturnCash(string clientiD)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             repID = clientiD;
             loadCashClient();
             lblrep.Text = repID;
@@ -97,58 +98,51 @@ namespace InventoryOrder.Forms
             }
         }
 
-        private void btnprint_Click(object sender, EventArgs e)
+        private async void btnprint_Click(object sender, EventArgs e)
         {
-            try
+            if (dgvReturn.Rows.Count == 0)
             {
-                if (dgvReturn.Rows.Count > 0)
+                AppMsg.Show("لا توجد بيانات للتصدير", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            await ButtonLoader.RunAsync(btnprint, () =>
+            {
+                try
                 {
                     Microsoft.Office.Interop.Excel.Application XcelApp = new Microsoft.Office.Interop.Excel.Application();
                     XcelApp.Application.Workbooks.Add(Type.Missing);
-
-                    // الاتجاه من اليمين لليسار
                     ((Microsoft.Office.Interop.Excel.Worksheet)XcelApp.ActiveSheet).DisplayRightToLeft = true;
 
                     int columnCount = dgvReturn.Columns.Count;
-
-                    // نحدد الأعمدة اللي مش من نوع صورة
                     List<int> validColumnIndices = new List<int>();
                     for (int i = 0; i < columnCount; i++)
                     {
                         var columnType = dgvReturn.Columns[i].ValueType;
                         if (columnType != typeof(System.Drawing.Image) && columnType != typeof(System.Drawing.Bitmap))
-                        {
                             validColumnIndices.Add(i);
-                        }
                     }
 
-                    // طباعة رؤوس الأعمدة
                     for (int i = 0; i < validColumnIndices.Count; i++)
-                    {
-                        XcelApp.Cells[1, i + 1] = dgvReturn.Columns[validColumnIndices[i]].HeaderText;
-                    }
+                        XcelApp.Cells[1, i + 1] = ExcelExport.Text(dgvReturn.Columns[validColumnIndices[i]].HeaderText);
 
-                    // طباعة البيانات
                     for (int i = 0; i < dgvReturn.Rows.Count; i++)
                     {
                         for (int j = 0; j < validColumnIndices.Count; j++)
                         {
-                            var value = dgvReturn.Rows[i].Cells[validColumnIndices[j]].Value;
-                            if (value != null)
-                            {
-                                XcelApp.Cells[i + 2, j + 1] = value.ToString();
-                            }
+                            XcelApp.Cells[i + 2, j + 1] = ExcelExport.Text(
+                                dgvReturn.Rows[i].Cells[validColumnIndices[j]].Value);
                         }
                     }
 
                     XcelApp.Columns.AutoFit();
                     XcelApp.Visible = true;
                 }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+                catch (Exception ex)
+                {
+                    AppMsg.Show(ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }, "جاري التصدير...");
         }
 
         private void button2_Click(object sender, EventArgs e)

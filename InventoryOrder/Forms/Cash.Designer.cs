@@ -51,6 +51,7 @@ namespace InventoryOrder.Forms
             this.Column7 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Delete = new System.Windows.Forms.DataGridViewImageColumn();
             this.gbOrder = new System.Windows.Forms.GroupBox();
+            this.btnConfirmPrint = new System.Windows.Forms.Button();
             this.btnAddorder = new System.Windows.Forms.Button();
             this.btncanOrder = new System.Windows.Forms.Button();
             this.label4 = new System.Windows.Forms.Label();
@@ -74,6 +75,7 @@ namespace InventoryOrder.Forms
             // 
             // groupBox1
             // 
+            this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)));
             this.groupBox1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.groupBox1.Controls.Add(this.btnCancel);
             this.groupBox1.Controls.Add(this.btnAdd);
@@ -100,7 +102,7 @@ namespace InventoryOrder.Forms
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(159, 40);
             this.btnCancel.TabIndex = 5;
-            this.btnCancel.Text = "إلغاء";
+            this.btnCancel.Text = "إلغاء (Esc)";
             this.btnCancel.UseVisualStyleBackColor = false;
             this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click_1);
             // 
@@ -159,6 +161,8 @@ namespace InventoryOrder.Forms
             // 
             // gbCash
             // 
+            this.gbCash.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.gbCash.Controls.Add(this.dgvCash);
             this.gbCash.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.gbCash.Location = new System.Drawing.Point(379, 12);
@@ -172,6 +176,7 @@ namespace InventoryOrder.Forms
             // 
             this.dgvCash.AllowUserToAddRows = false;
             this.dgvCash.AllowUserToDeleteRows = false;
+            this.dgvCash.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvCash.BackgroundColor = System.Drawing.SystemColors.Control;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
@@ -193,13 +198,14 @@ namespace InventoryOrder.Forms
             this.Column6,
             this.Column7,
             this.Delete});
+            this.dgvCash.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvCash.EnableHeadersVisualStyles = false;
-            this.dgvCash.Location = new System.Drawing.Point(0, 27);
+            this.dgvCash.Location = new System.Drawing.Point(3, 30);
             this.dgvCash.Name = "dgvCash";
             this.dgvCash.ReadOnly = true;
             this.dgvCash.RowHeadersWidth = 45;
             this.dgvCash.RowTemplate.Height = 37;
-            this.dgvCash.Size = new System.Drawing.Size(943, 559);
+            this.dgvCash.Size = new System.Drawing.Size(943, 577);
             this.dgvCash.TabIndex = 0;
             this.dgvCash.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCash_CellContentClick);
             this.dgvCash.SelectionChanged += new System.EventHandler(this.dgvCash_SelectionChanged);
@@ -236,18 +242,20 @@ namespace InventoryOrder.Forms
             // 
             // Column3
             // 
-            this.Column3.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
+            this.Column3.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Column3.FillWeight = 90F;
             this.Column3.HeaderText = "رقم الفاتورة";
-            this.Column3.MinimumWidth = 6;
+            this.Column3.MinimumWidth = 80;
             this.Column3.Name = "Column3";
             this.Column3.ReadOnly = true;
             this.Column3.Width = 115;
             // 
             // Column2
             // 
-            this.Column2.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
+            this.Column2.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Column2.FillWeight = 90F;
             this.Column2.HeaderText = "كود الصنف";
-            this.Column2.MinimumWidth = 6;
+            this.Column2.MinimumWidth = 80;
             this.Column2.Name = "Column2";
             this.Column2.ReadOnly = true;
             this.Column2.Width = 115;
@@ -255,50 +263,57 @@ namespace InventoryOrder.Forms
             // Column4
             // 
             this.Column4.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Column4.FillWeight = 160F;
             this.Column4.HeaderText = "الوصف";
-            this.Column4.MinimumWidth = 6;
+            this.Column4.MinimumWidth = 100;
             this.Column4.Name = "Column4";
             this.Column4.ReadOnly = true;
             // 
             // Column5
             // 
-            this.Column5.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
+            this.Column5.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Column5.FillWeight = 70F;
             this.Column5.HeaderText = "السعر";
-            this.Column5.MinimumWidth = 6;
+            this.Column5.MinimumWidth = 70;
             this.Column5.Name = "Column5";
             this.Column5.ReadOnly = true;
             this.Column5.Width = 78;
             // 
             // Column6
             // 
-            this.Column6.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
+            this.Column6.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Column6.FillWeight = 60F;
             this.Column6.HeaderText = "الكمية";
-            this.Column6.MinimumWidth = 6;
+            this.Column6.MinimumWidth = 60;
             this.Column6.Name = "Column6";
             this.Column6.ReadOnly = true;
             this.Column6.Width = 78;
             // 
             // Column7
             // 
-            this.Column7.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
+            this.Column7.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.Column7.FillWeight = 80F;
             this.Column7.HeaderText = "الاجمالي";
-            this.Column7.MinimumWidth = 6;
+            this.Column7.MinimumWidth = 80;
             this.Column7.Name = "Column7";
             this.Column7.ReadOnly = true;
             this.Column7.Width = 96;
             // 
             // Delete
             // 
-            this.Delete.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
+            this.Delete.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
             this.Delete.HeaderText = "";
             this.Delete.Image = ((System.Drawing.Image)(resources.GetObject("Delete.Image")));
-            this.Delete.MinimumWidth = 6;
+            this.Delete.MinimumWidth = 40;
             this.Delete.Name = "Delete";
             this.Delete.ReadOnly = true;
-            this.Delete.Width = 6;
+            this.Delete.Width = 40;
             // 
             // gbOrder
             // 
+            this.gbOrder.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.gbOrder.Controls.Add(this.btnConfirmPrint);
             this.gbOrder.Controls.Add(this.btnAddorder);
             this.gbOrder.Controls.Add(this.btncanOrder);
             this.gbOrder.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -307,7 +322,22 @@ namespace InventoryOrder.Forms
             this.gbOrder.Size = new System.Drawing.Size(936, 92);
             this.gbOrder.TabIndex = 4;
             this.gbOrder.TabStop = false;
-            this.gbOrder.Text = "العمليات المتاحة";
+            this.gbOrder.Text = "العمليات المتاحة  |  F5 تأكيد  |  F6 تأكيد وطباعة";
+            // 
+            // btnConfirmPrint
+            // 
+            this.btnConfirmPrint.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(51)))));
+            this.btnConfirmPrint.FlatAppearance.BorderSize = 0;
+            this.btnConfirmPrint.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnConfirmPrint.Font = new System.Drawing.Font("Century Gothic", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnConfirmPrint.ForeColor = System.Drawing.Color.White;
+            this.btnConfirmPrint.Location = new System.Drawing.Point(520, 33);
+            this.btnConfirmPrint.Name = "btnConfirmPrint";
+            this.btnConfirmPrint.Size = new System.Drawing.Size(380, 42);
+            this.btnConfirmPrint.TabIndex = 0;
+            this.btnConfirmPrint.Text = "تأكيد الطلب وطباعة ريسيت (F6)";
+            this.btnConfirmPrint.UseVisualStyleBackColor = false;
+            this.btnConfirmPrint.Click += new System.EventHandler(this.btnConfirmPrint_Click);
             // 
             // btnAddorder
             // 
@@ -316,11 +346,11 @@ namespace InventoryOrder.Forms
             this.btnAddorder.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddorder.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAddorder.ForeColor = System.Drawing.Color.White;
-            this.btnAddorder.Location = new System.Drawing.Point(601, 33);
+            this.btnAddorder.Location = new System.Drawing.Point(280, 33);
             this.btnAddorder.Name = "btnAddorder";
-            this.btnAddorder.Size = new System.Drawing.Size(190, 42);
+            this.btnAddorder.Size = new System.Drawing.Size(210, 42);
             this.btnAddorder.TabIndex = 1;
-            this.btnAddorder.Text = "تأكيد الطلب";
+            this.btnAddorder.Text = "تأكيد الطلب (F5)";
             this.btnAddorder.UseVisualStyleBackColor = false;
             this.btnAddorder.Click += new System.EventHandler(this.btnAddorder_Click);
             // 
@@ -331,7 +361,7 @@ namespace InventoryOrder.Forms
             this.btncanOrder.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btncanOrder.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btncanOrder.ForeColor = System.Drawing.Color.White;
-            this.btncanOrder.Location = new System.Drawing.Point(213, 33);
+            this.btncanOrder.Location = new System.Drawing.Point(40, 33);
             this.btncanOrder.Name = "btncanOrder";
             this.btncanOrder.Size = new System.Drawing.Size(205, 42);
             this.btncanOrder.TabIndex = 3;
@@ -401,6 +431,7 @@ namespace InventoryOrder.Forms
             // 
             // btnLookUpProd
             // 
+            this.btnLookUpProd.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)));
             this.btnLookUpProd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
             this.btnLookUpProd.FlatAppearance.BorderSize = 0;
             this.btnLookUpProd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -410,12 +441,14 @@ namespace InventoryOrder.Forms
             this.btnLookUpProd.Name = "btnLookUpProd";
             this.btnLookUpProd.Size = new System.Drawing.Size(361, 62);
             this.btnLookUpProd.TabIndex = 11;
-            this.btnLookUpProd.Text = "بحث عن الأصناف";
+            this.btnLookUpProd.Text = "بحث عن الأصناف (F2)";
             this.btnLookUpProd.UseVisualStyleBackColor = false;
             this.btnLookUpProd.Click += new System.EventHandler(this.btnLookUpProd_Click_1);
             // 
             // pItems
             // 
+            this.pItems.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left)));
             this.pItems.Controls.Add(this.txtQty);
             this.pItems.Controls.Add(this.txtBarcode);
             this.pItems.Controls.Add(this.lblCReport);
@@ -491,12 +524,12 @@ namespace InventoryOrder.Forms
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(5);
-            this.MaximizeBox = false;
+            this.MaximizeBox = true;
             this.Name = "Cash";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = true;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "صرف المنتجات";
+            this.Text = "البيع السريع  |  F2 بحث  |  F5 تأكيد  |  F6 تأكيد وطباعة  |  Esc إلغاء";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Cash_FormClosing);
             this.Load += new System.EventHandler(this.Cash_Load);
             this.groupBox1.ResumeLayout(false);
@@ -522,6 +555,7 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.GroupBox gbCash;
         private System.Windows.Forms.Button btncanOrder;
         private System.Windows.Forms.Button btnAddorder;
+        private System.Windows.Forms.Button btnConfirmPrint;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label date;
         private System.Windows.Forms.Label label8;

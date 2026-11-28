@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,13 +20,14 @@ namespace InventoryOrder.Forms
         public GenerateBackUP()
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
         }
 
         private void btnCreate_Click(object sender, EventArgs e)
         {
             if (txtPath.Text == string.Empty)
             {
-                MessageBox.Show("قم باختيار المكان", "Missing Path", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("قم باختيار المكان", "Missing Path", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
             {
@@ -43,7 +44,7 @@ namespace InventoryOrder.Forms
                     cn.Open();
                     cmd.ExecuteNonQuery();
                     cn.Close();
-                    MessageBox.Show("The Backup has been created successfully", "Backup Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show("The Backup has been created successfully", "Backup Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }

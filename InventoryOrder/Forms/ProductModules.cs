@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -21,6 +21,7 @@ namespace InventoryOrder.Forms
         public ProductModules(string fatora_ID)
         {
             InitializeComponent();
+            FormUi.DisableResize(this);
             fat_id = fatora_ID;
         }
 
@@ -160,7 +161,7 @@ namespace InventoryOrder.Forms
                     dr = cmd.ExecuteReader();
                     if (dr.HasRows)
                     {
-                        MessageBox.Show("هذا المنتج قد تم اضافته مسبقاً في هذة الفاتورة", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        AppMsg.Show("هذا المنتج قد تم اضافته مسبقاً في هذة الفاتورة", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         txtID.Text = "";
                         txtpurch.Enabled = false;
                         txtQTY.Enabled = false;
@@ -287,7 +288,7 @@ namespace InventoryOrder.Forms
                 {
                     if (txtID.Text == "" || txtname.Text == "" || txtQTY.Text == "" || txtpurch.Text == "" || txtFatId.Text == "")
                     {
-                        MessageBox.Show("قم بادخال البيانات ", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        AppMsg.Show("قم بادخال البيانات ", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     else
                     {
@@ -365,13 +366,13 @@ namespace InventoryOrder.Forms
                         }
 
                         AuditLog.Write("ProductAdd", "Product", txtID.Text, "فاتورة: " + txtFatId.Text + " | كمية: " + txtQTY.Text);
-                        MessageBox.Show("تمت إضافة المنتج بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        AppMsg.Show("تمت إضافة المنتج بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         Clear();
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("تعذر إضافة المنتج:\n" + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show("تعذر إضافة المنتج:\n" + ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -417,7 +418,7 @@ namespace InventoryOrder.Forms
 
                 if (exists > 0)
                 {
-                    MessageBox.Show("هذا المنتج مضاف بالفعل في هذه الفاتورة", "خطأ",
+                    AppMsg.Show("هذا المنتج مضاف بالفعل في هذه الفاتورة", "خطأ",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                     txtID.Clear();

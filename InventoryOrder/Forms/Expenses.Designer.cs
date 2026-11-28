@@ -395,10 +395,10 @@ namespace InventoryOrder.Forms
             this.btnExportSearch.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnExportSearch.FlatAppearance.BorderSize = 0;
             this.btnExportSearch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportSearch.Location = new System.Drawing.Point(291, 15);
+            this.btnExportSearch.Location = new System.Drawing.Point(270, 15);
             this.btnExportSearch.Margin = new System.Windows.Forms.Padding(2);
             this.btnExportSearch.Name = "btnExportSearch";
-            this.btnExportSearch.Size = new System.Drawing.Size(56, 56);
+            this.btnExportSearch.Size = new System.Drawing.Size(102, 56);
             this.btnExportSearch.TabIndex = 4;
             this.btnExportSearch.UseVisualStyleBackColor = false;
             this.btnExportSearch.Click += new System.EventHandler(this.btnExportSearch_Click);
@@ -725,7 +725,7 @@ namespace InventoryOrder.Forms
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = true;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "المصروفات";
+            this.Text = "المصروفات (F1)";
             this.tabExpenses.ResumeLayout(false);
             this.tabAdd.ResumeLayout(false);
             this.groupAdd.ResumeLayout(false);
