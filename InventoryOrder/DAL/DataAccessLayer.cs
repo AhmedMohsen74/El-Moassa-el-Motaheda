@@ -87,7 +87,7 @@ namespace InventoryOrder.DAL
                 cn.Close();
             }
             catch (Exception ex)
-            {
+            {//
                 AppMsg.Show(ex.Message);
             }
         }
