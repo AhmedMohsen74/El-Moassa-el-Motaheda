@@ -29,48 +29,49 @@ namespace InventoryOrder.Forms
 
         public void loadCashClient()
         {
-
             using (SqlConnection cn = new SqlConnection(CS))
             {
-                if (txtprodid.Text != "")
+                try
                 {
-                    int i = 0;
-                    string query = "SELECT sdate, fatora_id, product_id, QTY, price, total FROM dbo.tblCash WHERE out_ClientReportnumb = '" + repID + "' AND " +
-                        "convert(date,sdate) BETWEEN '" + dtFromSoldItems.Value.ToString() + "' AND '" + dtToSoldItems.Value.ToString() + "' AND product_id = '" + txtprodid.Text + "'";
-
-                    //string query = "SELECT p.Product_id,p.product_Name,p.realQTY,p.product_QTY,p.Product_PurchPrice ,p.Product_SellPrice,p.product_total FROM tblProduct AS p where p.Fatora_id = '" + fatID + "'";
-                    SqlCommand cm = new SqlCommand(query, cn);
                     dgvReturn.Rows.Clear();
-                    cn.Open();
-                    SqlDataReader dr;
-                    dr = cm.ExecuteReader();
-                    while (dr.Read())
+
+                    string query = @"SELECT sdate, fatora_id, product_id, QTY, price, total
+                                     FROM dbo.tblCash
+                                     WHERE out_ClientReportnumb = @rep
+                                       AND CONVERT(date, sdate) BETWEEN @from AND @to
+                                       AND (@pid = N'' OR product_id = @pid)
+                                     ORDER BY sdate DESC, Cash_id DESC";
+
+                    using (SqlCommand cm = new SqlCommand(query, cn))
                     {
-                        i++;
-                        dgvReturn.Rows.Add(i, dr[0].ToString(), dr[1].ToString(), dr[2].ToString(), dr[3].ToString(), dr[4].ToString(), dr[5].ToString());
+                        cm.Parameters.Add("@rep", SqlDbType.VarChar, 50).Value = repID ?? "";
+                        cm.Parameters.Add("@from", SqlDbType.Date).Value = dtFromSoldItems.Value.Date;
+                        cm.Parameters.Add("@to", SqlDbType.Date).Value = dtToSoldItems.Value.Date;
+                        cm.Parameters.Add("@pid", SqlDbType.NVarChar, 50).Value =
+                            string.IsNullOrWhiteSpace(txtprodid.Text) ? "" : txtprodid.Text.Trim();
+
+                        cn.Open();
+                        using (SqlDataReader dr = cm.ExecuteReader())
+                        {
+                            int i = 0;
+                            while (dr.Read())
+                            {
+                                i++;
+                                dgvReturn.Rows.Add(i,
+                                    dr[0] == DBNull.Value ? "" : Convert.ToDateTime(dr[0]).ToString("yyyy-MM-dd HH:mm"),
+                                    dr[1].ToString(),
+                                    dr[2].ToString(),
+                                    dr[3].ToString(),
+                                    dr[4].ToString(),
+                                    dr[5].ToString());
+                            }
+                        }
                     }
-                    dr.Close();
-                    cn.Close();
                 }
-                else
+                catch (Exception ex)
                 {
-                    int i = 0;
-                    string query = "SELECT sdate, fatora_id, product_id, QTY, price, total FROM dbo.tblCash WHERE out_ClientReportnumb = '" + repID + "' AND " +
-                        "convert(date,sdate) BETWEEN '" + dtFromSoldItems.Value.ToString() + "' AND '" + dtToSoldItems.Value.ToString() + "'";
-
-                    //string query = "SELECT p.Product_id,p.product_Name,p.realQTY,p.product_QTY,p.Product_PurchPrice ,p.Product_SellPrice,p.product_total FROM tblProduct AS p where p.Fatora_id = '" + fatID + "'";
-                    SqlCommand cm = new SqlCommand(query, cn);
-                    dgvReturn.Rows.Clear();
-                    cn.Open();
-                    SqlDataReader dr;
-                    dr = cm.ExecuteReader();
-                    while (dr.Read())
-                    {
-                        i++;
-                        dgvReturn.Rows.Add(i, dr[0].ToString(), dr[1].ToString(), dr[2].ToString(), dr[3].ToString(), dr[4].ToString(), dr[5].ToString());
-                    }
-                    dr.Close();
-                    cn.Close();
+                    AppMsg.Show("تعذر تحميل العمليات:\n" + ex.Message, title,
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

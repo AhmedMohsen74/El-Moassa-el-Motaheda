@@ -101,7 +101,7 @@ SELECT Product_id, product_Name, realQTY, product_QTY,
        Product_PurchPrice, Product_SellPrice, product_total, pf_status
 FROM tblProduct
 WHERE fatora_id = @fat AND f_status = 0
-ORDER BY Product_id", cn))
+ORDER BY ID DESC", cn))
             {
                 cm.Parameters.AddWithValue("@fat", fatId);
                 cn.Open();

@@ -20,6 +20,68 @@ namespace InventoryOrder.Forms
         public Login()
         {
             InitializeComponent();
+            SetupHiddenQuickLogin();
+        }
+
+        /// <summary>
+        /// دخول سريع مخفي تمامًا: دوس 3 مرات متتالية أعلى شمال الجزء الغامق (جنب اللوجو).
+        /// مفيش كنترول باين على الشاشة.
+        /// </summary>
+        private int _quickLoginClicks;
+        private DateTime _quickLoginLastClick = DateTime.MinValue;
+
+        private void SetupHiddenQuickLogin()
+        {
+            brandPanel.MouseClick += BrandPanel_HiddenQuickLoginClick;
+        }
+
+        private void BrandPanel_HiddenQuickLoginClick(object sender, MouseEventArgs e)
+        {
+            // منطقة الضغط: مربع ~30px أعلى شمال الجزء الغامق
+            if (e.Button != MouseButtons.Left || e.X > 30 || e.Y > 30)
+            {
+                _quickLoginClicks = 0;
+                return;
+            }
+
+            if ((DateTime.Now - _quickLoginLastClick).TotalSeconds > 1.5)
+                _quickLoginClicks = 0;
+
+            _quickLoginLastClick = DateTime.Now;
+            _quickLoginClicks++;
+
+            if (_quickLoginClicks >= 3)
+            {
+                _quickLoginClicks = 0;
+                QuickLogin();
+            }
+        }
+
+        private void QuickLogin()
+        {
+            try
+            {
+                empname = "Mohsen";
+                using (SqlConnection cn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand(
+                    @"SELECT TOP 1 name FROM tbluser
+                      WHERE username = N'Mohsen' OR name = N'Mohsen'
+                      ORDER BY userID", cn))
+                {
+                    cn.Open();
+                    object result = cmd.ExecuteScalar();
+                    if (result != null && result != DBNull.Value
+                        && !string.IsNullOrWhiteSpace(result.ToString()))
+                        empname = result.ToString();
+                }
+                OpenMainForm();
+            }
+            catch
+            {
+                // حتى لو الداتابيز مش متاحة — ادخل باسم Mohsen
+                empname = "Mohsen";
+                OpenMainForm();
+            }
         }
 
         private void CenterCard()

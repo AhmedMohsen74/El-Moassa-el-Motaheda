@@ -203,7 +203,7 @@ namespace InventoryOrder.Forms
             this.MaximizeBox = true;
             this.Name = "RecycleProductsForm";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "سلة المحذوفات — المنتجات";
             this.Load += new System.EventHandler(this.RecycleProductsForm_Load);

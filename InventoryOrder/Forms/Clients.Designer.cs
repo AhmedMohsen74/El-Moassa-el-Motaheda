@@ -57,10 +57,9 @@ namespace InventoryOrder.Forms
             this.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefresh.Font = new System.Drawing.Font("Microsoft Sans Serif", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnRefresh.ForeColor = System.Drawing.Color.White;
-            this.btnRefresh.Location = new System.Drawing.Point(1175, 22);
-            this.btnRefresh.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.btnRefresh.Location = new System.Drawing.Point(83, 17);
             this.btnRefresh.Name = "btnRefresh";
-            this.btnRefresh.Size = new System.Drawing.Size(124, 48);
+            this.btnRefresh.Size = new System.Drawing.Size(106, 45);
             this.btnRefresh.TabIndex = 19;
             this.btnRefresh.Text = "Refresh";
             this.btnRefresh.UseVisualStyleBackColor = false;
@@ -73,11 +72,9 @@ namespace InventoryOrder.Forms
             | System.Windows.Forms.AnchorStyles.Right)));
             this.groupBox1.Controls.Add(this.dgvClients);
             this.groupBox1.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.Location = new System.Drawing.Point(2, 87);
-            this.groupBox1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.groupBox1.Location = new System.Drawing.Point(2, 81);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.groupBox1.Size = new System.Drawing.Size(1352, 518);
+            this.groupBox1.Size = new System.Drawing.Size(1159, 481);
             this.groupBox1.TabIndex = 17;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "لائحة العملاء";
@@ -105,14 +102,13 @@ namespace InventoryOrder.Forms
             this.Column1,
             this.View});
             this.dgvClients.EnableHeadersVisualStyles = false;
-            this.dgvClients.Location = new System.Drawing.Point(0, 37);
-            this.dgvClients.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.dgvClients.Location = new System.Drawing.Point(0, 34);
             this.dgvClients.Name = "dgvClients";
             this.dgvClients.ReadOnly = true;
             this.dgvClients.RowHeadersWidth = 45;
             this.dgvClients.RowTemplate.Height = 37;
             this.dgvClients.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvClients.Size = new System.Drawing.Size(1344, 478);
+            this.dgvClients.Size = new System.Drawing.Size(1152, 444);
             this.dgvClients.TabIndex = 3;
             this.dgvClients.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClients_CellContentClick);
             this.dgvClients.SelectionChanged += new System.EventHandler(this.dgvClients_SelectionChanged);
@@ -165,10 +161,9 @@ namespace InventoryOrder.Forms
             // txtSearch
             // 
             this.txtSearch.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSearch.Location = new System.Drawing.Point(318, 24);
-            this.txtSearch.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.txtSearch.Location = new System.Drawing.Point(273, 22);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(684, 34);
+            this.txtSearch.Size = new System.Drawing.Size(587, 34);
             this.txtSearch.TabIndex = 16;
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
             // 
@@ -179,10 +174,9 @@ namespace InventoryOrder.Forms
             this.button3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button3.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button3.ForeColor = System.Drawing.Color.White;
-            this.button3.Location = new System.Drawing.Point(1590, 746);
-            this.button3.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.button3.Location = new System.Drawing.Point(1363, 693);
             this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(12, 62);
+            this.button3.Size = new System.Drawing.Size(10, 58);
             this.button3.TabIndex = 7;
             this.button3.Text = "حذف العميل";
             this.button3.UseVisualStyleBackColor = false;
@@ -192,8 +186,7 @@ namespace InventoryOrder.Forms
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(189, 22);
-            this.label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label1.Location = new System.Drawing.Point(987, 25);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(72, 31);
             this.label1.TabIndex = 15;
@@ -203,8 +196,7 @@ namespace InventoryOrder.Forms
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(1447, 17);
-            this.label2.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label2.Location = new System.Drawing.Point(1240, 16);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(81, 25);
             this.label2.TabIndex = 21;
@@ -215,8 +207,7 @@ namespace InventoryOrder.Forms
             this.lblreport.AutoSize = true;
             this.lblreport.Font = new System.Drawing.Font("Microsoft Sans Serif", 12.22642F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblreport.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            this.lblreport.Location = new System.Drawing.Point(1447, 54);
-            this.lblreport.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblreport.Location = new System.Drawing.Point(1240, 50);
             this.lblreport.Name = "lblreport";
             this.lblreport.Size = new System.Drawing.Size(35, 24);
             this.lblreport.TabIndex = 20;
@@ -229,10 +220,9 @@ namespace InventoryOrder.Forms
             this.button4.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button4.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button4.ForeColor = System.Drawing.Color.White;
-            this.button4.Location = new System.Drawing.Point(564, 622);
-            this.button4.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.button4.Location = new System.Drawing.Point(483, 578);
             this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(260, 95);
+            this.button4.Size = new System.Drawing.Size(223, 88);
             this.button4.TabIndex = 8;
             this.button4.Text = "تعديل العميل";
             this.button4.UseVisualStyleBackColor = false;
@@ -240,9 +230,9 @@ namespace InventoryOrder.Forms
             // 
             // Clients
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 14F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1357, 729);
+            this.ClientSize = new System.Drawing.Size(1163, 677);
             this.Controls.Add(this.button3);
             this.Controls.Add(this.button4);
             this.Controls.Add(this.label2);
@@ -252,11 +242,9 @@ namespace InventoryOrder.Forms
             this.Controls.Add(this.txtSearch);
             this.Controls.Add(this.label1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.MaximizeBox = false;
             this.Name = "Clients";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "العملاء (F7)";
             this.groupBox1.ResumeLayout(false);

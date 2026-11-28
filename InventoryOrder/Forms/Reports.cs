@@ -111,7 +111,10 @@ namespace InventoryOrder.Forms
                     SqlDataAdapter da = new SqlDataAdapter();
 
                     cn.Open();
-                    string query = "SELECT fat.Fatora_ID ,fat.Fatora_Date  FROM tblFatora AS fat WHERE f_status = 1";
+                    string query = @"SELECT fat.Fatora_ID, fat.Fatora_Date
+                                     FROM tblFatora AS fat
+                                     WHERE f_status = 1
+                                     ORDER BY fat.Fatora_Date DESC, fat.Fatora_ID DESC";
                     da.SelectCommand = new SqlCommand(query, cn);
                     da.Fill(ds.Tables["DtFatora"]);
                     cn.Close();

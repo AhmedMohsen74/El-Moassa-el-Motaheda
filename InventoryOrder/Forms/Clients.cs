@@ -124,8 +124,12 @@ namespace InventoryOrder.Forms
             {
                 int i = 0;
                 dgvClients.Rows.Clear();
-                string query = "SELECT  c.out_ClientReportnumb,c.out_ClientName FROM tblClient AS c WHERE c.out_ClientName + c.out_ClientReportnumb LIKE '%" + txtSearch.Text + "%'";
+                string query = @"SELECT c.out_ClientReportnumb, c.out_ClientName
+                                 FROM tblClient AS c
+                                 WHERE c.out_ClientName + c.out_ClientReportnumb LIKE @search
+                                 ORDER BY c.out_ClientReportnumb DESC";
                 SqlCommand cm = new SqlCommand(query, cn);
+                cm.Parameters.AddWithValue("@search", "%" + txtSearch.Text + "%");
                 cn.Open();
                 dr = cm.ExecuteReader();
                 while (dr.Read())

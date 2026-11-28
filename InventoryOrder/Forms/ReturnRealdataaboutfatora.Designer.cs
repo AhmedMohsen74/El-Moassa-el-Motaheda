@@ -266,7 +266,7 @@ namespace InventoryOrder.Forms
             this.MinimizeBox = false;
             this.Name = "ReturnRealdataaboutfatora";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "الاصناف الاصلية للفاتورة:";
             ((System.ComponentModel.ISupportInitialize)(this.dgvReturn)).EndInit();

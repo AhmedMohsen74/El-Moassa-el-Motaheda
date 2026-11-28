@@ -80,11 +80,11 @@ namespace InventoryOrder.Forms
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(111, 19);
             this.label1.TabIndex = 4;
-            this.label1.Text = "Select Folder:";
+            this.label1.Text = ":Select Folder";
             // 
             // GenerateBackUP
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(513, 193);
             this.Controls.Add(this.txtPath);

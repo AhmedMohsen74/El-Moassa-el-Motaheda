@@ -23,7 +23,7 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>24</ApplicationRevision>
+    <ApplicationRevision>26</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>
@@ -104,6 +104,7 @@
     <Compile Include="Classes\CLS_Users.cs" />
     <Compile Include="Classes\Db.cs" />
     <Compile Include="Classes\FormUi.cs" />
+    <Compile Include="Classes\MenuStripTheme.cs" />
     <Compile Include="Classes\AppMsg.cs" />
     <Compile Include="Classes\ButtonLoader.cs" />
     <Compile Include="Classes\ExcelExport.cs" />
@@ -435,20 +436,33 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <!-- التقارير: Embedded للـ designer + Content عشان تت复制 مع bin/publish (الكود بيقرأها من StartupPath\Reports) -->
     <EmbeddedResource Include="Reports\rptDamged.rdlc" />
+    <Content Include="Reports\rptDamged.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <EmbeddedResource Include="Reports\rptReturns.rdlc" />
     <Content Include="Reports\rptReturns.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <EmbeddedResource Include="Reports\rptFatora.rdlc" />
-    <EmbeddedResource Include="Reports\rptFatoraItems.rdlc" />
-    <EmbeddedResource Include="Reports\rptRecept.rdlc" />
-    <EmbeddedResource Include="Reports\rptSoldItems.rdlc" />
-    <EmbeddedResource Include="Reports\rptProfit.rdlc" />
-    <Content Include="Reports\rptProfit.rdlc">
+    <Content Include="Reports\rptFatora.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <EmbeddedResource Include="Reports\rptFatoraItems.rdlc" />
+    <Content Include="Reports\rptFatoraItems.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="Reports\rptRecept.rdlc" />
+    <Content Include="Reports\rptRecept.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="Reports\rptSoldItems.rdlc" />
     <Content Include="Reports\rptSoldItems.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="Reports\rptProfit.rdlc" />
+    <Content Include="Reports\rptProfit.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <None Include="Forms\DataSet1.xsc">

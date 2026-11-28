@@ -73,7 +73,7 @@ namespace InventoryOrder.Forms
             this.MinimizeBox = false;
             this.Name = "Qty";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "الكمية | Esc إلغاء";
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Qty_KeyDown);

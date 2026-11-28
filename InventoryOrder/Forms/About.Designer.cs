@@ -222,7 +222,7 @@
             this.MinimizeBox = false;
             this.Name = "About";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "حول البرنامج";
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.About_KeyDown);

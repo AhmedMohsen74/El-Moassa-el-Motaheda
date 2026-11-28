@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
@@ -41,6 +42,11 @@ namespace InventoryOrder.Forms
                 dgvProducts.Columns[7].Name = "Product_SellPrice";
                 dgvProducts.Columns[8].Name = "product_total";
             }
+
+            dgvProducts.RowHeadersVisible = true;
+            dgvProducts.RowHeadersWidth = 55;
+            dgvProducts.RowHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvProducts.RowHeadersDefaultCellStyle.Font = new Font("Century Gothic", 11F);
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -120,7 +126,7 @@ namespace InventoryOrder.Forms
                  where p.pf_status = 1 
                    and p.f_status = 1 
                    and (Fatora_ID + Product_id + product_Name) like @search
-                 order by p.Product_id desc";
+                 order by p.ID desc";
 
                 SqlCommand cm = new SqlCommand(query, cn);
                 cm.Parameters.AddWithValue("@search", "%" + txtSearch.Text + "%");
@@ -131,7 +137,7 @@ namespace InventoryOrder.Forms
                 while (dr.Read())
                 {
                     i++;
-                    dgvProducts.Rows.Add(i,
+                    int rowIndex = dgvProducts.Rows.Add(i,
                         dr[0].ToString(),
                         dr[1].ToString(),
                         dr[2].ToString(),
@@ -140,6 +146,7 @@ namespace InventoryOrder.Forms
                         FormatNum(dr[5]),
                         FormatNum(dr[6]),
                         FormatNum(dr[7]));
+                    dgvProducts.Rows[rowIndex].HeaderCell.Value = i.ToString();
                 }
 
                 dr.Close();

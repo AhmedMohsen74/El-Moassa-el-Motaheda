@@ -333,7 +333,8 @@ namespace InventoryOrder.Forms
                                       AND p.pf_status = 1
                                       AND p.f_status = 1
                                      WHERE c.transno = @transno
-                                       AND c.C_Status = 'Pending'";
+                                       AND c.C_Status = 'Pending'
+                                     ORDER BY c.Cash_id DESC";
 
                     cm = new SqlCommand(query, cn);
                     cm.Parameters.AddWithValue("@transno", lblTranNo.Text);

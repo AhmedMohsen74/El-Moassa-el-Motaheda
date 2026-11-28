@@ -264,7 +264,7 @@ namespace InventoryOrder.Forms
             this.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.Name = "LookUpProducts";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "قائمة الأصناف";
             this.gbProducts.ResumeLayout(false);

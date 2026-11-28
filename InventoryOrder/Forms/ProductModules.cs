@@ -18,11 +18,35 @@ namespace InventoryOrder.Forms
         string CS = Db.CS;
         public string fat_id;
         string title = "المؤسسة المتحدة للتكيف";
+        private bool _updatingFromPurch;
+
         public ProductModules(string fatora_ID)
         {
             InitializeComponent();
             FormUi.DisableResize(this);
             fat_id = fatora_ID;
+        }
+
+        /// <summary>الإجمالي = الكمية × سعر الشراء فقط (مش سعر البيع).</summary>
+        private void RecalcTotal()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(txtpurch.Text) || string.IsNullOrWhiteSpace(txtQTY.Text))
+                {
+                    txttotal.Clear();
+                    return;
+                }
+
+                if (!double.TryParse(txtpurch.Text, out double purch) || !int.TryParse(txtQTY.Text, out int qty))
+                    return;
+
+                txttotal.Text = (purch * qty).ToString("0.00");
+            }
+            catch
+            {
+                // تجاهل الأخطاء أثناء الكتابة
+            }
         }
 
         private void ProductModules_Load(object sender, EventArgs e)
@@ -94,23 +118,7 @@ namespace InventoryOrder.Forms
 
         private void txtQTY_TextChanged(object sender, EventArgs e)
         {
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(txtsell.Text) && !string.IsNullOrWhiteSpace(txtQTY.Text))
-                {
-                    double sell = double.Parse(txtsell.Text);
-                    int qty = int.Parse(txtQTY.Text);
-                    txttotal.Text = (sell * qty).ToString("0.00");
-                }
-                else
-                {
-                    txttotal.Clear();
-                }
-            }
-            catch
-            {
-                // تجاهل الأخطاء أثناء الكتابة
-            }
+            RecalcTotal();
         }
 
 
@@ -261,18 +269,27 @@ namespace InventoryOrder.Forms
         {
             try
             {
-                if (!string.IsNullOrWhiteSpace(txtpurch.Text) && !string.IsNullOrWhiteSpace(txtQTY.Text))
+                if (!string.IsNullOrWhiteSpace(txtpurch.Text) && double.TryParse(txtpurch.Text, out double purch))
                 {
-                    double purch = double.Parse(txtpurch.Text);
-                    int qty = int.Parse(txtQTY.Text);
-                    txtsell.Text = (purch + (purch * 0.14)).ToString("0.00");
-                    txttotal.Text = (purch * qty).ToString("0.00");
+                    _updatingFromPurch = true;
+                    try
+                    {
+                        // اقتراح سعر البيع (+14%) — بدون ما يغيّر الإجمالي
+                        txtsell.Text = (purch + (purch * 0.14)).ToString("0.00");
+                    }
+                    finally
+                    {
+                        _updatingFromPurch = false;
+                    }
                 }
-                else
+                else if (string.IsNullOrWhiteSpace(txtpurch.Text))
                 {
-                    txtsell.Clear();
-                    txttotal.Clear();
+                    _updatingFromPurch = true;
+                    try { txtsell.Clear(); }
+                    finally { _updatingFromPurch = false; }
                 }
+
+                RecalcTotal();
             }
             catch
             {
@@ -472,23 +489,9 @@ namespace InventoryOrder.Forms
 
         private void txtsell_TextChanged(object sender, EventArgs e)
         {
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(txtsell.Text) && !string.IsNullOrWhiteSpace(txtQTY.Text))
-                {
-                    double sell = double.Parse(txtsell.Text);
-                    int qty = int.Parse(txtQTY.Text);
-                    txttotal.Text = (sell * qty).ToString("0.00");
-                }
-                else
-                {
-                    txttotal.Clear();
-                }
-            }
-            catch
-            {
-                // تجاهل الأخطاء أثناء الكتابة
-            }
+            // سعر البيع مستقل عن الإجمالي — الإجمالي من الكمية × سعر الشراء فقط
+            if (_updatingFromPurch)
+                return;
         }
 
 

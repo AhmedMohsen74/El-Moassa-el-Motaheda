@@ -77,8 +77,8 @@
             // panelHeader
             // 
             this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(40)))), ((int)(((byte)(55)))));
-            this.panelHeader.Controls.Add(this.lblHeaderTitle);
             this.panelHeader.Controls.Add(this.lblHeaderDate);
+            this.panelHeader.Controls.Add(this.lblHeaderTitle);
             this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelHeader.Location = new System.Drawing.Point(0, 0);
             this.panelHeader.Name = "panelHeader";
@@ -88,27 +88,29 @@
             // 
             // lblHeaderTitle
             // 
-            this.lblHeaderTitle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblHeaderTitle.Dock = System.Windows.Forms.DockStyle.Right;
             this.lblHeaderTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblHeaderTitle.ForeColor = System.Drawing.Color.White;
-            this.lblHeaderTitle.Location = new System.Drawing.Point(400, 0);
+            this.lblHeaderTitle.Location = new System.Drawing.Point(1024, 0);
             this.lblHeaderTitle.Name = "lblHeaderTitle";
-            this.lblHeaderTitle.Size = new System.Drawing.Size(804, 58);
+            this.lblHeaderTitle.Padding = new System.Windows.Forms.Padding(12, 0, 0, 0);
+            this.lblHeaderTitle.Size = new System.Drawing.Size(180, 58);
             this.lblHeaderTitle.TabIndex = 0;
             this.lblHeaderTitle.Text = "لوحة التحكم";
             this.lblHeaderTitle.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // lblHeaderDate
             // 
-            this.lblHeaderDate.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lblHeaderDate.Dock = System.Windows.Forms.DockStyle.Right;
             this.lblHeaderDate.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.lblHeaderDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(200)))), ((int)(((byte)(220)))));
-            this.lblHeaderDate.Location = new System.Drawing.Point(20, 0);
+            this.lblHeaderDate.Location = new System.Drawing.Point(604, 0);
             this.lblHeaderDate.Name = "lblHeaderDate";
-            this.lblHeaderDate.Size = new System.Drawing.Size(380, 58);
+            this.lblHeaderDate.Padding = new System.Windows.Forms.Padding(0, 0, 8, 0);
+            this.lblHeaderDate.Size = new System.Drawing.Size(420, 58);
             this.lblHeaderDate.TabIndex = 1;
             this.lblHeaderDate.Text = "التاريخ";
-            this.lblHeaderDate.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHeaderDate.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // kpiRow
             // 
@@ -474,7 +476,7 @@
             this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.Name = "Dashboard";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Dashboard (F5)";
             this.Load += new System.EventHandler(this.Dashboard_Load);

@@ -17,12 +17,12 @@ namespace InventoryOrder.Forms
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tabExpenses = new System.Windows.Forms.TabControl();
             this.tabAdd = new System.Windows.Forms.TabPage();
             this.groupAdd = new System.Windows.Forms.GroupBox();
@@ -306,8 +306,8 @@ namespace InventoryOrder.Forms
             // colSearchName
             // 
             this.colSearchName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSearchName.DefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSearchName.DefaultCellStyle = dataGridViewCellStyle7;
             this.colSearchName.HeaderText = "الاسم";
             this.colSearchName.MinimumWidth = 6;
             this.colSearchName.Name = "colSearchName";
@@ -315,8 +315,8 @@ namespace InventoryOrder.Forms
             // 
             // colSearchPrice
             // 
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSearchPrice.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSearchPrice.DefaultCellStyle = dataGridViewCellStyle8;
             this.colSearchPrice.HeaderText = "السعر";
             this.colSearchPrice.MinimumWidth = 6;
             this.colSearchPrice.Name = "colSearchPrice";
@@ -325,8 +325,8 @@ namespace InventoryOrder.Forms
             // 
             // colSearchDate
             // 
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSearchDate.DefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSearchDate.DefaultCellStyle = dataGridViewCellStyle9;
             this.colSearchDate.HeaderText = "التاريخ";
             this.colSearchDate.MinimumWidth = 6;
             this.colSearchDate.Name = "colSearchDate";
@@ -395,7 +395,7 @@ namespace InventoryOrder.Forms
             this.btnExportSearch.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnExportSearch.FlatAppearance.BorderSize = 0;
             this.btnExportSearch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportSearch.Location = new System.Drawing.Point(270, 15);
+            this.btnExportSearch.Location = new System.Drawing.Point(314, 15);
             this.btnExportSearch.Margin = new System.Windows.Forms.Padding(2);
             this.btnExportSearch.Name = "btnExportSearch";
             this.btnExportSearch.Size = new System.Drawing.Size(102, 56);
@@ -410,7 +410,7 @@ namespace InventoryOrder.Forms
             this.btnShowAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnShowAll.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.btnShowAll.ForeColor = System.Drawing.Color.White;
-            this.btnShowAll.Location = new System.Drawing.Point(444, 20);
+            this.btnShowAll.Location = new System.Drawing.Point(462, 15);
             this.btnShowAll.Margin = new System.Windows.Forms.Padding(2);
             this.btnShowAll.Name = "btnShowAll";
             this.btnShowAll.Size = new System.Drawing.Size(130, 42);
@@ -426,7 +426,7 @@ namespace InventoryOrder.Forms
             this.btnSearch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSearch.Font = new System.Drawing.Font("Segoe UI", 11F);
             this.btnSearch.ForeColor = System.Drawing.Color.White;
-            this.btnSearch.Location = new System.Drawing.Point(588, 20);
+            this.btnSearch.Location = new System.Drawing.Point(606, 15);
             this.btnSearch.Margin = new System.Windows.Forms.Padding(2);
             this.btnSearch.Name = "btnSearch";
             this.btnSearch.Size = new System.Drawing.Size(131, 42);
@@ -439,7 +439,7 @@ namespace InventoryOrder.Forms
             // 
             this.dtSearchDate.Font = new System.Drawing.Font("Segoe UI", 12F);
             this.dtSearchDate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtSearchDate.Location = new System.Drawing.Point(751, 25);
+            this.dtSearchDate.Location = new System.Drawing.Point(769, 20);
             this.dtSearchDate.Margin = new System.Windows.Forms.Padding(2);
             this.dtSearchDate.Name = "dtSearchDate";
             this.dtSearchDate.Size = new System.Drawing.Size(151, 32);
@@ -449,7 +449,7 @@ namespace InventoryOrder.Forms
             // 
             this.lblSearchDate.AutoSize = true;
             this.lblSearchDate.Font = new System.Drawing.Font("Segoe UI", 12F);
-            this.lblSearchDate.Location = new System.Drawing.Point(916, 28);
+            this.lblSearchDate.Location = new System.Drawing.Point(934, 23);
             this.lblSearchDate.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblSearchDate.Name = "lblSearchDate";
             this.lblSearchDate.Size = new System.Drawing.Size(65, 25);
@@ -513,8 +513,8 @@ namespace InventoryOrder.Forms
             // colSumName
             // 
             this.colSumName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSumName.DefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSumName.DefaultCellStyle = dataGridViewCellStyle10;
             this.colSumName.HeaderText = "الاسم";
             this.colSumName.MinimumWidth = 6;
             this.colSumName.Name = "colSumName";
@@ -522,8 +522,8 @@ namespace InventoryOrder.Forms
             // 
             // colSumPrice
             // 
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSumPrice.DefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSumPrice.DefaultCellStyle = dataGridViewCellStyle11;
             this.colSumPrice.HeaderText = "السعر";
             this.colSumPrice.MinimumWidth = 6;
             this.colSumPrice.Name = "colSumPrice";
@@ -532,8 +532,8 @@ namespace InventoryOrder.Forms
             // 
             // colSumDate
             // 
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSumDate.DefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSumDate.DefaultCellStyle = dataGridViewCellStyle12;
             this.colSumDate.HeaderText = "التاريخ";
             this.colSumDate.MinimumWidth = 6;
             this.colSumDate.Name = "colSumDate";
@@ -723,7 +723,6 @@ namespace InventoryOrder.Forms
             this.MinimizeBox = false;
             this.Name = "Expenses";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "المصروفات (F1)";
             this.tabExpenses.ResumeLayout(false);

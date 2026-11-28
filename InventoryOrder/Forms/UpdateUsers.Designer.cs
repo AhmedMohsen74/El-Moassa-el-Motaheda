@@ -184,7 +184,7 @@ namespace InventoryOrder.Forms
             this.MinimizeBox = false;
             this.Name = "UpdateUsers";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "تعديل بيانات مستخدم";
             this.groupBox1.ResumeLayout(false);

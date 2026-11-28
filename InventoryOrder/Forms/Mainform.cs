@@ -16,6 +16,8 @@ namespace InventoryOrder.Forms
         public Mainform()
         {
             InitializeComponent();
+            FormUi.PreferCaptionButtonsOnRight(this);
+            menuStrip1.Renderer = new MenuStripRenderer();
             lblName.Text = Login.empname;
             KeyPreview = true;
             KeyDown += Mainform_KeyDown;
@@ -143,6 +145,7 @@ namespace InventoryOrder.Forms
                 // Owner = this عشان الطبقة تبقى فوق الرئيسية وتحت الديالوج
                 dimmer.Show(this);
                 Application.DoEvents();
+                FormUi.PreferCaptionButtonsOnRight(dialog);
                 FormUi.DisableResize(dialog);
                 dialog.ShowDialog(this);
             }
@@ -154,6 +157,27 @@ namespace InventoryOrder.Forms
                     dimmer.Dispose();
                 }
                 isShowingAppDialog = false;
+                // بعد ما تتقفل أي صفحة: حدّث الداشبورد تلقائيًا (من غير F5)
+                RefreshDashboardAfterClose();
+            }
+        }
+
+        private void RefreshDashboardAfterClose()
+        {
+            try
+            {
+                Dashboard dash = null;
+                if (activeForm is Dashboard)
+                    dash = activeForm as Dashboard;
+                else if (dashboardForm != null && !dashboardForm.IsDisposed)
+                    dash = dashboardForm;
+
+                if (dash != null && !dash.IsDisposed)
+                    dash.RefreshAll();
+            }
+            catch
+            {
+                // تجاهل أخطاء التحديث — متمنعش الرجوع للشاشة
             }
         }
 

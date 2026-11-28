@@ -167,6 +167,7 @@ namespace InventoryOrder.Forms
             this.txtQTY.Name = "txtQTY";
             this.txtQTY.Size = new System.Drawing.Size(444, 34);
             this.txtQTY.TabIndex = 34;
+            this.txtQTY.TextChanged += new System.EventHandler(this.txtQTY_TextChanged);
             this.txtQTY.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtQTY_KeyPress_1);
             // 
             // txtname

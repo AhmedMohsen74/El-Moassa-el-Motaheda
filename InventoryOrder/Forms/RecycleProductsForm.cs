@@ -49,7 +49,7 @@ SELECT p.fatora_id, p.Product_id, p.product_Name, p.realQTY, p.product_QTY,
 FROM tblProduct AS p
 WHERE p.pf_status = 0
   AND (@q = N'' OR p.Product_id LIKE N'%' + @q + N'%')
-ORDER BY p.fatora_id DESC, p.Product_id DESC", cn))
+ORDER BY p.ID DESC", cn))
             {
                 cm.Parameters.AddWithValue("@q", (txtSearch.Text ?? "").Trim());
                 cn.Open();

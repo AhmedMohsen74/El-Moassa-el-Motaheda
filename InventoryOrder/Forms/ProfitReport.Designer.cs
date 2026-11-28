@@ -306,7 +306,7 @@ namespace InventoryOrder.Forms
             this.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.Name = "ProfitReport";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "تقرير الأرباح (يومي / شهري)";
             this.Load += new System.EventHandler(this.ProfitReport_Load);

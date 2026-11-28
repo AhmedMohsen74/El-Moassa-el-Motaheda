@@ -48,7 +48,7 @@ namespace InventoryOrder.Forms
             this.lblSearch.AutoSize = true;
             this.lblSearch.Location = new System.Drawing.Point(980, 22);
             this.lblSearch.Name = "lblSearch";
-            this.lblSearch.Size = new System.Drawing.Size(150, 20);
+            this.lblSearch.Size = new System.Drawing.Size(113, 21);
             this.lblSearch.TabIndex = 0;
             this.lblSearch.Text = "بحث برقم الفاتورة:";
             // 
@@ -102,10 +102,10 @@ namespace InventoryOrder.Forms
             // lblFat
             // 
             this.lblFat.AutoSize = true;
-            this.lblFat.Font = new System.Drawing.Font("Century Gothic", 12F, System.Drawing.FontStyle.Bold);
+            this.lblFat.Font = new System.Drawing.Font("Century Gothic", 13.74545F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFat.Location = new System.Drawing.Point(1020, 64);
             this.lblFat.Name = "lblFat";
-            this.lblFat.Size = new System.Drawing.Size(140, 23);
+            this.lblFat.Size = new System.Drawing.Size(110, 24);
             this.lblFat.TabIndex = 5;
             this.lblFat.Text = "الفواتير المحذوفة";
             // 
@@ -133,6 +133,7 @@ namespace InventoryOrder.Forms
             this.dgvFatora.MultiSelect = false;
             this.dgvFatora.Name = "dgvFatora";
             this.dgvFatora.ReadOnly = true;
+            this.dgvFatora.RowHeadersWidth = 47;
             this.dgvFatora.RowTemplate.Height = 32;
             this.dgvFatora.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvFatora.Size = new System.Drawing.Size(1160, 250);
@@ -143,6 +144,7 @@ namespace InventoryOrder.Forms
             // 
             this.colIdx.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colIdx.HeaderText = "#";
+            this.colIdx.MinimumWidth = 6;
             this.colIdx.Name = "colIdx";
             this.colIdx.ReadOnly = true;
             // 
@@ -150,6 +152,7 @@ namespace InventoryOrder.Forms
             // 
             this.colFat.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colFat.HeaderText = "رقم الفاتورة";
+            this.colFat.MinimumWidth = 6;
             this.colFat.Name = "colFat";
             this.colFat.ReadOnly = true;
             // 
@@ -157,6 +160,7 @@ namespace InventoryOrder.Forms
             // 
             this.colDate.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colDate.HeaderText = "تاريخ الفاتورة";
+            this.colDate.MinimumWidth = 6;
             this.colDate.Name = "colDate";
             this.colDate.ReadOnly = true;
             // 
@@ -164,16 +168,17 @@ namespace InventoryOrder.Forms
             // 
             this.colCount.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colCount.HeaderText = "عدد الأصناف";
+            this.colCount.MinimumWidth = 6;
             this.colCount.Name = "colCount";
             this.colCount.ReadOnly = true;
             // 
             // lblProducts
             // 
             this.lblProducts.AutoSize = true;
-            this.lblProducts.Font = new System.Drawing.Font("Century Gothic", 12F, System.Drawing.FontStyle.Bold);
-            this.lblProducts.Location = new System.Drawing.Point(620, 360);
+            this.lblProducts.Font = new System.Drawing.Font("Century Gothic", 13.74545F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblProducts.Location = new System.Drawing.Point(717, 357);
             this.lblProducts.Name = "lblProducts";
-            this.lblProducts.Size = new System.Drawing.Size(520, 23);
+            this.lblProducts.Size = new System.Drawing.Size(413, 24);
             this.lblProducts.TabIndex = 7;
             this.lblProducts.Text = "منتجات الفاتورة المحذوفة: (اختر فاتورة ثم اضغط عرض المنتجات)";
             // 
@@ -181,8 +186,8 @@ namespace InventoryOrder.Forms
             // 
             this.dgvProducts.AllowUserToAddRows = false;
             this.dgvProducts.AllowUserToDeleteRows = false;
-            this.dgvProducts.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-            | System.Windows.Forms.AnchorStyles.Left)
+            this.dgvProducts.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvProducts.BackgroundColor = System.Drawing.SystemColors.Control;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
@@ -209,6 +214,7 @@ namespace InventoryOrder.Forms
             this.dgvProducts.MultiSelect = false;
             this.dgvProducts.Name = "dgvProducts";
             this.dgvProducts.ReadOnly = true;
+            this.dgvProducts.RowHeadersWidth = 47;
             this.dgvProducts.RowTemplate.Height = 32;
             this.dgvProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvProducts.Size = new System.Drawing.Size(1160, 300);
@@ -218,6 +224,7 @@ namespace InventoryOrder.Forms
             // 
             this.colPIdx.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colPIdx.HeaderText = "#";
+            this.colPIdx.MinimumWidth = 6;
             this.colPIdx.Name = "colPIdx";
             this.colPIdx.ReadOnly = true;
             // 
@@ -225,6 +232,7 @@ namespace InventoryOrder.Forms
             // 
             this.colCode.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colCode.HeaderText = "كود الصنف";
+            this.colCode.MinimumWidth = 6;
             this.colCode.Name = "colCode";
             this.colCode.ReadOnly = true;
             // 
@@ -232,6 +240,7 @@ namespace InventoryOrder.Forms
             // 
             this.colName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colName.HeaderText = "الوصف";
+            this.colName.MinimumWidth = 6;
             this.colName.Name = "colName";
             this.colName.ReadOnly = true;
             // 
@@ -239,6 +248,7 @@ namespace InventoryOrder.Forms
             // 
             this.colReal.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colReal.HeaderText = "الكمية الأصلية";
+            this.colReal.MinimumWidth = 6;
             this.colReal.Name = "colReal";
             this.colReal.ReadOnly = true;
             // 
@@ -246,6 +256,7 @@ namespace InventoryOrder.Forms
             // 
             this.colQty.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colQty.HeaderText = "الكمية المتبقية";
+            this.colQty.MinimumWidth = 6;
             this.colQty.Name = "colQty";
             this.colQty.ReadOnly = true;
             // 
@@ -253,6 +264,7 @@ namespace InventoryOrder.Forms
             // 
             this.colBuy.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colBuy.HeaderText = "سعر الشراء";
+            this.colBuy.MinimumWidth = 6;
             this.colBuy.Name = "colBuy";
             this.colBuy.ReadOnly = true;
             // 
@@ -260,6 +272,7 @@ namespace InventoryOrder.Forms
             // 
             this.colSell.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colSell.HeaderText = "سعر البيع";
+            this.colSell.MinimumWidth = 6;
             this.colSell.Name = "colSell";
             this.colSell.ReadOnly = true;
             // 
@@ -267,6 +280,7 @@ namespace InventoryOrder.Forms
             // 
             this.colTotal.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colTotal.HeaderText = "اجمالي";
+            this.colTotal.MinimumWidth = 6;
             this.colTotal.Name = "colTotal";
             this.colTotal.ReadOnly = true;
             // 
@@ -274,12 +288,13 @@ namespace InventoryOrder.Forms
             // 
             this.colPf.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.colPf.HeaderText = "حذف فردي؟";
+            this.colPf.MinimumWidth = 6;
             this.colPf.Name = "colPf";
             this.colPf.ReadOnly = true;
             // 
             // RecycleFatoraForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 21F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1200, 720);
             this.Controls.Add(this.dgvProducts);
@@ -294,10 +309,8 @@ namespace InventoryOrder.Forms
             this.Font = new System.Drawing.Font("Century Gothic", 11F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.KeyPreview = true;
-            this.MaximizeBox = true;
             this.Name = "RecycleFatoraForm";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "سلة المحذوفات — الفواتير";
             this.Load += new System.EventHandler(this.RecycleFatoraForm_Load);
@@ -306,6 +319,7 @@ namespace InventoryOrder.Forms
             ((System.ComponentModel.ISupportInitialize)(this.dgvProducts)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
         #endregion

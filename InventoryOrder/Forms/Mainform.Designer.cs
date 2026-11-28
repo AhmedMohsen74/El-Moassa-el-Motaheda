@@ -33,6 +33,7 @@ namespace InventoryOrder.Forms
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.toolStripMenuItem3 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem4 = new System.Windows.Forms.ToolStripMenuItem();
+            this.تسجيلخروجملفToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem6 = new System.Windows.Forms.ToolStripMenuItem();
             this.ملفToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.بياناتالشركةToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
@@ -118,6 +119,7 @@ namespace InventoryOrder.Forms
             // 
             this.toolStripMenuItem3.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.toolStripMenuItem4,
+            this.تسجيلخروجملفToolStripMenuItem,
             this.toolStripMenuItem6});
             this.toolStripMenuItem3.Font = new System.Drawing.Font("Segoe UI", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.toolStripMenuItem3.ForeColor = System.Drawing.Color.White;
@@ -128,14 +130,21 @@ namespace InventoryOrder.Forms
             // toolStripMenuItem4
             // 
             this.toolStripMenuItem4.Name = "toolStripMenuItem4";
-            this.toolStripMenuItem4.Size = new System.Drawing.Size(170, 30);
+            this.toolStripMenuItem4.Size = new System.Drawing.Size(200, 30);
             this.toolStripMenuItem4.Text = "تصغير النافذة";
             this.toolStripMenuItem4.Click += new System.EventHandler(this.toolStripMenuItem4_Click);
+            // 
+            // تسجيلخروجملفToolStripMenuItem
+            // 
+            this.تسجيلخروجملفToolStripMenuItem.Name = "تسجيلخروجملفToolStripMenuItem";
+            this.تسجيلخروجملفToolStripMenuItem.Size = new System.Drawing.Size(200, 30);
+            this.تسجيلخروجملفToolStripMenuItem.Text = "تسجيل الخروج";
+            this.تسجيلخروجملفToolStripMenuItem.Click += new System.EventHandler(this.تسجيلالخروجToolStripMenuItem_Click);
             // 
             // toolStripMenuItem6
             // 
             this.toolStripMenuItem6.Name = "toolStripMenuItem6";
-            this.toolStripMenuItem6.Size = new System.Drawing.Size(170, 30);
+            this.toolStripMenuItem6.Size = new System.Drawing.Size(200, 30);
             this.toolStripMenuItem6.Text = "إغلاق";
             this.toolStripMenuItem6.Click += new System.EventHandler(this.toolStripMenuItem6_Click);
             // 
@@ -296,21 +305,21 @@ namespace InventoryOrder.Forms
             this.التقاريرToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.التقاريرToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.التقاريرToolStripMenuItem.Name = "التقاريرToolStripMenuItem";
-            this.التقاريرToolStripMenuItem.Size = new System.Drawing.Size(130, 29);
+            this.التقاريرToolStripMenuItem.Size = new System.Drawing.Size(118, 29);
             this.التقاريرToolStripMenuItem.Text = "التقارير (F8)";
             this.التقاريرToolStripMenuItem.Click += new System.EventHandler(this.التقاريرToolStripMenuItem_Click);
             // 
             // المبيعاتاليوميةToolStripMenuItem
             // 
             this.المبيعاتاليوميةToolStripMenuItem.Name = "المبيعاتاليوميةToolStripMenuItem";
-            this.المبيعاتاليوميةToolStripMenuItem.Size = new System.Drawing.Size(206, 30);
+            this.المبيعاتاليوميةToolStripMenuItem.Size = new System.Drawing.Size(204, 30);
             this.المبيعاتاليوميةToolStripMenuItem.Text = "تقرير المبيعات";
             this.المبيعاتاليوميةToolStripMenuItem.Click += new System.EventHandler(this.المبيعاتاليوميةToolStripMenuItem_Click);
             // 
             // تقريرالأرباحToolStripMenuItem
             // 
             this.تقريرالأرباحToolStripMenuItem.Name = "تقريرالأرباحToolStripMenuItem";
-            this.تقريرالأرباحToolStripMenuItem.Size = new System.Drawing.Size(206, 30);
+            this.تقريرالأرباحToolStripMenuItem.Size = new System.Drawing.Size(204, 30);
             this.تقريرالأرباحToolStripMenuItem.Text = "تقرير الأرباح";
             this.تقريرالأرباحToolStripMenuItem.Click += new System.EventHandler(this.تقريرالأرباحToolStripMenuItem_Click);
             // 
@@ -369,7 +378,7 @@ namespace InventoryOrder.Forms
             this.سجلToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F);
             this.سجلToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.سجلToolStripMenuItem.Name = "سجلToolStripMenuItem";
-            this.سجلToolStripMenuItem.Size = new System.Drawing.Size(60, 29);
+            this.سجلToolStripMenuItem.Size = new System.Drawing.Size(66, 29);
             this.سجلToolStripMenuItem.Text = "سجل";
             this.سجلToolStripMenuItem.Click += new System.EventHandler(this.سجلToolStripMenuItem_Click);
             // 
@@ -381,20 +390,20 @@ namespace InventoryOrder.Forms
             this.ريسايكلToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F);
             this.ريسايكلToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.ريسايكلToolStripMenuItem.Name = "ريسايكلToolStripMenuItem";
-            this.ريسايكلToolStripMenuItem.Size = new System.Drawing.Size(118, 29);
+            this.ريسايكلToolStripMenuItem.Size = new System.Drawing.Size(120, 29);
             this.ريسايكلToolStripMenuItem.Text = "Recycle Bin";
             // 
             // ريسايكلمنتجاتToolStripMenuItem
             // 
             this.ريسايكلمنتجاتToolStripMenuItem.Name = "ريسايكلمنتجاتToolStripMenuItem";
-            this.ريسايكلمنتجاتToolStripMenuItem.Size = new System.Drawing.Size(220, 30);
+            this.ريسايكلمنتجاتToolStripMenuItem.Size = new System.Drawing.Size(148, 30);
             this.ريسايكلمنتجاتToolStripMenuItem.Text = "منتجات";
             this.ريسايكلمنتجاتToolStripMenuItem.Click += new System.EventHandler(this.ريسايكلمنتجاتToolStripMenuItem_Click);
             // 
             // ريسايكلفواتيرToolStripMenuItem
             // 
             this.ريسايكلفواتيرToolStripMenuItem.Name = "ريسايكلفواتيرToolStripMenuItem";
-            this.ريسايكلفواتيرToolStripMenuItem.Size = new System.Drawing.Size(220, 30);
+            this.ريسايكلفواتيرToolStripMenuItem.Size = new System.Drawing.Size(148, 30);
             this.ريسايكلفواتيرToolStripMenuItem.Text = "فواتير";
             this.ريسايكلفواتيرToolStripMenuItem.Click += new System.EventHandler(this.ريسايكلفواتيرToolStripMenuItem_Click);
             // 
@@ -454,8 +463,8 @@ namespace InventoryOrder.Forms
             this.lblShortcuts.Name = "lblShortcuts";
             this.lblShortcuts.Size = new System.Drawing.Size(800, 50);
             this.lblShortcuts.TabIndex = 5;
-            this.lblShortcuts.Text = "F1 مصروفات  |  F2 بيع  |  F3 تلفيات  |  F4 مرتجعات  |  F5 داشبورد  |  F6 منتجات  |  F7 عملاء  | " +
-    " F8 تقارير";
+            this.lblShortcuts.Text = "F1 مصروفات  |  F2 بيع  |  F3 تلفيات  |  F4 مرتجعات  |  F5 داشبورد  |  F6 منتجات  " +
+    "|  F7 عملاء  |  F8 تقارير";
             this.lblShortcuts.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // lblName
@@ -499,7 +508,7 @@ namespace InventoryOrder.Forms
             this.label1.Location = new System.Drawing.Point(448, 15);
             this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(28, 23);
+            this.label1.Size = new System.Drawing.Size(34, 23);
             this.label1.TabIndex = 39;
             this.label1.Text = "ت/";
             // 
@@ -513,7 +522,7 @@ namespace InventoryOrder.Forms
             this.label6.Location = new System.Drawing.Point(730, 15);
             this.label6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(30, 23);
+            this.label6.Size = new System.Drawing.Size(28, 23);
             this.label6.TabIndex = 35;
             this.label6.Text = "م/";
             this.label6.Click += new System.EventHandler(this.label6_Click);
@@ -530,7 +539,7 @@ namespace InventoryOrder.Forms
             this.linkLabel3.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(110)))), ((int)(((byte)(128)))), ((int)(((byte)(148)))));
             this.linkLabel3.Location = new System.Drawing.Point(14, 16);
             this.linkLabel3.Name = "linkLabel3";
-            this.linkLabel3.Size = new System.Drawing.Size(130, 21);
+            this.linkLabel3.Size = new System.Drawing.Size(134, 20);
             this.linkLabel3.TabIndex = 38;
             this.linkLabel3.TabStop = true;
             this.linkLabel3.Text = "CopyRights @2022";
@@ -546,7 +555,7 @@ namespace InventoryOrder.Forms
             this.linkLabel2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.linkLabel2.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
             this.linkLabel2.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(122)))), ((int)(((byte)(51)))));
-            this.linkLabel2.Location = new System.Drawing.Point(290, 14);
+            this.linkLabel2.Location = new System.Drawing.Point(327, 14);
             this.linkLabel2.Name = "linkLabel2";
             this.linkLabel2.Size = new System.Drawing.Size(120, 23);
             this.linkLabel2.TabIndex = 37;
@@ -564,9 +573,9 @@ namespace InventoryOrder.Forms
             this.linkLabel1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.linkLabel1.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
             this.linkLabel1.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            this.linkLabel1.Location = new System.Drawing.Point(510, 14);
+            this.linkLabel1.Location = new System.Drawing.Point(554, 14);
             this.linkLabel1.Name = "linkLabel1";
-            this.linkLabel1.Size = new System.Drawing.Size(190, 23);
+            this.linkLabel1.Size = new System.Drawing.Size(175, 23);
             this.linkLabel1.TabIndex = 36;
             this.linkLabel1.TabStop = true;
             this.linkLabel1.Text = "احمد محسن محمد احمد";
@@ -582,7 +591,7 @@ namespace InventoryOrder.Forms
             this.label5.Location = new System.Drawing.Point(762, 15);
             this.label5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(390, 23);
+            this.label5.Size = new System.Drawing.Size(289, 23);
             this.label5.TabIndex = 34;
             this.label5.Text = "تم بحمد الله وفضله — تصميم وتطوير: ";
             // 
@@ -603,7 +612,7 @@ namespace InventoryOrder.Forms
             this.panelchildform.Location = new System.Drawing.Point(0, 85);
             this.panelchildform.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.panelchildform.Name = "panelchildform";
-            this.panelchildform.Size = new System.Drawing.Size(1178, 460);
+            this.panelchildform.Size = new System.Drawing.Size(1178, 456);
             this.panelchildform.TabIndex = 33;
             // 
             // Mainform
@@ -622,7 +631,6 @@ namespace InventoryOrder.Forms
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Mainform";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "الصفحة الرئيسية";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
@@ -682,6 +690,7 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.Label lblName;
         public System.Windows.Forms.ToolStripMenuItem toolStripMenuItem3;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem4;
+        private System.Windows.Forms.ToolStripMenuItem تسجيلخروجملفToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem6;
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.LinkLabel linkLabel2;

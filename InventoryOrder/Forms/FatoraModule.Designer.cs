@@ -43,9 +43,10 @@ namespace InventoryOrder.Forms
             // txtfatoraid
             // 
             this.txtfatoraid.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtfatoraid.Location = new System.Drawing.Point(274, 128);
+            this.txtfatoraid.Location = new System.Drawing.Point(177, 128);
             this.txtfatoraid.Margin = new System.Windows.Forms.Padding(5);
             this.txtfatoraid.Name = "txtfatoraid";
+            this.txtfatoraid.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.txtfatoraid.Size = new System.Drawing.Size(577, 33);
             this.txtfatoraid.TabIndex = 0;
             this.txtfatoraid.TextChanged += new System.EventHandler(this.txtfatoraid_TextChanged);
@@ -57,8 +58,10 @@ namespace InventoryOrder.Forms
             this.datefatoradate.CustomFormat = "dd/MM/yyyy";
             this.datefatoradate.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.datefatoradate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.datefatoradate.Location = new System.Drawing.Point(274, 194);
+            this.datefatoradate.Location = new System.Drawing.Point(177, 194);
             this.datefatoradate.Name = "datefatoradate";
+            this.datefatoradate.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
+            this.datefatoradate.RightToLeftLayout = true;
             this.datefatoradate.Size = new System.Drawing.Size(577, 33);
             this.datefatoradate.TabIndex = 3;
             this.datefatoradate.ValueChanged += new System.EventHandler(this.dateTimePicker1_ValueChanged);
@@ -67,8 +70,9 @@ namespace InventoryOrder.Forms
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(121, 130);
+            this.label1.Location = new System.Drawing.Point(770, 130);
             this.label1.Name = "label1";
+            this.label1.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.label1.Size = new System.Drawing.Size(115, 31);
             this.label1.TabIndex = 4;
             this.label1.Text = "رقم الفاتورة";
@@ -77,8 +81,9 @@ namespace InventoryOrder.Forms
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(121, 196);
+            this.label2.Location = new System.Drawing.Point(765, 196);
             this.label2.Name = "label2";
+            this.label2.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.label2.Size = new System.Drawing.Size(120, 31);
             this.label2.TabIndex = 5;
             this.label2.Text = "تاريخ قدومها";
@@ -91,7 +96,7 @@ namespace InventoryOrder.Forms
             this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdd.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAdd.ForeColor = System.Drawing.SystemColors.Control;
-            this.btnAdd.Location = new System.Drawing.Point(274, 262);
+            this.btnAdd.Location = new System.Drawing.Point(482, 262);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(272, 75);
             this.btnAdd.TabIndex = 7;
@@ -106,7 +111,7 @@ namespace InventoryOrder.Forms
             this.btnCan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCan.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnCan.ForeColor = System.Drawing.SystemColors.Control;
-            this.btnCan.Location = new System.Drawing.Point(579, 262);
+            this.btnCan.Location = new System.Drawing.Point(177, 262);
             this.btnCan.Name = "btnCan";
             this.btnCan.Size = new System.Drawing.Size(272, 75);
             this.btnCan.TabIndex = 8;
@@ -117,7 +122,7 @@ namespace InventoryOrder.Forms
             // panel1
             // 
             this.panel1.BackColor = System.Drawing.SystemColors.AppWorkspace;
-            this.panel1.Location = new System.Drawing.Point(108, 23);
+            this.panel1.Location = new System.Drawing.Point(114, 23);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(800, 5);
             this.panel1.TabIndex = 9;
@@ -125,7 +130,7 @@ namespace InventoryOrder.Forms
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.SystemColors.AppWorkspace;
-            this.panel2.Location = new System.Drawing.Point(108, 418);
+            this.panel2.Location = new System.Drawing.Point(114, 418);
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(800, 5);
             this.panel2.TabIndex = 10;
@@ -148,7 +153,7 @@ namespace InventoryOrder.Forms
             this.Margin = new System.Windows.Forms.Padding(5);
             this.Name = "FatoraModule";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "بيانات الفاتورة";
             this.ResumeLayout(false);

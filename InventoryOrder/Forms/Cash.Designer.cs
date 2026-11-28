@@ -75,7 +75,7 @@ namespace InventoryOrder.Forms
             // 
             // groupBox1
             // 
-            this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)));
+            this.groupBox1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.groupBox1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.groupBox1.Controls.Add(this.btnCancel);
             this.groupBox1.Controls.Add(this.btnAdd);
@@ -84,7 +84,7 @@ namespace InventoryOrder.Forms
             this.groupBox1.Controls.Add(this.txtCname);
             this.groupBox1.Controls.Add(this.txtCReportNumb);
             this.groupBox1.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.Location = new System.Drawing.Point(12, 12);
+            this.groupBox1.Location = new System.Drawing.Point(954, 12);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(361, 305);
             this.groupBox1.TabIndex = 0;
@@ -165,9 +165,9 @@ namespace InventoryOrder.Forms
             | System.Windows.Forms.AnchorStyles.Right)));
             this.gbCash.Controls.Add(this.dgvCash);
             this.gbCash.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.gbCash.Location = new System.Drawing.Point(379, 12);
+            this.gbCash.Location = new System.Drawing.Point(12, 12);
             this.gbCash.Name = "gbCash";
-            this.gbCash.Size = new System.Drawing.Size(949, 610);
+            this.gbCash.Size = new System.Drawing.Size(942, 610);
             this.gbCash.TabIndex = 4;
             this.gbCash.TabStop = false;
             this.gbCash.Text = "المنتجات التي تم اخذها بواسطة العميل:";
@@ -317,9 +317,9 @@ namespace InventoryOrder.Forms
             this.gbOrder.Controls.Add(this.btnAddorder);
             this.gbOrder.Controls.Add(this.btncanOrder);
             this.gbOrder.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.gbOrder.Location = new System.Drawing.Point(379, 625);
+            this.gbOrder.Location = new System.Drawing.Point(12, 625);
             this.gbOrder.Name = "gbOrder";
-            this.gbOrder.Size = new System.Drawing.Size(936, 92);
+            this.gbOrder.Size = new System.Drawing.Size(942, 92);
             this.gbOrder.TabIndex = 4;
             this.gbOrder.TabStop = false;
             this.gbOrder.Text = "العمليات المتاحة  |  F5 تأكيد  |  F6 تأكيد وطباعة";
@@ -431,13 +431,13 @@ namespace InventoryOrder.Forms
             // 
             // btnLookUpProd
             // 
-            this.btnLookUpProd.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnLookUpProd.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnLookUpProd.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
             this.btnLookUpProd.FlatAppearance.BorderSize = 0;
             this.btnLookUpProd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLookUpProd.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnLookUpProd.ForeColor = System.Drawing.Color.White;
-            this.btnLookUpProd.Location = new System.Drawing.Point(12, 323);
+            this.btnLookUpProd.Location = new System.Drawing.Point(954, 323);
             this.btnLookUpProd.Name = "btnLookUpProd";
             this.btnLookUpProd.Size = new System.Drawing.Size(361, 62);
             this.btnLookUpProd.TabIndex = 11;
@@ -448,7 +448,7 @@ namespace InventoryOrder.Forms
             // pItems
             // 
             this.pItems.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left)));
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.pItems.Controls.Add(this.txtQty);
             this.pItems.Controls.Add(this.txtBarcode);
             this.pItems.Controls.Add(this.lblCReport);
@@ -459,7 +459,7 @@ namespace InventoryOrder.Forms
             this.pItems.Controls.Add(this.label4);
             this.pItems.Controls.Add(this.lblTranNo);
             this.pItems.Controls.Add(this.date);
-            this.pItems.Location = new System.Drawing.Point(12, 406);
+            this.pItems.Location = new System.Drawing.Point(954, 406);
             this.pItems.Name = "pItems";
             this.pItems.Size = new System.Drawing.Size(361, 311);
             this.pItems.TabIndex = 29;
@@ -527,7 +527,7 @@ namespace InventoryOrder.Forms
             this.MaximizeBox = true;
             this.Name = "Cash";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
-            this.RightToLeftLayout = true;
+            this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "البيع السريع  |  F2 بحث  |  F5 تأكيد  |  F6 تأكيد وطباعة  |  Esc إلغاء";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Cash_FormClosing);

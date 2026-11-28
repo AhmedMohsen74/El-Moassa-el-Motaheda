@@ -38,7 +38,7 @@ namespace InventoryOrder.Forms
                                  WHERE p.pf_status = 1
                                    AND p.f_status = 1
                                    AND CONCAT(p.fatora_id, p.Product_id, p.product_Name) LIKE @search
-                                 ORDER BY p.Product_id, p.ID";
+                                 ORDER BY p.ID DESC";
                 SqlCommand cm = new SqlCommand(query, cn);
                 cm.Parameters.AddWithValue("@search", "%" + txtSearch.Text + "%");
                 cn.Open();

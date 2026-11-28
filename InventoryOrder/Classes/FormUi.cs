@@ -15,9 +15,35 @@ namespace InventoryOrder.Classes
         private const int LargeFormMinHeight = 450;
         private static readonly HashSet<Form> FittedForms = new HashSet<Form>();
 
+        // شاشات تصميمها معتمد على قلب الـ layout — متجبرهاش على Caption يمين
+        private static readonly HashSet<string> KeepMirroredLayout = new HashSet<string>
+        {
+            "Store"
+        };
+
+        /// <summary>
+        /// أزرار النافذة (ميني/ماكس/إكس) على اليمين.
+        /// يفضل RightToLeft للمحتوى العربي، ويعطّل RightToLeftLayout عشان شريط العنوان متتقلبش.
+        /// </summary>
+        public static void PreferCaptionButtonsOnRight(Form form)
+        {
+            if (form == null || form.IsDisposed) return;
+            if (form.FormBorderStyle == FormBorderStyle.None) return;
+
+            string name = form.GetType().Name;
+            if (KeepMirroredLayout.Contains(name))
+                return;
+
+            if (form.RightToLeft != RightToLeft.Yes)
+                form.RightToLeft = RightToLeft.Yes;
+            form.RightToLeftLayout = false;
+        }
+
         public static void DisableResize(Form form)
         {
             if (form == null || form.IsDisposed) return;
+
+            PreferCaptionButtonsOnRight(form);
 
             string name = form.GetType().Name;
             if (name == "Mainform" || name == "Login" || name == "Dashboard")
