@@ -87,7 +87,7 @@
               <Paragraph>
                 <TextRuns>
                   <TextRun>
-                    <Value>مركز المؤسسة المتحدة للتكيف</Value>
+                    <Value>=Parameters!pname.Value</Value>
                     <Style />
                   </TextRun>
                 </TextRuns>

@@ -174,6 +174,7 @@ namespace InventoryOrder.Forms
 
                 if (dash != null && !dash.IsDisposed)
                     dash.RefreshAll();
+                LoadCompanyMenuTitle();
             }
             catch
             {
@@ -291,6 +292,29 @@ namespace InventoryOrder.Forms
             ShowAppDialog(new Record());
         }
 
+        private void تقريرالمخازنToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new StockReport());
+        }
+
+        private void الإعداداتالعامةToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new GeneralSettings());
+        }
+
+        private void LoadCompanyMenuTitle()
+        {
+            try
+            {
+                string name = AppSettings.GetCompanyName("المؤسسة المتحدة");
+                ملفToolStripMenuItem.Text = name;
+            }
+            catch
+            {
+                ملفToolStripMenuItem.Text = "المؤسسة المتحدة";
+            }
+        }
+
         private void OpenExpenses(int tabIndex)
         {
             ShowAppDialog(new Expenses(tabIndex));
@@ -402,6 +426,7 @@ namespace InventoryOrder.Forms
 
         private void Mainform_Shown(object sender, EventArgs e)
         {
+           LoadCompanyMenuTitle();
            dashboardToolStripMenuItem.PerformClick();
            CheckLowStockAlert();
         }

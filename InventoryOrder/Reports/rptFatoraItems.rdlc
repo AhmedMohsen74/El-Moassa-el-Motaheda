@@ -913,7 +913,7 @@
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>مركز المؤسسة المتحدة للتكيف</Value>
+                      <Value>=Parameters!pCompanyName.Value</Value>
                       <Style>
                         <FontSize>12pt</FontSize>
                       </Style>
@@ -1028,6 +1028,12 @@
       <DataType>String</DataType>
       <Prompt>ReportParameter1</Prompt>
     </ReportParameter>
+    <ReportParameter Name="pCompanyName">
+      <DataType>String</DataType>
+      <Nullable>true</Nullable>
+      <AllowBlank>true</AllowBlank>
+      <Prompt>pCompanyName</Prompt>
+    </ReportParameter>
   </ReportParameters>
   <ReportParametersLayout>
     <GridLayoutDefinition>
@@ -1038,6 +1044,11 @@
           <ColumnIndex>0</ColumnIndex>
           <RowIndex>0</RowIndex>
           <ParameterName>fatora_id</ParameterName>
+        </CellDefinition>
+        <CellDefinition>
+          <ColumnIndex>1</ColumnIndex>
+          <RowIndex>0</RowIndex>
+          <ParameterName>pCompanyName</ParameterName>
         </CellDefinition>
       </CellDefinitions>
     </GridLayoutDefinition>

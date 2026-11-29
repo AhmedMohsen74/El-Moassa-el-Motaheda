@@ -182,7 +182,7 @@ WHERE Product_id = @pid
                         cmd.Parameters.AddWithValue("@Product_PurchPrice", newPurch);
                         cmd.Parameters.AddWithValue("@Product_SellPrice", newSell);
                         cmd.Parameters.AddWithValue("@product_total", txttotal.Text.Trim());
-                        cmd.Parameters.AddWithValue("@MinQty", 2);
+                        cmd.Parameters.AddWithValue("@MinQty", AppSettings.GetDefaultMinQty());
                         cmd.ExecuteNonQuery();
 
                         if (applyPriceToAll)

@@ -13,6 +13,7 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            lblBrand.Text = AppSettings.GetCompanyName("المؤسسة المتحدة للتكيف");
             ShowVersion();
         }
 

@@ -349,7 +349,7 @@ namespace InventoryOrder.Forms
                         param[7].Value = txttotal.Text;
 
                         param[8] = new SqlParameter("@MinQty", SqlDbType.Int);
-                        param[8].Value = 2;
+                        param[8].Value = AppSettings.GetDefaultMinQty();
 
                         cmd.Parameters.AddRange(param);
                         cn.Open();

@@ -21,6 +21,33 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             SetupHiddenQuickLogin();
+            ApplyCompanyBrand();
+        }
+
+        private void ApplyCompanyBrand()
+        {
+            string company = null;
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand("SELECT TOP 1 S_name FROM dbo.tblStore", cn))
+                {
+                    cn.Open();
+                    object v = cmd.ExecuteScalar();
+                    if (v != null && v != DBNull.Value)
+                        company = v.ToString().Trim();
+                }
+            }
+            catch
+            {
+            }
+
+            if (string.IsNullOrWhiteSpace(company))
+                company = AppSettings.GetCompanyName("المؤسسة المتحدة للتكيف");
+
+            lblBrandTitle.Text = company;
+            lblBrandTitle.AutoSize = true;
+            brandPanel_Resize(brandPanel, EventArgs.Empty);
         }
 
         /// <summary>
@@ -108,10 +135,10 @@ namespace InventoryOrder.Forms
 
         private void brandPanel_Resize(object sender, EventArgs e)
         {
-            pictureBox1.Left = (brandPanel.Width - pictureBox1.Width) / 2;
-            lblBrandTitle.Left = (brandPanel.Width - lblBrandTitle.Width) / 2;
-            lblBrandSub.Left = (brandPanel.Width - lblBrandSub.Width) / 2;
-            lblBrandHint.Left = (brandPanel.Width - lblBrandHint.Width) / 2;
+            pictureBox1.Left = Math.Max(0, (brandPanel.Width - pictureBox1.Width) / 2);
+            lblBrandTitle.Left = Math.Max(10, (brandPanel.Width - lblBrandTitle.Width) / 2);
+            lblBrandSub.Left = Math.Max(10, (brandPanel.Width - lblBrandSub.Width) / 2);
+            lblBrandHint.Left = Math.Max(10, (brandPanel.Width - lblBrandHint.Width) / 2);
             lblBrandHint.Top = Math.Max(500, brandPanel.Height - 55);
         }
 
@@ -240,6 +267,7 @@ namespace InventoryOrder.Forms
 
         private void Login_Load(object sender, EventArgs e)
         {
+            ApplyCompanyBrand();
             CenterCard();
         }
 
@@ -267,6 +295,7 @@ namespace InventoryOrder.Forms
 
         private void Login_Shown(object sender, EventArgs e)
         {
+            ApplyCompanyBrand();
             CenterCard();
             txtName.Focus();
         }

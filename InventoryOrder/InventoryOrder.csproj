@@ -23,7 +23,7 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>26</ApplicationRevision>
+    <ApplicationRevision>28</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <PublishWizardCompleted>true</PublishWizardCompleted>
@@ -267,6 +267,19 @@
     <Compile Include="Forms\Record.Designer.cs">
       <DependentUpon>Record.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\StockReport.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\StockReport.Designer.cs">
+      <DependentUpon>StockReport.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\GeneralSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\GeneralSettings.Designer.cs">
+      <DependentUpon>GeneralSettings.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Classes\AppSettings.cs" />
     <Compile Include="Forms\Reports.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -329,6 +342,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\AuditLogForm.resx">
       <DependentUpon>AuditLogForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\GeneralSettings.resx">
+      <DependentUpon>GeneralSettings.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\RecycleProductsForm.resx">
       <DependentUpon>RecycleProductsForm.cs</DependentUpon>
@@ -411,6 +427,9 @@
     <EmbeddedResource Include="Forms\ReturnRealdataaboutfatora.resx">
       <DependentUpon>ReturnRealdataaboutfatora.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\StockReport.resx">
+      <DependentUpon>StockReport.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\Store.resx">
       <DependentUpon>Store.cs</DependentUpon>
     </EmbeddedResource>
@@ -462,6 +481,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <EmbeddedResource Include="Reports\rptProfit.rdlc" />
+    <Content Include="Reports\rptStock.rdlc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Reports\rptProfit.rdlc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

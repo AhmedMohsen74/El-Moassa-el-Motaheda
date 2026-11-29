@@ -103,14 +103,16 @@
             // 
             // lblBrandTitle
             // 
+            this.lblBrandTitle.AutoSize = true;
             this.lblBrandTitle.BackColor = System.Drawing.Color.Transparent;
             this.lblBrandTitle.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
             this.lblBrandTitle.ForeColor = System.Drawing.Color.White;
             this.lblBrandTitle.Location = new System.Drawing.Point(20, 319);
+            this.lblBrandTitle.MaximumSize = new System.Drawing.Size(400, 0);
             this.lblBrandTitle.Name = "lblBrandTitle";
-            this.lblBrandTitle.Size = new System.Drawing.Size(380, 50);
+            this.lblBrandTitle.Size = new System.Drawing.Size(28, 37);
             this.lblBrandTitle.TabIndex = 1;
-            this.lblBrandTitle.Text = "المؤسسة المتحدة للتكيف";
+            this.lblBrandTitle.Text = "...";
             this.lblBrandTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // pictureBox1

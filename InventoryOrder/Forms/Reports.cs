@@ -60,12 +60,58 @@ namespace InventoryOrder.Forms
             LoadSoldStyleReport(@"\Reports\rptProfit.rdlc", sql, param);
         }
 
+        public void LoadStock(string sql, string param)
+        {
+            using (SqlConnection cn = new SqlConnection(CS))
+            {
+                try
+                {
+                    string company = AppSettings.GetCompanyName();
+                    ApplyCompanyCaption(company);
+
+                    this.reportViewer1.LocalReport.ReportPath = Application.StartupPath + @"\Reports\rptStock.rdlc";
+                    this.reportViewer1.LocalReport.DataSources.Clear();
+
+                    DataTable dt = new DataTable();
+                    cn.Open();
+                    using (SqlDataAdapter da = new SqlDataAdapter(sql, cn))
+                        da.Fill(dt);
+                    cn.Close();
+
+                    reportViewer1.LocalReport.SetParameters(new ReportParameter("pDate", param ?? ""));
+                    reportViewer1.LocalReport.SetParameters(new ReportParameter("pCompanyName", company ?? ""));
+                    reportViewer1.LocalReport.DataSources.Add(new ReportDataSource("DataSet1", dt));
+                    reportViewer1.SetDisplayMode(DisplayMode.PrintLayout);
+                    reportViewer1.ZoomMode = ZoomMode.Percent;
+                    reportViewer1.ZoomPercent = 100;
+                }
+                catch (Exception ex)
+                {
+                    cn.Close();
+                    AppMsg.Show(ex.Message);
+                }
+                finally
+                {
+                    cn.Close();
+                }
+            }
+        }
+
+        private void ApplyCompanyCaption(string company)
+        {
+            if (label1 != null)
+                label1.Text = string.IsNullOrWhiteSpace(company) ? "التقارير" : "تقارير " + company;
+        }
+
         private void LoadSoldStyleReport(string relativeReportPath, string sql, string param)
         {
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
                 {
+                    string company = AppSettings.GetCompanyName();
+                    ApplyCompanyCaption(company);
+
                     ReportDataSource rptDS;
                     this.reportViewer1.LocalReport.ReportPath = Application.StartupPath + relativeReportPath;
                     this.reportViewer1.LocalReport.DataSources.Clear();
@@ -77,8 +123,8 @@ namespace InventoryOrder.Forms
                     da.Fill(ds.Tables["DtSoldItem"]);
                     cn.Close();
 
-                    ReportParameter pDate = new ReportParameter("pDate", param);
-                    reportViewer1.LocalReport.SetParameters(pDate);
+                    reportViewer1.LocalReport.SetParameters(new ReportParameter("pDate", param ?? ""));
+                    TrySetCompanyParameter(company);
                     rptDS = new ReportDataSource("DataSet1", ds.Tables["DtSoldItem"]);
                     reportViewer1.LocalReport.DataSources.Add(rptDS);
                     reportViewer1.SetDisplayMode(Microsoft.Reporting.WinForms.DisplayMode.PrintLayout);
@@ -97,6 +143,18 @@ namespace InventoryOrder.Forms
             }
         }
 
+        private void TrySetCompanyParameter(string company)
+        {
+            try
+            {
+                reportViewer1.LocalReport.SetParameters(new ReportParameter("pCompanyName", company ?? ""));
+            }
+            catch
+            {
+                // Report may not declare pCompanyName yet.
+            }
+        }
+
         public void LoadFatora()
         {
             ReportDataSource rptDataSourece;
@@ -104,6 +162,9 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
+                    string company = AppSettings.GetCompanyName();
+                    ApplyCompanyCaption(company);
+
                     this.reportViewer1.LocalReport.ReportPath = Application.StartupPath + @"\Reports\rptFatora.rdlc";
                     this.reportViewer1.LocalReport.DataSources.Clear();
 
@@ -119,6 +180,7 @@ namespace InventoryOrder.Forms
                     da.Fill(ds.Tables["DtFatora"]);
                     cn.Close();
 
+                    TrySetCompanyParameter(company);
                     rptDataSourece = new ReportDataSource("DataSet1", ds.Tables["DtFatora"]);
                     reportViewer1.LocalReport.DataSources.Add(rptDataSourece);
                     reportViewer1.SetDisplayMode(Microsoft.Reporting.WinForms.DisplayMode.PrintLayout);
@@ -144,6 +206,9 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
+                    string company = AppSettings.GetCompanyName();
+                    ApplyCompanyCaption(company);
+
                     this.reportViewer1.LocalReport.ReportPath = Application.StartupPath + @"\Reports\rptFatoraItems.rdlc";
                     this.reportViewer1.LocalReport.DataSources.Clear();
 
@@ -157,6 +222,7 @@ namespace InventoryOrder.Forms
 
                     ReportParameter fatora_id = new ReportParameter("fatora_id", param);
                     reportViewer1.LocalReport.SetParameters(fatora_id);
+                    TrySetCompanyParameter(company);
 
                     rptDataSourece = new ReportDataSource("DataSet1", ds.Tables["DtFatoraItems"]);
                     reportViewer1.LocalReport.DataSources.Add(rptDataSourece);

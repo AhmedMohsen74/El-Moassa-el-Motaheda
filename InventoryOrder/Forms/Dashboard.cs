@@ -111,8 +111,9 @@ ELSE SELECT ISNULL(SUM(Expense_Price),0) FROM tblExpenses
                     using (SqlCommand cmd = new SqlCommand(@"
 SELECT COUNT(*) FROM tblProduct
 WHERE f_status = 1 AND pf_status = 1
-  AND product_QTY <= ISNULL(MinQty, 2)", con))
+  AND product_QTY <= ISNULL(MinQty, @minQty)", con))
                     {
+                        cmd.Parameters.AddWithValue("@minQty", AppSettings.GetDefaultMinQty());
                         return Convert.ToInt32(cmd.ExecuteScalar());
                     }
                 }
@@ -142,18 +143,20 @@ WHERE f_status = 1 AND pf_status = 1
                         }
                     }
 
+                    int defMin = AppSettings.GetDefaultMinQty();
                     using (SqlCommand cmd = new SqlCommand(@"
 SELECT
     CAST(Product_id AS nvarchar(50)) AS Barcode,
     ISNULL(product_Name, N'') AS Name,
     CAST(fatora_id AS nvarchar(50)) AS Fatora,
     CAST(product_QTY AS int) AS Qty,
-    CAST(ISNULL(MinQty, 2) AS int) AS MinQty
+    CAST(ISNULL(MinQty, @minQty) AS int) AS MinQty
 FROM tblProduct
 WHERE f_status = 1 AND pf_status = 1
-  AND product_QTY <= ISNULL(MinQty, 2)
+  AND product_QTY <= ISNULL(MinQty, @minQty)
 ORDER BY product_QTY ASC, Product_id", con))
                     {
+                        cmd.Parameters.AddWithValue("@minQty", defMin);
                         DataTable dt = new DataTable();
                         using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                             da.Fill(dt);
@@ -295,8 +298,9 @@ ORDER BY product_QTY ASC, Product_id", con))
                 return;
             }
 
+            int defMin = AppSettings.GetDefaultMinQty();
             if (shown == total)
-                lblLowStockTitle.Text = "تنبيه نقص المخزون  |  " + total + " صنف  ·  الحد الأدنى = 2";
+                lblLowStockTitle.Text = "تنبيه نقص المخزون  |  " + total + " صنف  ·  الحد الأدنى = " + defMin;
             else
                 lblLowStockTitle.Text = "تنبيه نقص المخزون  |  ظاهر " + shown + " من " + total + "  ·  بحث مباشر";
         }
