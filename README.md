@@ -3,7 +3,7 @@
 **Desktop inventory & sales system** for an air-conditioning trading agency — built with **C# WinForms**, **SQL Server**, and **ADO.NET**.
 
 <p align="center">
-  <img src="Logo/el-moassa-logo.jpg" alt="El-Moassa el-Motaheda logo" width="280" />
+  <img src="Logo/el-moassa-logo.png" alt="El-Moassa el-Motaheda logo" width="720" />
 </p>
 
 <p align="center">
