@@ -29,7 +29,7 @@ namespace InventoryOrder.Forms
             InitializeComponent();
             FormUi.DisableResize(this);
             cash = c;
-
+            KeyPreview = true;
             LoadStore();
         }
 
@@ -138,8 +138,19 @@ namespace InventoryOrder.Forms
         {
             if (e.KeyCode == Keys.Escape)
             {
-                this.Dispose();
+                e.Handled = true;
+                Close();
             }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Escape)
+            {
+                Close();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }

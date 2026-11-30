@@ -138,6 +138,7 @@ namespace InventoryOrder.Forms
             this.dgvFatora.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvFatora.Size = new System.Drawing.Size(1160, 250);
             this.dgvFatora.TabIndex = 6;
+            this.dgvFatora.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvFatora_CellDoubleClick);
             this.dgvFatora.SelectionChanged += new System.EventHandler(this.dgvFatora_SelectionChanged);
             // 
             // colIdx

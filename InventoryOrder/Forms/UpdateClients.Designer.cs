@@ -65,6 +65,7 @@ namespace InventoryOrder.Forms
             this.btnCancel.Size = new System.Drawing.Size(209, 64);
             this.btnCancel.TabIndex = 5;
             this.btnCancel.Text = "إلغاء";
+            this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.UseVisualStyleBackColor = true;
             this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 

@@ -19,6 +19,12 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            AcceptButton = btnCreate;
+            KeyPreview = true;
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
+            };
         }
 
         //private void btnCreate_Click(object sender, EventArgs e)

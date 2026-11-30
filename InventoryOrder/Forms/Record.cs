@@ -14,6 +14,13 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            AcceptButton = btnLoadSoldItems;
+            KeyPreview = true;
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
+            };
+            Shown += (s, e) => LoadSoldItems();
         }
 
         private void btnLoadCancel_Click(object sender, EventArgs e)

@@ -85,7 +85,7 @@ namespace InventoryOrder.Forms
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(99, 33);
             this.button2.TabIndex = 7;
-            this.button2.Text = "Refresh";
+            this.button2.Text = "تحديث";
             this.button2.UseVisualStyleBackColor = false;
             this.button2.Click += new System.EventHandler(this.button2_Click);
             // 
@@ -101,6 +101,7 @@ namespace InventoryOrder.Forms
             this.button1.Size = new System.Drawing.Size(95, 33);
             this.button1.TabIndex = 6;
             this.button1.Text = "إغلاق";
+            this.button1.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.button1.UseVisualStyleBackColor = false;
             this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
@@ -174,7 +175,9 @@ namespace InventoryOrder.Forms
             this.dgvproduct.RowTemplate.Height = 37;
             this.dgvproduct.Size = new System.Drawing.Size(1147, 591);
             this.dgvproduct.TabIndex = 2;
+            this.dgvproduct.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvproduct.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvproduct_CellContentClick);
+            this.dgvproduct.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvproduct_CellDoubleClick);
             // 
             // Column7
             // 
@@ -257,16 +260,18 @@ namespace InventoryOrder.Forms
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(14F, 27F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.CancelButton = this.button1;
             this.ClientSize = new System.Drawing.Size(1153, 721);
             this.Controls.Add(this.gbProducts);
             this.Font = new System.Drawing.Font("Century Schoolbook", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.KeyPreview = true;
             this.Margin = new System.Windows.Forms.Padding(7, 6, 7, 6);
             this.Name = "LookUpProducts";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "قائمة الأصناف";
+            this.Text = "قائمة الأصناف | Enter إضافة | Esc إغلاق";
             this.gbProducts.ResumeLayout(false);
             this.gbProducts.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvproduct)).EndInit();

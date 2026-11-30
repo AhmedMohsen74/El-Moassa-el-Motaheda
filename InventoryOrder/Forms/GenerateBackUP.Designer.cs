@@ -80,7 +80,7 @@ namespace InventoryOrder.Forms
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(111, 19);
             this.label1.TabIndex = 4;
-            this.label1.Text = ":Select Folder";
+            this.label1.Text = "اختر المجلد:";
             // 
             // GenerateBackUP
             // 
@@ -96,7 +96,8 @@ namespace InventoryOrder.Forms
             this.Margin = new System.Windows.Forms.Padding(3, 5, 3, 5);
             this.Name = "GenerateBackUP";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "إانشاء نسخة احتياطية";
+            this.KeyPreview = true;
+            this.Text = "إنشاء نسخة احتياطية | Esc إغلاق";
             this.ResumeLayout(false);
             this.PerformLayout();
 

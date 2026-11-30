@@ -266,6 +266,7 @@
             this.txtName.Size = new System.Drawing.Size(360, 32);
             this.txtName.TabIndex = 1;
             this.txtName.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.txtName.AcceptsReturn = false;
             // 
             // label1
             // 
@@ -403,7 +404,7 @@
             this.KeyPreview = true;
             this.Name = "Login";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Login | Esc إغلاق";
+            this.Text = "تسجيل الدخول | Esc إغلاق";
             this.Load += new System.EventHandler(this.Login_Load);
             this.Shown += new System.EventHandler(this.Login_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Login_KeyDown);

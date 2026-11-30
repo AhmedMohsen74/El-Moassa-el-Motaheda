@@ -74,6 +74,7 @@ namespace InventoryOrder.Forms
             this.btnCancel.Size = new System.Drawing.Size(200, 52);
             this.btnCancel.TabIndex = 39;
             this.btnCancel.Text = "إغلاق";
+            this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.UseVisualStyleBackColor = false;
             this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
@@ -135,7 +136,7 @@ namespace InventoryOrder.Forms
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(89, 43);
             this.label1.TabIndex = 0;
-            this.label1.Text = "Store Detail";
+            this.label1.Text = "بيانات الشركة";
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // txtStoreOwner

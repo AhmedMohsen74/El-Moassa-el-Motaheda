@@ -25,6 +25,18 @@ namespace InventoryOrder.Forms
             InitializeComponent();
             FormUi.DisableResize(this);
             user = u;
+            CancelButton = btnCancel;
+            KeyPreview = true;
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
+            };
+            Shown += (s, e) =>
+            {
+                AcceptButton = btnAdd.Enabled ? btnAdd : btnUpdate;
+                txtusername.Focus();
+                txtusername.SelectAll();
+            };
         }
 
         #region methods
@@ -87,9 +99,7 @@ namespace InventoryOrder.Forms
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
-            txtname.Text = "";
-            txtpass.Text = "";
-            txtusername.Text = "";
+            Close();
         }
 
         private void btnAdd_Click(object sender, EventArgs e)

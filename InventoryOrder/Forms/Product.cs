@@ -19,8 +19,19 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            KeyPreview = true;
+            KeyDown += Product_KeyDown;
             loadprod();
             this.Load += Product_Load;
+        }
+
+        private void Product_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                e.Handled = true;
+                Close();
+            }
         }
 
         private void txtSearch_TextChanged(object sender, EventArgs e)
@@ -51,52 +62,53 @@ namespace InventoryOrder.Forms
 
         private void button3_Click(object sender, EventArgs e)
         {
+            if (dgvProducts.CurrentRow == null)
+            {
+                AppMsg.Show(this, "من فضلك اختر منتجًا من الجدول أولًا", title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (AppMsg.Show(this,
+                    "هل تريد حذف المنتج المحدد من هذه الفاتورة فقط؟\n(نفس كود الصنف في فواتير أخرى لن يتأثر)",
+                    title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
                 {
-                    if (AppMsg.Show("هل تريد حذف المنتج المحدد من هذه الفاتورة فقط؟\n(نفس كود الصنف في فواتير أخرى لن يتأثر)", title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    string fatId = dgvProducts.CurrentRow.Cells["fatora_id"].Value.ToString();
+                    string prodId = dgvProducts.CurrentRow.Cells["Product_id"].Value.ToString();
+                    string query = @"UPDATE tblProduct
+                                     SET pf_status = 0
+                                     WHERE Product_id = @id
+                                       AND fatora_id = @fatora_id
+                                       AND pf_status = 1
+                                       AND f_status = 1";
+                    SqlCommand cmd = new SqlCommand(query, cn);
+                    cmd.Parameters.AddWithValue("@id", prodId);
+                    cmd.Parameters.AddWithValue("@fatora_id", fatId);
+
+                    cn.Open();
+                    int affected = cmd.ExecuteNonQuery();
+                    cn.Close();
+
+                    if (affected == 0)
                     {
-                        if (dgvProducts.CurrentRow == null)
-                        {
-                            AppMsg.Show("من فضلك اختر منتجًا من الجدول أولًا", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            return;
-                        }
-
-                        string fatId = dgvProducts.CurrentRow.Cells["fatora_id"].Value.ToString();
-                        string prodId = dgvProducts.CurrentRow.Cells["Product_id"].Value.ToString();
-                        string query = @"UPDATE tblProduct
-                                         SET pf_status = 0
-                                         WHERE Product_id = @id
-                                           AND fatora_id = @fatora_id
-                                           AND pf_status = 1
-                                           AND f_status = 1";
-                        SqlCommand cmd = new SqlCommand(query, cn);
-                        cmd.Parameters.AddWithValue("@id", prodId);
-                        cmd.Parameters.AddWithValue("@fatora_id", fatId);
-
-                        cn.Open();
-                        int affected = cmd.ExecuteNonQuery();
-                        cn.Close();
-
-                        if (affected == 0)
-                        {
-                            AppMsg.Show("لم يتم حذف أي صف. ربما تم حذفه من قبل.", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            return;
-                        }
-
-                        AuditLog.Write("ProductDelete", "Product", prodId, "فاتورة: " + fatId);
-                        AppMsg.Show("تم حذف المنتج من الفاتورة المحددة بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        loadprod();
+                        AppMsg.Show(this, "لم يتم حذف أي صف. ربما تم حذفه من قبل.", title,
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
                     }
-                    else
-                    {
-                        //AppMsg.Show("تم إلغاء عملية الحذف", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
+
+                    AuditLog.Write("ProductDelete", "Product", prodId, "فاتورة: " + fatId);
+                    AppMsg.Show(this, "تم حذف المنتج من الفاتورة المحددة بنجاح", title,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    loadprod();
                 }
                 catch (Exception ex)
                 {
-                    AppMsg.Show(ex.Message);
+                    AppMsg.Show(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
@@ -164,8 +176,27 @@ namespace InventoryOrder.Forms
         }
         #endregion
 
+        private void dgvProducts_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            // وضع العرض فقط (groupBox2 معطل) — منغير تعديل
+            if (!groupBox2.Enabled || !button4.Enabled)
+                return;
+
+            button4_Click(button4, EventArgs.Empty);
+        }
+
         private void button4_Click(object sender, EventArgs e)
         {
+            if (dgvProducts.CurrentRow == null)
+            {
+                AppMsg.Show(this, "من فضلك اختر منتجًا من الجدول أولًا", title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             Forms.UpdateProducts p = new Forms.UpdateProducts();
 
             p.txtFatId.Text = this.dgvProducts.CurrentRow.Cells["fatora_id"].Value.ToString();
@@ -182,7 +213,7 @@ namespace InventoryOrder.Forms
             p.txtFatId.ReadOnly = true;
             p.txtID.ReadOnly = true;
 
-            p.ShowDialog();
+            p.ShowDialog(this);
             loadprod();
         }
 

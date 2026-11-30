@@ -22,6 +22,35 @@ namespace InventoryOrder.Forms
             InitializeComponent();
             SetupHiddenQuickLogin();
             ApplyCompanyBrand();
+            // Enter من اليوزر أو الباسورد = دخول
+            AcceptButton = btnLogin;
+            CancelButton = btnCancel;
+            txtName.KeyDown += LoginFields_KeyDown;
+            txtPassword.KeyDown += LoginFields_KeyDown;
+            Shown += (s, e) =>
+            {
+                txtName.Focus();
+                txtName.SelectAll();
+            };
+        }
+
+        private void LoginFields_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter)
+                return;
+
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+
+            // على اليوزر ولو الباسورد فاضي → انقل للباسورد؛ غير كده دخول
+            if (ReferenceEquals(sender, txtName) && string.IsNullOrWhiteSpace(txtPassword.Text))
+            {
+                txtPassword.Focus();
+                txtPassword.SelectAll();
+                return;
+            }
+
+            btnLogin.PerformClick();
         }
 
         private void ApplyCompanyBrand()
@@ -286,11 +315,9 @@ namespace InventoryOrder.Forms
 
         private void txtPassword_KeyPress(object sender, KeyPressEventArgs e)
         {
-            if (e.KeyChar == 13)
-            {
+            // الدخول بقى على KeyDown / AcceptButton
+            if (e.KeyChar == (char)Keys.Enter)
                 e.Handled = true;
-                btnLogin.PerformClick();
-            }
         }
 
         private void Login_Shown(object sender, EventArgs e)

@@ -230,7 +230,7 @@ namespace InventoryOrder.Forms
             this.btnLoadSoldItems.Name = "btnLoadSoldItems";
             this.btnLoadSoldItems.Size = new System.Drawing.Size(196, 48);
             this.btnLoadSoldItems.TabIndex = 19;
-            this.btnLoadSoldItems.Text = " Load Data";
+            this.btnLoadSoldItems.Text = "عرض";
             this.btnLoadSoldItems.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.btnLoadSoldItems.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnLoadSoldItems.UseVisualStyleBackColor = false;
@@ -298,7 +298,7 @@ namespace InventoryOrder.Forms
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(120, 43);
             this.label1.TabIndex = 0;
-            this.label1.Text = "Manage Record";
+            this.label1.Text = "المبيعات اليومية";
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // Record
@@ -317,7 +317,8 @@ namespace InventoryOrder.Forms
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "المبيعات";
+            this.KeyPreview = true;
+            this.Text = "المبيعات اليومية | Esc إغلاق";
             ((System.ComponentModel.ISupportInitialize)(this.dgvSoldItems)).EndInit();
             this.panel3.ResumeLayout(false);
             this.panel3.PerformLayout();

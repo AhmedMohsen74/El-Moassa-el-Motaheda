@@ -78,6 +78,14 @@ ORDER BY f.Fatora_Date DESC, f.Fatora_ID DESC", cn))
             }
         }
 
+        private void dgvFatora_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            btnShowProducts_Click(btnShowProducts, EventArgs.Empty);
+        }
+
         private void btnShowProducts_Click(object sender, EventArgs e)
         {
             if (dgvFatora.CurrentRow == null)

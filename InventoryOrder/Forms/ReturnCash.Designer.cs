@@ -110,7 +110,7 @@ namespace InventoryOrder.Forms
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(116, 45);
             this.button2.TabIndex = 10;
-            this.button2.Text = "Refresh";
+            this.button2.Text = "تحديث";
             this.button2.UseVisualStyleBackColor = false;
             this.button2.Click += new System.EventHandler(this.button2_Click);
             // 
@@ -363,7 +363,8 @@ namespace InventoryOrder.Forms
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "منتجات العميل:";
+            this.KeyPreview = true;
+            this.Text = "عمليات العميل | Esc إغلاق";
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvReturn)).EndInit();

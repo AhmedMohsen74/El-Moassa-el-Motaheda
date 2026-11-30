@@ -10,6 +10,9 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            AcceptButton = btnSave;
+            CancelButton = btnCancel;
+            KeyPreview = true;
         }
 
         private void GeneralSettings_Load(object sender, EventArgs e)
@@ -22,6 +25,18 @@ namespace InventoryOrder.Forms
             {
                 numMinQty.Value = 2;
             }
+
+            try
+            {
+                decimal markup = AppSettings.GetSellMarkupPercent();
+                if (markup < numSellMarkup.Minimum) markup = numSellMarkup.Minimum;
+                if (markup > numSellMarkup.Maximum) markup = numSellMarkup.Maximum;
+                numSellMarkup.Value = markup;
+            }
+            catch
+            {
+                numSellMarkup.Value = 14;
+            }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -29,25 +44,40 @@ namespace InventoryOrder.Forms
             try
             {
                 int minQty = (int)numMinQty.Value;
-                AppSettings.SetDefaultMinQty(minQty);
+                decimal sellMarkup = numSellMarkup.Value;
 
-                DialogResult applyAll = AppMsg.Show(
-                    "تم حفظ الحد الأدنى الافتراضي (" + minQty + ").\n\n" +
-                    "هل تريد تطبيقه على كل المنتجات النشطة الآن؟",
+                DialogResult choice = AppMsg.Show(this,
+                    "القيم الجديدة:\n" +
+                    "• الحد الأدنى: " + minQty + "\n" +
+                    "• نسبة الزيادة على سعر البيع: " + sellMarkup.ToString("0.##") + " %\n\n" +
+                    "اختر من الأزرار بالأسفل:",
                     Text,
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button1,
+                    "نعم — تطبيق على كل المنتجات",
+                    "لا — حفظ الحد الأدنى فقط",
+                    "إلغاء");
 
-                if (applyAll == DialogResult.Yes)
+                if (choice == DialogResult.Cancel)
+                    return;
+
+                // الحد الأدنى يتحفظ في الحالتين (نعم / لا)
+                AppSettings.SetDefaultMinQty(minQty);
+                AppSettings.SetSellMarkupPercent(sellMarkup);
+
+                if (choice == DialogResult.Yes)
                 {
                     AppSettings.ApplyMinQtyToAllProducts(minQty);
-                    AppMsg.Show("تم تطبيق الحد الأدنى على كل المنتجات النشطة.", Text,
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show(this,
+                        "تم حفظ الإعدادات وتطبيق الحد الأدنى على كل المنتجات\n(النشطة وغير النشطة).",
+                        Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
-                    AppMsg.Show("تم الحفظ. المنتجات الجديدة هتستخدم القيمة دي.", Text,
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show(this,
+                        "تم حفظ الحد الأدنى ونسبة البيع فقط.\nلم يتم تعديل صفوف المنتجات الحالية.",
+                        Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
 
                 DialogResult = DialogResult.OK;
@@ -55,7 +85,7 @@ namespace InventoryOrder.Forms
             }
             catch (Exception ex)
             {
-                AppMsg.Show("تعذر الحفظ:\n" + ex.Message, Text,
+                AppMsg.Show(this, "تعذر الحفظ:\n" + ex.Message, Text,
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

@@ -79,7 +79,8 @@ namespace InventoryOrder.Forms
             this.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Reports";
+            this.KeyPreview = true;
+            this.Text = "التقارير | Esc إغلاق";
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             this.ResumeLayout(false);

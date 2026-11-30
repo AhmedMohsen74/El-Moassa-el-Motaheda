@@ -21,10 +21,25 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            CancelButton = button1;
+            KeyPreview = true;
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
+            };
+            txtprodid.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    loadCashClient();
+                }
+            };
             repID = clientiD;
             loadCashClient();
             lblrep.Text = repID;
-
+            Shown += (s, e) => { txtprodid.Focus(); txtprodid.SelectAll(); };
         }
 
         public void loadCashClient()
@@ -78,7 +93,8 @@ namespace InventoryOrder.Forms
 
         private void button1_Click(object sender, EventArgs e)
         {
-            this.Hide();
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
         private void dgvReturn_CellContentClick(object sender, DataGridViewCellEventArgs e)

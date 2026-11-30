@@ -308,7 +308,8 @@ namespace InventoryOrder.Forms
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
             this.RightToLeftLayout = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "تقرير الأرباح (يومي / شهري)";
+            this.KeyPreview = true;
+            this.Text = "تقرير الأرباح | Esc إغلاق";
             this.Load += new System.EventHandler(this.ProfitReport_Load);
             this.panelTop.ResumeLayout(false);
             this.panelTop.PerformLayout();

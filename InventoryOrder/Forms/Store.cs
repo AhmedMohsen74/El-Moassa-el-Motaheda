@@ -25,7 +25,14 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            AcceptButton = btnSave;
+            CancelButton = btnCancel;
             LoadStore();
+            Shown += (s, e) =>
+            {
+                txtStName.Focus();
+                txtStName.SelectAll();
+            };
         }
 
         public void LoadStore()

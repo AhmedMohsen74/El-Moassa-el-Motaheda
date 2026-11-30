@@ -19,18 +19,37 @@ namespace InventoryOrder.Forms
         {
         }
 
+        private bool _suspendDateReload;
+
         public Expenses(int tabIndex)
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            CancelButton = btnClose;
+            KeyPreview = true;
             EnsureExpensesTable();
             ApplyExcelIcons();
+            _suspendDateReload = true;
             dtAddDate.Value = DateTime.Today;
             dtSearchDate.Value = DateTime.Today;
             dtFrom.Value = DateTime.Today;
             dtTo.Value = DateTime.Today;
+            _suspendDateReload = false;
 
             btnShowAll.Text = "عرض الكل";
+            UpdateAcceptButton();
+
+            txtName.KeyDown += AddFields_KeyDown;
+            txtPrice.KeyDown += AddFields_KeyDown;
+            dtSearchDate.ValueChanged += (s, e) =>
+            {
+                if (_suspendDateReload || tabExpenses.SelectedIndex != 1) return;
+                LoadExpensesByDate(dtSearchDate.Value.Date, dgvSearch, lblSearchTotal);
+            };
+            dtFrom.ValueChanged += RangeDate_ValueChanged;
+            dtTo.ValueChanged += RangeDate_ValueChanged;
+            tabExpenses.SelectedIndexChanged -= tabExpenses_SelectedIndexChanged;
+            tabExpenses.SelectedIndexChanged += tabExpenses_SelectedIndexChanged;
 
             if (tabIndex < 0 || tabIndex > 2)
                 tabIndex = 1;
@@ -40,6 +59,30 @@ namespace InventoryOrder.Forms
             // الديفولت: مصروفات اليوم — «عرض الكل» بيجيب كل الأيام
             if (tabIndex == 1)
                 LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
+            else if (tabIndex == 2)
+                LoadExpensesByRange(dtFrom.Value.Date, dtTo.Value.Date, dgvSum, lblSumTotal);
+        }
+
+        private void AddFields_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                btnAdd_Click(sender, e);
+            }
+        }
+
+        private void RangeDate_ValueChanged(object sender, EventArgs e)
+        {
+            if (_suspendDateReload || tabExpenses.SelectedIndex != 2) return;
+            if (dtFrom.Value.Date > dtTo.Value.Date) return;
+            LoadExpensesByRange(dtFrom.Value.Date, dtTo.Value.Date, dgvSum, lblSumTotal);
+        }
+
+        private void UpdateAcceptButton()
+        {
+            AcceptButton = tabExpenses.SelectedIndex == 0 ? btnAdd : null;
         }
 
         private void ApplyExcelIcons()
@@ -120,9 +163,9 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
 
             decimal price;
             string priceText = txtPrice.Text.Trim().Replace(',', '.');
-            if (!decimal.TryParse(priceText, NumberStyles.Number, CultureInfo.InvariantCulture, out price) || price < 0)
+            if (!decimal.TryParse(priceText, NumberStyles.Number, CultureInfo.InvariantCulture, out price) || price <= 0)
             {
-                AppMsg.Show("من فضلك أدخل سعر صحيح", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show("من فضلك أدخل مبلغًا صحيحًا أكبر من صفر", title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPrice.Focus();
                 return;
             }
@@ -299,6 +342,13 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
                 }
             }
             lblTotal.Text = FormatMoney(total);
+            Label countLabel = dgv == dgvSearch ? lblSearchCount : lblSumCount;
+            if (countLabel != null)
+                countLabel.Text = i == 0 ? "لا توجد مصروفات" : ("عدد: " + i);
+
+            Button exportBtn = dgv == dgvSearch ? btnExportSearch : btnExportSum;
+            if (exportBtn != null)
+                exportBtn.Enabled = i > 0;
         }
 
         private static string FormatMoney(decimal value)
@@ -388,12 +438,82 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             this.Close();
         }
 
+        private void dgvExpenses_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            DataGridView dgv = sender as DataGridView;
+            if (dgv == null || e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+
+            string colName = dgv.Columns[e.ColumnIndex].Name;
+            if (colName != "colSearchDelete" && colName != "colSumDelete")
+                return;
+
+            string expenseId = Convert.ToString(dgv.Rows[e.RowIndex].Cells[
+                dgv == dgvSearch ? "colSearchId" : "colSumId"].Value);
+            string expenseName = Convert.ToString(dgv.Rows[e.RowIndex].Cells[
+                dgv == dgvSearch ? "colSearchName" : "colSumName"].Value);
+            string expensePrice = Convert.ToString(dgv.Rows[e.RowIndex].Cells[
+                dgv == dgvSearch ? "colSearchPrice" : "colSumPrice"].Value);
+
+            if (string.IsNullOrWhiteSpace(expenseId))
+            {
+                AppMsg.Show(this, "تعذر تحديد المصروف", title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (AppMsg.Show(this,
+                    "هل تريد حذف المصروف؟\n" + (expenseName ?? "") + "\n" + (expensePrice ?? ""),
+                    title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand(
+                    "DELETE FROM tblExpenses WHERE Expense_id = @id", cn))
+                {
+                    cmd.Parameters.AddWithValue("@id", expenseId);
+                    cn.Open();
+                    if (cmd.ExecuteNonQuery() <= 0)
+                    {
+                        AppMsg.Show(this, "لم يتم الحذف — المصروف غير موجود", title,
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+
+                AuditLog.Write("ExpenseDelete", "Expenses", expenseId,
+                    "الاسم: " + (expenseName ?? "") + " | المبلغ: " + (expensePrice ?? ""));
+
+                if (dgv == dgvSearch)
+                    LoadExpensesByDate(dtSearchDate.Value.Date, dgvSearch, lblSearchTotal);
+                else
+                    LoadExpensesByRange(dtFrom.Value.Date, dtTo.Value.Date, dgvSum, lblSumTotal);
+            }
+            catch (Exception ex)
+            {
+                AppMsg.Show(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void tabExpenses_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (tabExpenses.SelectedIndex == 1)
+            UpdateAcceptButton();
+            if (tabExpenses.SelectedIndex == 0)
             {
-                dtSearchDate.Value = DateTime.Today;
-                LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
+                BeginInvoke(new Action(() => txtName.Focus()));
+            }
+            else if (tabExpenses.SelectedIndex == 1)
+            {
+                // حمّل فقط لو الشبكة فاضية — متجبرش تاريخ اليوم لو المستخدم اختار يوم تاني
+                if (dgvSearch.Rows.Count == 0)
+                    LoadExpensesByDate(dtSearchDate.Value.Date, dgvSearch, lblSearchTotal);
+            }
+            else if (tabExpenses.SelectedIndex == 2)
+            {
+                if (dgvSum.Rows.Count == 0)
+                    LoadExpensesByRange(dtFrom.Value.Date, dtTo.Value.Date, dgvSum, lblSumTotal);
             }
         }
     }

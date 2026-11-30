@@ -24,6 +24,8 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            CancelButton = button2;
+            AcceptButton = button1;
             txtCode.ReadOnly = true;
             txtname.ReadOnly = true;
             LoadStore();

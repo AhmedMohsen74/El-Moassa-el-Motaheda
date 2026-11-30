@@ -248,6 +248,8 @@ namespace InventoryOrder.Forms
         private string fatoracode;
         private int prodid;
         private int qty; // الكمية المتاحة في المخزن
+        private bool _editMode;
+        private string _editCashId;
 
         string stitle = "المؤسسة المتحدة";
         string CS = Db.CS;
@@ -259,12 +261,34 @@ namespace InventoryOrder.Forms
             InitializeComponent();
             FormUi.DisableResize(this);
             cash = c;
+            KeyPreview = true;
+            AcceptButton = button1;
+            CancelButton = null; // Esc من KeyDown عشان ميضغطش حفظ بالغلط
+            Shown += (s, ev) =>
+            {
+                txtQty.Focus();
+                txtQty.SelectAll();
+            };
+        }
+
+        /// <summary>فتح الشاشة لتعديل كمية صف موجود في السلة (قيمة مطلقة وليست إضافة).</summary>
+        public void PrepareEdit(string cashId, int availableStock, int currentQty)
+        {
+            _editMode = true;
+            _editCashId = cashId;
+            qty = availableStock;
+            button1.Text = "تعديل";
+            Text = "تعديل الكمية | Esc إلغاء";
+            txtQty.Text = currentQty > 0 ? currentQty.ToString() : "1";
         }
 
         private void Qty_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)
-                this.Close();
+            {
+                e.Handled = true;
+                Close();
+            }
         }
 
         public void ProductDetails(int prodid, string fatoracode, string pcode, double price, string transno, int qty)
@@ -320,59 +344,19 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    string cashId = "";
-                    int cartQty = 0;
-                    bool found = false;
-
                     cn.Open();
 
-                    SqlCommand checkCmd = new SqlCommand(
-                        @"SELECT Cash_id, QTY 
-                          FROM tblCash 
-                          WHERE transno = @transno 
-                          AND product_id = @product_id 
-                          AND fatora_id = @fatora_id", cn);
-
-                    checkCmd.Parameters.AddWithValue("@transno", transno);
-                    checkCmd.Parameters.AddWithValue("@product_id", pcode);
-                    checkCmd.Parameters.AddWithValue("@fatora_id", fatoracode);
-
-                    SqlDataReader dr = checkCmd.ExecuteReader();
-                    if (dr.Read())
-                    {
-                        cashId = dr["Cash_id"].ToString();
-                        cartQty = Convert.ToInt32(dr["QTY"]);
-                        found = true;
-                    }
-                    dr.Close();
-
                     // ===========================
-                    // المنتج موجود في السلة
+                    // تعديل كمية صف موجود (قيمة مطلقة)
                     // ===========================
-                    if (found)
+                    if (_editMode)
                     {
-                        if (qty < requestedQty + cartQty)
+                        if (string.IsNullOrWhiteSpace(_editCashId))
                         {
-                            AppMsg.Show(
-                                $"الكمية المتاحة: {qty}\nالكمية في السلة: {cartQty}\nالكمية المطلوبة غير كافية",
-                                "Warning",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Warning);
+                            AppMsg.Show("تعذر تحديد صف السلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
 
-                        SqlCommand updateCmd = new SqlCommand(
-                            "UPDATE tblCash SET QTY = QTY + @qty WHERE Cash_id = @id", cn);
-
-                        updateCmd.Parameters.AddWithValue("@qty", requestedQty);
-                        updateCmd.Parameters.AddWithValue("@id", cashId);
-                        updateCmd.ExecuteNonQuery();
-                    }
-                    // ===========================
-                    // المنتج جديد في السلة
-                    // ===========================
-                    else
-                    {
                         if (qty < requestedQty)
                         {
                             AppMsg.Show(
@@ -380,25 +364,103 @@ namespace InventoryOrder.Forms
                                 "Warning",
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Warning);
+                            txtQty.Focus();
+                            txtQty.SelectAll();
                             return;
                         }
 
-                        SqlCommand insertCmd = new SqlCommand(
-                            @"INSERT INTO tblCash
-                              (ProductID, transno, out_ClientReportnumb, product_id, price, QTY, sdate, fatora_id)
-                              VALUES
-                              (@ProductID, @transno, @out_ClientReportnumb, @product_id, @price, @QTY, @sdate, @fatora_id)", cn);
+                        SqlCommand editCmd = new SqlCommand(
+                            "UPDATE tblCash SET QTY = @qty WHERE Cash_id = @id AND C_Status = 'Pending'", cn);
+                        editCmd.Parameters.AddWithValue("@qty", requestedQty);
+                        editCmd.Parameters.AddWithValue("@id", _editCashId);
+                        if (editCmd.ExecuteNonQuery() <= 0)
+                        {
+                            AppMsg.Show("لم يتم تحديث الكمية — الصف غير موجود أو مؤكَّد", stitle,
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        string cashId = "";
+                        int cartQty = 0;
+                        bool found = false;
 
-                        insertCmd.Parameters.AddWithValue("@ProductID", prodid);
-                        insertCmd.Parameters.AddWithValue("@transno", cash.lblTranNo.Text);
-                        insertCmd.Parameters.AddWithValue("@out_ClientReportnumb", cash.lblCReport.Text);
-                        insertCmd.Parameters.AddWithValue("@product_id", pcode);
-                        insertCmd.Parameters.AddWithValue("@price", price);
-                        insertCmd.Parameters.AddWithValue("@QTY", requestedQty);
-                        insertCmd.Parameters.AddWithValue("@sdate", DateTime.Now);
-                        insertCmd.Parameters.AddWithValue("@fatora_id", fatoracode);
+                        SqlCommand checkCmd = new SqlCommand(
+                            @"SELECT Cash_id, QTY 
+                              FROM tblCash 
+                              WHERE transno = @transno 
+                              AND product_id = @product_id 
+                              AND fatora_id = @fatora_id
+                              AND C_Status = 'Pending'", cn);
 
-                        insertCmd.ExecuteNonQuery();
+                        checkCmd.Parameters.AddWithValue("@transno", transno);
+                        checkCmd.Parameters.AddWithValue("@product_id", pcode);
+                        checkCmd.Parameters.AddWithValue("@fatora_id", fatoracode);
+
+                        SqlDataReader dr = checkCmd.ExecuteReader();
+                        if (dr.Read())
+                        {
+                            cashId = dr["Cash_id"].ToString();
+                            cartQty = Convert.ToInt32(dr["QTY"]);
+                            found = true;
+                        }
+                        dr.Close();
+
+                        // ===========================
+                        // المنتج موجود في السلة
+                        // ===========================
+                        if (found)
+                        {
+                            if (qty < requestedQty + cartQty)
+                            {
+                                AppMsg.Show(
+                                    $"الكمية المتاحة: {qty}\nالكمية في السلة: {cartQty}\nالكمية المطلوبة غير كافية",
+                                    "Warning",
+                                    MessageBoxButtons.OK,
+                                    MessageBoxIcon.Warning);
+                                return;
+                            }
+
+                            SqlCommand updateCmd = new SqlCommand(
+                                "UPDATE tblCash SET QTY = QTY + @qty WHERE Cash_id = @id AND C_Status = 'Pending'", cn);
+
+                            updateCmd.Parameters.AddWithValue("@qty", requestedQty);
+                            updateCmd.Parameters.AddWithValue("@id", cashId);
+                            updateCmd.ExecuteNonQuery();
+                        }
+                        // ===========================
+                        // المنتج جديد في السلة
+                        // ===========================
+                        else
+                        {
+                            if (qty < requestedQty)
+                            {
+                                AppMsg.Show(
+                                    $"الكمية المتاحة: {qty}\nالكمية المطلوبة غير كافية",
+                                    "Warning",
+                                    MessageBoxButtons.OK,
+                                    MessageBoxIcon.Warning);
+                                return;
+                            }
+
+                            SqlCommand insertCmd = new SqlCommand(
+                                @"INSERT INTO tblCash
+                                  (ProductID, transno, out_ClientReportnumb, product_id, price, QTY, sdate, fatora_id)
+                                  VALUES
+                                  (@ProductID, @transno, @out_ClientReportnumb, @product_id, @price, @QTY, @sdate, @fatora_id)", cn);
+
+                            insertCmd.Parameters.AddWithValue("@ProductID", prodid);
+                            insertCmd.Parameters.AddWithValue("@transno", cash.lblTranNo.Text);
+                            insertCmd.Parameters.AddWithValue("@out_ClientReportnumb", cash.lblCReport.Text);
+                            insertCmd.Parameters.AddWithValue("@product_id", pcode);
+                            insertCmd.Parameters.AddWithValue("@price", price);
+                            insertCmd.Parameters.AddWithValue("@QTY", requestedQty);
+                            insertCmd.Parameters.AddWithValue("@sdate", DateTime.Now);
+                            insertCmd.Parameters.AddWithValue("@fatora_id", fatoracode);
+
+                            insertCmd.ExecuteNonQuery();
+                        }
                     }
 
                     // ===========================

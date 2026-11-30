@@ -21,20 +21,28 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            AcceptButton = btnCreate;
+            KeyPreview = true;
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
+            };
         }
 
         private void btnCreate_Click(object sender, EventArgs e)
         {
             if (txtPath.Text == string.Empty)
             {
-                AppMsg.Show("قم باختيار المكان", "Missing Path", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppMsg.Show("قم باختيار المكان", "نسخة احتياطية", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
-            else
-            {
-                using (SqlConnection cn = new SqlConnection(CS)) 
-                {
 
-                    //string FileName = txtPath.Text + "\\ELMotaheda " + DateTime.Now.ToShortDateString().Replace('/', '-')   + " - " + DateTime.Now.ToLongTimeString().Replace(':', '-');
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                btnCreate.Enabled = false;
+                using (SqlConnection cn = new SqlConnection(CS))
+                {
                     string FileName = txtPath.Text + "\\ELMotaheda_" +
                                       DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") +
                                       ".bak";
@@ -44,8 +52,19 @@ namespace InventoryOrder.Forms
                     cn.Open();
                     cmd.ExecuteNonQuery();
                     cn.Close();
-                    AppMsg.Show("The Backup has been created successfully", "Backup Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show("تم إنشاء النسخة الاحتياطية بنجاح", "نسخة احتياطية",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+            }
+            catch (Exception ex)
+            {
+                AppMsg.Show("تعذر إنشاء النسخة:\n" + ex.Message, "نسخة احتياطية",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnCreate.Enabled = true;
+                Cursor = Cursors.Default;
             }
         }
         private void btnBrowse_Click(object sender, EventArgs e)

@@ -41,7 +41,6 @@ namespace InventoryOrder.Forms
             this.dashboardToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.الفواتيرToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.اضافةفاتورةToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.اضافةاصنافالفاتورةToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.ادارةالفواتيرToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.منتجاتالفاتورةالأصليةToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.المنتجاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -131,7 +130,7 @@ namespace InventoryOrder.Forms
             // 
             this.toolStripMenuItem4.Name = "toolStripMenuItem4";
             this.toolStripMenuItem4.Size = new System.Drawing.Size(200, 30);
-            this.toolStripMenuItem4.Text = "تصغير النافذة";
+            this.toolStripMenuItem4.Text = "تصغير إلى شريط المهام";
             this.toolStripMenuItem4.Click += new System.EventHandler(this.toolStripMenuItem4_Click);
             // 
             // تسجيلخروجملفToolStripMenuItem
@@ -181,7 +180,7 @@ namespace InventoryOrder.Forms
             this.dashboardToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.dashboardToolStripMenuItem.Name = "dashboardToolStripMenuItem";
             this.dashboardToolStripMenuItem.Size = new System.Drawing.Size(154, 29);
-            this.dashboardToolStripMenuItem.Text = "Dashboard (F5)";
+            this.dashboardToolStripMenuItem.Text = "لوحة التحكم (F5)";
             this.dashboardToolStripMenuItem.Click += new System.EventHandler(this.dashboardToolStripMenuItem_Click);
             this.dashboardToolStripMenuItem.MouseEnter += new System.EventHandler(this.dashboardToolStripMenuItem_MouseEnter);
             // 
@@ -189,7 +188,6 @@ namespace InventoryOrder.Forms
             // 
             this.الفواتيرToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.اضافةفاتورةToolStripMenuItem,
-            this.اضافةاصنافالفاتورةToolStripMenuItem,
             this.ادارةالفواتيرToolStripMenuItem,
             this.منتجاتالفاتورةالأصليةToolStripMenuItem});
             this.الفواتيرToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -205,25 +203,18 @@ namespace InventoryOrder.Forms
             this.اضافةفاتورةToolStripMenuItem.Text = "اضافة فاتورة";
             this.اضافةفاتورةToolStripMenuItem.Click += new System.EventHandler(this.اضافةفاتورةToolStripMenuItem_Click);
             // 
-            // اضافةاصنافالفاتورةToolStripMenuItem
-            // 
-            this.اضافةاصنافالفاتورةToolStripMenuItem.Name = "اضافةاصنافالفاتورةToolStripMenuItem";
-            this.اضافةاصنافالفاتورةToolStripMenuItem.Size = new System.Drawing.Size(376, 30);
-            this.اضافةاصنافالفاتورةToolStripMenuItem.Text = "اضافة اصناف الفاتورة";
-            this.اضافةاصنافالفاتورةToolStripMenuItem.Click += new System.EventHandler(this.اضافةاصنافالفاتورةToolStripMenuItem_Click);
-            // 
             // ادارةالفواتيرToolStripMenuItem
             // 
             this.ادارةالفواتيرToolStripMenuItem.Name = "ادارةالفواتيرToolStripMenuItem";
             this.ادارةالفواتيرToolStripMenuItem.Size = new System.Drawing.Size(376, 30);
-            this.ادارةالفواتيرToolStripMenuItem.Text = "ادارة الفواتير ومعرفة منتجات الفاتورة";
+            this.ادارةالفواتيرToolStripMenuItem.Text = "ادارة الفواتير وإضافة الأصناف";
             this.ادارةالفواتيرToolStripMenuItem.Click += new System.EventHandler(this.ادارةالفواتيرToolStripMenuItem_Click);
             // 
             // منتجاتالفاتورةالأصليةToolStripMenuItem
             // 
             this.منتجاتالفاتورةالأصليةToolStripMenuItem.Name = "منتجاتالفاتورةالأصليةToolStripMenuItem";
             this.منتجاتالفاتورةالأصليةToolStripMenuItem.Size = new System.Drawing.Size(376, 30);
-            this.منتجاتالفاتورةالأصليةToolStripMenuItem.Text = "المنتجات المتبقة في الفواتير";
+            this.منتجاتالفاتورةالأصليةToolStripMenuItem.Text = "عرض المنتجات المتبقية في الفواتير";
             this.منتجاتالفاتورةالأصليةToolStripMenuItem.Click += new System.EventHandler(this.منتجاتالفاتورةالأصليةToolStripMenuItem_Click);
             // 
             // المنتجاتToolStripMenuItem
@@ -401,7 +392,7 @@ namespace InventoryOrder.Forms
             this.ريسايكلToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.ريسايكلToolStripMenuItem.Name = "ريسايكلToolStripMenuItem";
             this.ريسايكلToolStripMenuItem.Size = new System.Drawing.Size(120, 29);
-            this.ريسايكلToolStripMenuItem.Text = "Recycle Bin";
+            this.ريسايكلToolStripMenuItem.Text = "سلة المحذوفات";
             // 
             // ريسايكلمنتجاتToolStripMenuItem
             // 
@@ -426,7 +417,7 @@ namespace InventoryOrder.Forms
             this.قاعدةالبياناتToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.قاعدةالبياناتToolStripMenuItem.Name = "قاعدةالبياناتToolStripMenuItem";
             this.قاعدةالبياناتToolStripMenuItem.Size = new System.Drawing.Size(200, 30);
-            this.قاعدةالبياناتToolStripMenuItem.Text = "Backup";
+            this.قاعدةالبياناتToolStripMenuItem.Text = "نسخ احتياطي";
             // 
             // استرجاعبياناتToolStripMenuItem
             // 
@@ -457,7 +448,7 @@ namespace InventoryOrder.Forms
             this.toolStripMenuItem2.ForeColor = System.Drawing.Color.White;
             this.toolStripMenuItem2.Name = "toolStripMenuItem2";
             this.toolStripMenuItem2.Size = new System.Drawing.Size(77, 29);
-            this.toolStripMenuItem2.Text = "About";
+            this.toolStripMenuItem2.Text = "حول البرنامج";
             this.toolStripMenuItem2.Click += new System.EventHandler(this.toolStripMenuItem2_Click);
             // 
             // panel1
@@ -681,7 +672,6 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.ToolStripMenuItem اضافةفاتورةToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ادارةالفواتيرToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem التقاريرToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem اضافةاصنافالفاتورةToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem صرفمنتجاتToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem2;
         private System.Windows.Forms.ToolStripMenuItem صرفمنتجاتToolStripMenuItem1;

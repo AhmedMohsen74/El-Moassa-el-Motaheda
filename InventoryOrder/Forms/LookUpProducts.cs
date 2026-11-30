@@ -1,14 +1,7 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data.SqlClient;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
-using System.Data.SqlClient;
 
 namespace InventoryOrder.Forms
 {
@@ -19,12 +12,36 @@ namespace InventoryOrder.Forms
 
         SqlDataReader dr;
         Cash cash;
+
         public LookUpProducts(Cash c)
         {
             InitializeComponent();
             FormUi.DisableResize(this);
-            loadprod();
             cash = c;
+            CancelButton = button1;
+            KeyPreview = true;
+            KeyDown += LookUpProducts_KeyDown;
+            loadprod();
+            Shown += (s, e) =>
+            {
+                txtSearch.Focus();
+                txtSearch.SelectAll();
+            };
+        }
+
+        private void LookUpProducts_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                e.Handled = true;
+                Close();
+            }
+            else if (e.KeyCode == Keys.Enter && dgvproduct.Focused && dgvproduct.CurrentRow != null)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                OpenQtyForRow(dgvproduct.CurrentRow.Index);
+            }
         }
 
         public void loadprod()
@@ -46,7 +63,7 @@ namespace InventoryOrder.Forms
                 while (dr.Read())
                 {
                     i++;
-                    dgvproduct.Rows.Add(i, dr[0].ToString(), dr[1].ToString(), dr[2].ToString(), dr[3].ToString(), dr[4].ToString(),dr[5].ToString());
+                    dgvproduct.Rows.Add(i, dr[0].ToString(), dr[1].ToString(), dr[2].ToString(), dr[3].ToString(), dr[4].ToString(), dr[5].ToString());
                 }
                 dr.Close();
                 cn.Close();
@@ -60,26 +77,43 @@ namespace InventoryOrder.Forms
 
         private void button1_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
+        }
+
+        private void OpenQtyForRow(int rowIndex)
+        {
+            if (rowIndex < 0 || rowIndex >= dgvproduct.Rows.Count)
+                return;
+
+            var row = dgvproduct.Rows[rowIndex];
+            using (Qty qty = new Qty(cash))
+            {
+                qty.ProductDetails(
+                    int.Parse(row.Cells[1].Value.ToString()),
+                    row.Cells[2].Value.ToString(),
+                    row.Cells[3].Value.ToString(),
+                    double.Parse(row.Cells[5].Value.ToString()),
+                    cash.lblTranNo.Text,
+                    int.Parse(row.Cells[6].Value.ToString()));
+                qty.ShowDialog(this);
+            }
         }
 
         private void dgvproduct_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            /*
-            this.prodid = prodid;
-            this.fatoracode = fatoracode;
-            this.pcode = pcode;
-            this.price = price;
-            this.transno = transno;
-            this.qty = qty;
-            */
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+
             string colName = dgvproduct.Columns[e.ColumnIndex].Name;
             if (colName == "Select")
-            {
-                Qty qty = new Qty(cash);
-                qty.ProductDetails(int.Parse(dgvproduct.Rows[e.RowIndex].Cells[1].Value.ToString()),dgvproduct.Rows[e.RowIndex].Cells[2].Value.ToString(), dgvproduct.Rows[e.RowIndex].Cells[3].Value.ToString(), double.Parse(dgvproduct.Rows[e.RowIndex].Cells[5].Value.ToString()), cash.lblTranNo.Text, int.Parse(dgvproduct.Rows[e.RowIndex].Cells[6].Value.ToString()));
-                qty.ShowDialog();
-            }
+                OpenQtyForRow(e.RowIndex);
+        }
+
+        private void dgvproduct_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+            OpenQtyForRow(e.RowIndex);
         }
 
         private void button2_Click(object sender, EventArgs e)
@@ -89,7 +123,6 @@ namespace InventoryOrder.Forms
 
         private void gbProducts_Enter(object sender, EventArgs e)
         {
-
         }
     }
 }

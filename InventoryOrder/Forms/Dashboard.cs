@@ -14,11 +14,60 @@ namespace InventoryOrder.Forms
         private static readonly CultureInfo ArEg = new CultureInfo("ar-EG");
         private DataTable lowStockTable;
 
+        private double _salesToday;
+        private double _expensesToday;
+
         public Dashboard()
         {
             InitializeComponent();
+            KeyPreview = true;
+            KeyDown += Dashboard_KeyDown;
             clockTimer.Interval = 1000;
             clockTimer.Tick += (s, e) => UpdateHeaderClock();
+        }
+
+        private void Dashboard_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F5)
+            {
+                e.Handled = true;
+                RefreshAll();
+            }
+        }
+
+        private void btnRefreshDash_Click(object sender, EventArgs e)
+        {
+            RefreshAll();
+        }
+
+        private Mainform GetMain()
+        {
+            return FindForm() as Mainform;
+        }
+
+        private void panelSales_Click(object sender, EventArgs e)
+        {
+            GetMain()?.OpenCashDialog();
+        }
+
+        private void panelFatora_Click(object sender, EventArgs e)
+        {
+            GetMain()?.OpenFatoraDialog();
+        }
+
+        private void panelExpenses_Click(object sender, EventArgs e)
+        {
+            GetMain()?.OpenExpensesDialog(1);
+        }
+
+        private void panelClients_Click(object sender, EventArgs e)
+        {
+            GetMain()?.OpenClientsDialog();
+        }
+
+        private void panelProducts_Click(object sender, EventArgs e)
+        {
+            GetMain()?.OpenProductsDialog();
         }
 
         public void Clients()
@@ -57,8 +106,21 @@ namespace InventoryOrder.Forms
             fatora();
             Products();
             LoadTodayTotals();
+            UpdateNetToday();
             LoadLowStock();
             UpdateHeaderClock();
+            if (lblLastRefresh != null)
+                lblLastRefresh.Text = "آخر تحديث: " + DateTime.Now.ToString("hh:mm:ss tt", ArEg);
+        }
+
+        private void UpdateNetToday()
+        {
+            double net = _salesToday - _expensesToday;
+            lblNetToday.Text = "صافي اليوم (مبيعات − مصروفات) = " + FormatMoney(Math.Abs(net))
+                + (net >= 0 ? "  ·  ربح يومي" : "  ·  عجز يومي");
+            lblNetToday.ForeColor = net >= 0
+                ? Color.FromArgb(180, 230, 180)
+                : Color.FromArgb(255, 180, 160);
         }
 
         private void UpdateHeaderClock()
@@ -77,7 +139,8 @@ namespace InventoryOrder.Forms
 SELECT ISNULL(SUM(total),0) FROM tblCash
 WHERE C_Status = 'Sold' AND CONVERT(date, sdate) = CONVERT(date, GETDATE())", con))
                     {
-                        lblSalesToday.Text = FormatMoney(Convert.ToDouble(cmd.ExecuteScalar()));
+                        _salesToday = Convert.ToDouble(cmd.ExecuteScalar());
+                        lblSalesToday.Text = FormatMoney(_salesToday);
                     }
 
                     using (SqlCommand cmd = new SqlCommand(@"
@@ -85,12 +148,15 @@ IF OBJECT_ID(N'dbo.tblExpenses', N'U') IS NULL SELECT 0;
 ELSE SELECT ISNULL(SUM(Expense_Price),0) FROM tblExpenses
      WHERE Expense_Date = CONVERT(date, GETDATE())", con))
                     {
-                        lblExpensesToday.Text = FormatMoney(Convert.ToDouble(cmd.ExecuteScalar()));
+                        _expensesToday = Convert.ToDouble(cmd.ExecuteScalar());
+                        lblExpensesToday.Text = FormatMoney(_expensesToday);
                     }
                 }
             }
             catch
             {
+                _salesToday = 0;
+                _expensesToday = 0;
                 lblSalesToday.Text = "—";
                 lblExpensesToday.Text = "—";
             }
@@ -279,7 +345,7 @@ ORDER BY product_QTY ASC, Product_id", con))
                 {
                     string safe = q.Replace("'", "''").Replace("*", "[*]").Replace("%", "[%]");
                     lowStockTable.DefaultView.RowFilter =
-                        "Barcode LIKE '%" + safe + "%' OR Fatora LIKE '%" + safe + "%'";
+                        "Barcode LIKE '%" + safe + "%' OR Fatora LIKE '%" + safe + "%' OR Name LIKE '%" + safe + "%'";
                 }
             }
             catch
@@ -295,7 +361,21 @@ ORDER BY product_QTY ASC, Product_id", con))
             if (total <= 0)
             {
                 lblLowStockTitle.Text = "تنبيه نقص المخزون  |  لا توجد أصناف";
+                if (lblEmptyLowStock != null)
+                {
+                    lblEmptyLowStock.Text = "لا يوجد نقص مخزون";
+                    lblEmptyLowStock.Visible = true;
+                    dgvLowStock.Visible = false;
+                }
                 return;
+            }
+
+            if (lblEmptyLowStock != null)
+            {
+                lblEmptyLowStock.Visible = shown == 0;
+                dgvLowStock.Visible = shown > 0;
+                if (shown == 0)
+                    lblEmptyLowStock.Text = "لا نتائج للبحث الحالي";
             }
 
             int defMin = AppSettings.GetDefaultMinQty();
@@ -303,6 +383,30 @@ ORDER BY product_QTY ASC, Product_id", con))
                 lblLowStockTitle.Text = "تنبيه نقص المخزون  |  " + total + " صنف  ·  الحد الأدنى = " + defMin;
             else
                 lblLowStockTitle.Text = "تنبيه نقص المخزون  |  ظاهر " + shown + " من " + total + "  ·  بحث مباشر";
+        }
+
+        private void dgvLowStock_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (!dgvLowStock.Columns.Contains("Qty") || !dgvLowStock.Columns.Contains("MinQty")) return;
+            if (dgvLowStock.Columns[e.ColumnIndex].Name != "Qty") return;
+
+            try
+            {
+                var row = dgvLowStock.Rows[e.RowIndex];
+                if (row.Cells["Qty"].Value == null || row.Cells["MinQty"].Value == null) return;
+                int qty = Convert.ToInt32(row.Cells["Qty"].Value);
+                int minQty = Convert.ToInt32(row.Cells["MinQty"].Value);
+                if (qty <= 0 || (minQty > 0 && qty <= minQty / 2))
+                {
+                    e.CellStyle.ForeColor = Color.Maroon;
+                    e.CellStyle.Font = new Font(dgvLowStock.Font, FontStyle.Bold);
+                    e.CellStyle.BackColor = Color.FromArgb(255, 235, 235);
+                }
+            }
+            catch
+            {
+            }
         }
 
         private static string GetCellText(DataGridViewRow row, params string[] columnNames)

@@ -17,9 +17,12 @@ namespace InventoryOrder.Forms
         string cashid;
         string price;
         string stitle = "المؤسسة المتحدة للتكيف";
+        private bool _suspendClientLookup;
+        private bool _saleStarted;
 
         Classes.CLS_Products bs = new Classes.CLS_Products();
         string CS = Db.CS;
+
         public Cash()
         {
             InitializeComponent();
@@ -32,62 +35,51 @@ namespace InventoryOrder.Forms
             pItems.Enabled = false;
             gbOrder.Enabled = false;
             btnLookUpProd.Enabled = false;
-            // تلميح الاختصارات في شريط العنوان
-            this.Text = "البيع السريع  |  F2 بحث  |  F5 تأكيد  |  F6 تأكيد وطباعة  |  Esc إلغاء  |  Enter بعد كود الصنف / الكمية";
 
-            // مهم: الإضافة تتم بعد Enter فقط (مش أثناء الكتابة TextChanged)
+            this.Text = "البيع السريع  |  F2 بحث  |  دبل كليك تعديل كمية  |  F5 تأكيد  |  F6 تأكيد وطباعة  |  Esc إلغاء";
+
+            // الإضافة تتم بعد Enter فقط (مش أثناء الكتابة TextChanged)
             txtBarcode.TextChanged -= txtBarcode_TextChanged;
             txtBarcode.KeyDown -= txtBarcode_KeyDown;
             txtBarcode.KeyDown += txtBarcode_KeyDown;
 
-            Resize += Cash_ResizeLayout;
-            Shown += (s, ev) => LayoutCashPanels();
+            // بحث العميل أثناء الكتابة (زي السلوك القديم) + Enter للاسم/الإضافة
+            txtCReportNumb.TextChanged -= txtCReportNumb_TextChanged;
+            txtCReportNumb.TextChanged += txtCReportNumb_TextChanged;
+            txtCReportNumb.KeyDown += txtCReportNumb_KeyDown;
+            txtCname.KeyDown += txtCname_KeyDown;
+
+            btnCancel.CausesValidation = false;
+            btncanOrder.CausesValidation = false;
+            SetClientEntryMode(true);
+
+            Shown += (s, ev) =>
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    txtCReportNumb.Focus();
+                    txtCReportNumb.SelectAll();
+                }));
+            };
         }
 
-        private void Cash_ResizeLayout(object sender, EventArgs e)
+        private void SetClientEntryMode(bool on)
         {
-            LayoutCashPanels();
-        }
-
-        /// <summary>
-        /// يظبط الجدول وشريط الأزرار مع أي حجم فورم من غير تداخل ولا سكرول.
-        /// </summary>
-        private void LayoutCashPanels()
-        {
-            if (gbCash == null || gbOrder == null || pItems == null) return;
-
-            const int margin = 12;
-            const int gap = 8;
-
-            int rightColLeft = groupBox1.Left;
-            int rightColWidth = groupBox1.Width;
-
-            btnLookUpProd.Left = rightColLeft;
-            btnLookUpProd.Width = rightColWidth;
-
-            pItems.Left = rightColLeft;
-            pItems.Width = rightColWidth;
-            pItems.Top = btnLookUpProd.Bottom + gap;
-            pItems.Height = Math.Max(120, ClientSize.Height - pItems.Top - margin);
-
-            gbOrder.Left = gbCash.Left;
-            gbOrder.Width = Math.Max(200, ClientSize.Width - gbCash.Left - margin);
-            gbOrder.Top = Math.Max(gbCash.Top + 100, ClientSize.Height - gbOrder.Height - margin);
-
-            gbCash.Width = Math.Max(200, gbOrder.Left + gbOrder.Width - gbCash.Left);
-            gbCash.Height = Math.Max(100, gbOrder.Top - gbCash.Top - gap);
+            // Enter يحفظ العميل فقط أثناء إدخال بيانات العميل — بعد بدء البيع Enter للصنف/الكمية
+            AcceptButton = on ? btnAdd : null;
         }
 
         private void Cash_KeyDown(object sender, KeyEventArgs e)
         {
-            // Enter بيتعامل من txtBarcode / txtQty فقط عشان مفيش إضافة مزدوجة مع KeyPreview
+            // Enter بيتعامل من txtBarcode / txtQty / العميل فقط عشان مفيش إضافة مزدوجة مع KeyPreview
             if (e.KeyCode == Keys.F2)
             {
                 e.Handled = true;
                 if (btnLookUpProd.Enabled)
                     btnLookUpProd_Click_1(sender, e);
                 else
-                    AppMsg.Show("ابدأ عملية البيع أولًا ثم استخدم F2 للبحث عن صنف", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show(this, "ابدأ عملية البيع أولًا ثم استخدم F2 للبحث عن صنف", stitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (e.KeyCode == Keys.F5)
             {
@@ -95,7 +87,8 @@ namespace InventoryOrder.Forms
                 if (gbOrder.Enabled)
                     ConfirmOrder(printReceipt: false);
                 else
-                    AppMsg.Show("لا توجد عملية بيع مفتوحة للتأكيد", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show(this, "لا توجد أصناف في السلة للتأكيد", stitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (e.KeyCode == Keys.F6)
             {
@@ -103,14 +96,44 @@ namespace InventoryOrder.Forms
                 if (gbOrder.Enabled)
                     ConfirmOrder(printReceipt: true);
                 else
-                    AppMsg.Show("لا توجد عملية بيع مفتوحة للتأكيد", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show(this, "لا توجد أصناف في السلة للتأكيد", stitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (e.KeyCode == Keys.Escape)
             {
                 e.Handled = true;
-                if (btnCancel.Enabled)
-                    btnCancel_Click_1(sender, e);
+                HandleEscape();
             }
+        }
+
+        private void HandleEscape()
+        {
+            int cartCount = dgvCash.Rows.Count;
+
+            if (cartCount > 0)
+            {
+                // زي حذف الفاتورة: تأكيد بعدد + إجمالي — ومسّح السلة المعلّقة
+                if (AppMsg.Show(this,
+                        "إلغاء العملية الحالية؟\n" +
+                        "عدد الأصناف في السلة: " + cartCount + "\n" +
+                        "الإجمالي: " + (lbltotal.Text ?? "0.00") + "\n" +
+                        "سيتم تفريغ السلة وإعادة إدخال العميل.",
+                        stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    return;
+
+                ClearPendingCart();
+                ResetClientSession(focusReport: true);
+                return;
+            }
+
+            if (_saleStarted)
+            {
+                ResetClientSession(focusReport: true);
+                return;
+            }
+
+            // وضع الخمول — Esc يقفل الشاشة
+            Close();
         }
 
         private void EnableBarcodeEntry()
@@ -123,6 +146,68 @@ namespace InventoryOrder.Forms
                 txtQty.Text = "1";
             txtBarcode.Focus();
             txtBarcode.SelectAll();
+        }
+
+        private void StartSaleSession()
+        {
+            _saleStarted = true;
+            gbCash.Enabled = true;
+            btnLookUpProd.Enabled = true;
+            pItems.Enabled = true;
+            SetClientEntryMode(false);
+            EnableBarcodeEntry();
+            LoadCart();
+        }
+
+        private void ResetClientSession(bool focusReport)
+        {
+            _suspendClientLookup = true;
+            try
+            {
+                txtCname.Text = "";
+                txtCReportNumb.Text = "";
+                txtCname.ReadOnly = false;
+                txtCname.BackColor = SystemColors.Window;
+                txtCReportNumb.BackColor = SystemColors.Window;
+                txtCname.Enabled = true;
+                txtCReportNumb.Enabled = true;
+                btnAdd.Enabled = true;
+                btnLookUpProd.Enabled = false;
+                pItems.Enabled = false;
+                gbCash.Enabled = false;
+                gbOrder.Enabled = false;
+                lblCReport.Text = "{?}";
+                txtBarcode.Clear();
+                ResetQtyToDefault();
+                _saleStarted = false;
+                SetClientEntryMode(true);
+                LoadCart();
+            }
+            finally
+            {
+                _suspendClientLookup = false;
+            }
+
+            if (focusReport)
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    txtCReportNumb.Focus();
+                    txtCReportNumb.SelectAll();
+                }));
+            }
+        }
+
+        private void ClearPendingCart()
+        {
+            using (SqlConnection cn = new SqlConnection(CS))
+            using (SqlCommand cmd = new SqlCommand(
+                "DELETE FROM tblCash WHERE transno = @transno AND C_Status = 'Pending'", cn))
+            {
+                cmd.Parameters.AddWithValue("@transno", lblTranNo.Text);
+                cn.Open();
+                cmd.ExecuteNonQuery();
+            }
         }
 
         private void txtBarcode_KeyDown(object sender, KeyEventArgs e)
@@ -192,50 +277,61 @@ namespace InventoryOrder.Forms
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
+            string report = (txtCReportNumb.Text ?? "").Trim();
+            string name = (txtCname.Text ?? "").Trim();
+
+            bool missingReport = string.IsNullOrEmpty(report);
+            bool missingName = string.IsNullOrEmpty(name);
+            txtCReportNumb.BackColor = missingReport ? Color.MistyRose : SystemColors.Window;
+            txtCname.BackColor = missingName ? Color.MistyRose : SystemColors.Window;
+
+            if (missingReport || missingName)
+            {
+                AppMsg.Show(this, "أدخل رقم البلاغ واسم العميل", "تنبيه",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (missingReport) { txtCReportNumb.Focus(); return; }
+                txtCname.Focus();
+                return;
+            }
+
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 try
                 {
-                    if (txtCname.Text == "" || txtCReportNumb.Text == "")
-                    {
-                        AppMsg.Show("قم بادخال البيانات ", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                    else
-                    {
-                        string query = "Sp_insertClient";
-                        SqlCommand cmd = new SqlCommand(query, cn);
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        SqlParameter[] param = new SqlParameter[2];
+                    // لو العميل موجود بالفعل — نكمّل من غير Insert مكرر
+                    if (TryLoadExistingClient(report))
+                        return;
 
-                        param[0] = new SqlParameter("@out_ClientReportnumb", SqlDbType.VarChar, 50);
-                        param[0].Value = txtCReportNumb.Text;
+                    string query = "Sp_insertClient";
+                    SqlCommand cmd = new SqlCommand(query, cn);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    SqlParameter[] param = new SqlParameter[2];
 
-                        param[1] = new SqlParameter("@out_ClientName", SqlDbType.NVarChar, 100);
-                        param[1].Value = txtCname.Text;
+                    param[0] = new SqlParameter("@out_ClientReportnumb", SqlDbType.VarChar, 50);
+                    param[0].Value = report;
 
-                        cmd.Parameters.AddRange(param);
-                        cn.Open();
-                        cmd.ExecuteNonQuery();
-                        cn.Close();
-                        AppMsg.Show("تمت إضافة العميل بنجاح", "تمت", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        txtCname.Enabled = false;
-                        txtCReportNumb.Enabled = false;
-                        btnAdd.Enabled = false;
-                        gbCash.Enabled = true;
-                        btnLookUpProd.Enabled = true;
-                        pItems.Enabled = true;
-                        EnableBarcodeEntry();
+                    param[1] = new SqlParameter("@out_ClientName", SqlDbType.NVarChar, 100);
+                    param[1].Value = name;
 
-                        lblCReport.Text = txtCReportNumb.Text;
-                    }
+                    cmd.Parameters.AddRange(param);
+                    cn.Open();
+                    cmd.ExecuteNonQuery();
+                    cn.Close();
+
+                    txtCname.Enabled = false;
+                    txtCReportNumb.Enabled = false;
+                    btnAdd.Enabled = false;
+                    lblCReport.Text = report;
+                    StartSaleSession();
                 }
                 catch (Exception ex)
                 {
-                    AppMsg.Show(ex.Message);
-                }
-                finally
-                {
-                    cn.Close();
+                    // لو الرقم موجود (سباق) — نحمّل العميل الموجود
+                    if (TryLoadExistingClient(report))
+                        return;
+
+                    AppMsg.Show(this, "تعذر إضافة العميل:\n" + ex.Message, stitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -246,50 +342,115 @@ namespace InventoryOrder.Forms
 
         private void btncanOrder_Click(object sender, EventArgs e)
         {
-            using (SqlConnection cn = new SqlConnection(CS))
+            if (dgvCash.Rows.Count == 0)
             {
-                if (AppMsg.Show("هل تريد إلغاء هذه العملية؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    cn.Open();
-                    cm = new SqlCommand("DELETE FROM tblCash WHERE transno = @transno AND C_Status = 'Pending'", cn);
-                    cm.Parameters.AddWithValue("@transno", lblTranNo.Text);
-                    cm.ExecuteNonQuery();
-                    cn.Close();
-                    AppMsg.Show("تم إلغاء العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadCart();
-                    txtBarcode.Clear();
-                    ResetQtyToDefault();
-                    if (pItems.Enabled)
-                        txtBarcode.Focus();
-                }
+                AppMsg.Show(this, "السلة فاضية — مفيش حاجة للإلغاء", stitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string confirm =
+                "هل تريد إلغاء هذه العملية؟\n" +
+                "عدد الأصناف: " + dgvCash.Rows.Count + "\n" +
+                "الإجمالي: " + (lbltotal.Text ?? "0.00");
+
+            if (AppMsg.Show(this, confirm, stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return; // منغير رسالة «تم الإلغاء»
+
+            try
+            {
+                ClearPendingCart();
+                LoadCart();
+                txtBarcode.Clear();
+                ResetQtyToDefault();
+                if (pItems.Enabled)
+                    txtBarcode.Focus();
+            }
+            catch (Exception ex)
+            {
+                AppMsg.Show(this, "تعذر إلغاء العملية:\n" + ex.Message, stitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void txtCReportNumb_TextChanged(object sender, EventArgs e)
         {
-            using (SqlConnection cn = new SqlConnection(CS))
+            if (_suspendClientLookup || _saleStarted)
+                return;
+
+            string report = (txtCReportNumb.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(report))
+                return;
+
+            TryLoadExistingClient(report);
+        }
+
+        private void txtCReportNumb_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter || _saleStarted) return;
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+
+            string report = (txtCReportNumb.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(report))
             {
+                txtCReportNumb.BackColor = Color.MistyRose;
+                return;
+            }
+
+            if (TryLoadExistingClient(report))
+                return;
+
+            // عميل جديد — روح للاسم ثم Enter / إضافة
+            txtCname.ReadOnly = false;
+            txtCname.Focus();
+            txtCname.SelectAll();
+        }
+
+        private void txtCname_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter || _saleStarted) return;
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+            btnAdd_Click(btnAdd, EventArgs.Empty);
+        }
+
+        /// <returns>true لو العميل موجود واتفتحت جلسة البيع</returns>
+        private bool TryLoadExistingClient(string report)
+        {
+            report = (report ?? "").Trim();
+            if (string.IsNullOrEmpty(report))
+                return false;
+
+            using (SqlConnection cn = new SqlConnection(CS))
+            using (SqlCommand cmd = new SqlCommand(
+                "SELECT out_ClientName FROM tblClient WHERE out_ClientReportnumb = @id", cn))
+            {
+                cmd.Parameters.AddWithValue("@id", report);
                 cn.Open();
-                if (txtCReportNumb.Text != "")
+                object nameObj = cmd.ExecuteScalar();
+                if (nameObj == null || nameObj == DBNull.Value)
+                    return false;
+
+                _suspendClientLookup = true;
+                try
                 {
-                    string query = " SELECT * FROM tblClient WHERE out_ClientReportnumb = @out_ClientReportnumb";
-                    SqlCommand cmd = new SqlCommand(query, cn);
-                    cmd.Parameters.AddWithValue("@out_ClientReportnumb", txtCReportNumb.Text);
-                    SqlDataReader dr = cmd.ExecuteReader();
-                    while (dr.Read())
-                    {
-                        txtCname.Text = dr.GetValue(1).ToString();
-                        txtCname.ReadOnly = true;
-                        gbCash.Enabled = true;
-                        pItems.Enabled = true;
-                        btnLookUpProd.Enabled = true;
-                        btnAdd.Enabled = false;
-                        txtCReportNumb.Enabled = false;
-                        lblCReport.Text = txtCReportNumb.Text;
-                        EnableBarcodeEntry();
-                    }
-                    cn.Close();
+                    txtCReportNumb.Text = report;
+                    txtCname.Text = Convert.ToString(nameObj);
+                    txtCname.ReadOnly = true;
+                    txtCname.BackColor = SystemColors.Window;
+                    txtCReportNumb.BackColor = SystemColors.Window;
+                    txtCReportNumb.Enabled = false;
+                    txtCname.Enabled = false;
+                    btnAdd.Enabled = false;
+                    lblCReport.Text = report;
+                    StartSaleSession();
                 }
+                finally
+                {
+                    _suspendClientLookup = false;
+                }
+                return true;
             }
         }
 
@@ -359,8 +520,10 @@ namespace InventoryOrder.Forms
                     dr.Close();
                     cn.Close();
                     lbltotal.Text = total.ToString("#,##0.00");
-                    if (hascart) { gbOrder.Enabled = true; }
-                    else { gbOrder.Enabled = false; }
+                    gbCash.Text = hascart
+                        ? "سلة البيع (" + i + ")  |  الإجمالي: " + lbltotal.Text
+                        : "المنتجات التي تم اخذها بواسطة العميل:";
+                    gbOrder.Enabled = hascart && _saleStarted;
                 }
                 catch (Exception ex)
                 {
@@ -511,7 +674,8 @@ namespace InventoryOrder.Forms
         {
             if (!pItems.Enabled || !txtBarcode.Enabled)
             {
-                AppMsg.Show("ابدأ عملية البيع أولًا (أدخل رقم العميل)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppMsg.Show(this, "ابدأ عملية البيع أولًا (أدخل رقم العميل)", stitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -525,7 +689,8 @@ namespace InventoryOrder.Forms
                     int requestedQty;
                     if (!int.TryParse((txtQty.Text ?? "").Trim(), out requestedQty) || requestedQty <= 0)
                     {
-                        AppMsg.Show("من فضلك أدخل كمية صحيحة قبل المسح (رقم أكبر من صفر)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show(this, "من فضلك أدخل كمية صحيحة قبل المسح (رقم أكبر من صفر)", stitle,
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtQty.Text = "1";
                         txtQty.Focus();
                         txtQty.SelectAll();
@@ -534,7 +699,8 @@ namespace InventoryOrder.Forms
 
                     if (requestedQty > 9999)
                     {
-                        AppMsg.Show("الكمية كبيرة جدًا. الحد الأقصى 9999", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show(this, "الكمية كبيرة جدًا. الحد الأقصى 9999", stitle,
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtQty.Focus();
                         txtQty.SelectAll();
                         return;
@@ -571,6 +737,11 @@ namespace InventoryOrder.Forms
                             ResetQtyToDefault();
                             txtBarcode.Focus();
                         }
+                        else
+                        {
+                            // فشل — متسمسحش الكود (زي دروس الجلسة)
+                            txtBarcode.SelectAll();
+                        }
                         return;
                     }
                     dr.Close();
@@ -594,7 +765,8 @@ ISNULL((
                     if (totalAvailable <= 0)
                     {
                         cn.Close();
-                        AppMsg.Show("كود الصنف غير موجود أو بدون كمية متاحة: " + barcode, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show(this, "كود الصنف غير موجود أو بدون كمية متاحة: " + barcode, stitle,
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtBarcode.SelectAll();
                         return;
                     }
@@ -602,7 +774,9 @@ ISNULL((
                     if (totalAvailable < requestedQty)
                     {
                         cn.Close();
-                        AppMsg.Show("الكمية غير كافية. المتاح إجماليًا: " + totalAvailable + " — المطلوب: " + requestedQty, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show(this,
+                            "الكمية غير كافية. المتاح إجماليًا: " + totalAvailable + " — المطلوب: " + requestedQty,
+                            stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         txtBarcode.SelectAll();
                         return;
                     }
@@ -643,13 +817,17 @@ ISNULL((
 
                     if (added <= 0)
                     {
-                        AppMsg.Show("تعذر إضافة الصنف للسلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show(this, "تعذر إضافة الصنف للسلة", stitle,
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtBarcode.SelectAll();
                         return;
                     }
 
                     if (remain > 0)
                     {
-                        AppMsg.Show("تم إضافة " + added + " فقط من أصل " + requestedQty + " (الكمية المتاحة أقل من المطلوب)", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppMsg.Show(this,
+                            "تم إضافة " + added + " فقط من أصل " + requestedQty + " (الكمية المتاحة أقل من المطلوب)",
+                            stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
 
                     txtBarcode.Clear();
@@ -659,7 +837,8 @@ ISNULL((
                 catch (Exception ex)
                 {
                     cn.Close();
-                    AppMsg.Show(ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    AppMsg.Show(this, ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtBarcode.SelectAll();
                 }
                 finally
                 {
@@ -668,27 +847,100 @@ ISNULL((
             }
         }
 
+        private void dgvCash_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (dgvCash.Columns[e.ColumnIndex].Name == "Delete") return;
+            if (!_saleStarted || !pItems.Enabled) return;
+
+            EditCartQtyAt(e.RowIndex);
+        }
+
+        private void EditCartQtyAt(int rowIndex)
+        {
+            if (rowIndex < 0 || rowIndex >= dgvCash.Rows.Count) return;
+
+            var row = dgvCash.Rows[rowIndex];
+            string rowCashId = Convert.ToString(row.Cells[1].Value);
+            string productDbId = Convert.ToString(row.Cells[2].Value);
+            string fatoraId = Convert.ToString(row.Cells[3].Value);
+            string productCode = Convert.ToString(row.Cells[4].Value);
+            string currentQtyText = Convert.ToString(row.Cells[7].Value);
+
+            if (string.IsNullOrWhiteSpace(rowCashId) || string.IsNullOrWhiteSpace(productDbId))
+            {
+                AppMsg.Show(this, "تعذر تحديد الصنف", stitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!int.TryParse(currentQtyText, out int currentQty) || currentQty <= 0)
+                currentQty = 1;
+
+            int availableStock = 0;
+            using (SqlConnection cn = new SqlConnection(CS))
+            using (SqlCommand cmd = new SqlCommand(
+                @"SELECT ISNULL(product_QTY,0)
+                  FROM tblProduct
+                  WHERE ID = @id
+                    AND Product_id = @product_id
+                    AND fatora_id = @fatora_id
+                    AND f_status = 1
+                    AND pf_status = 1", cn))
+            {
+                cmd.Parameters.AddWithValue("@id", productDbId);
+                cmd.Parameters.AddWithValue("@product_id", productCode ?? "");
+                cmd.Parameters.AddWithValue("@fatora_id", fatoraId ?? "");
+                cn.Open();
+                object stockObj = cmd.ExecuteScalar();
+                if (stockObj != null && stockObj != DBNull.Value)
+                    availableStock = Convert.ToInt32(stockObj);
+            }
+
+            using (Qty qtyForm = new Qty(this))
+            {
+                qtyForm.PrepareEdit(rowCashId, availableStock, currentQty);
+                qtyForm.ShowDialog(this);
+            }
+
+            if (pItems.Enabled)
+                txtBarcode.Focus();
+        }
+
         private void dgvCash_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
             string colName = dgvCash.Columns[e.ColumnIndex].Name;
 
-            if (colName == "Delete")
+            if (colName != "Delete")
+                return;
+
+            string rowCashId = Convert.ToString(dgvCash.Rows[e.RowIndex].Cells[1].Value);
+            string prodName = Convert.ToString(dgvCash.Rows[e.RowIndex].Cells[5].Value);
+            if (string.IsNullOrWhiteSpace(rowCashId))
             {
-                if (AppMsg.Show("هل تريد حذف هذا الصنف من السلة؟", stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    using (SqlConnection cn = new SqlConnection(CS))
-                    {
-                        cn.Open();
-                        cm = new SqlCommand("DELETE FROM tblCash WHERE Cash_id = @id AND C_Status = 'Pending'", cn);
-                        cm.Parameters.AddWithValue("@id", dgvCash.Rows[e.RowIndex].Cells[1].Value.ToString());
-                        cm.ExecuteNonQuery();
-                        cn.Close();
-                    }
-                    AppMsg.Show("تم الحذف بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadCart();
-                }
+                AppMsg.Show(this, "تعذر تحديد الصنف", stitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
+
+            if (AppMsg.Show(this,
+                    "حذف من السلة؟\n" + (prodName ?? ""),
+                    stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            using (SqlConnection cn = new SqlConnection(CS))
+            using (SqlCommand cmd = new SqlCommand(
+                "DELETE FROM tblCash WHERE Cash_id = @id AND C_Status = 'Pending'", cn))
+            {
+                cmd.Parameters.AddWithValue("@id", rowCashId);
+                cn.Open();
+                cmd.ExecuteNonQuery();
+            }
+            // منغير رسالة نجاح مزعجة — التحديث يكفي
+            LoadCart();
+            if (pItems.Enabled)
+                txtBarcode.Focus();
         }
 
         private void dgvCash_SelectionChanged(object sender, EventArgs e)
@@ -701,14 +953,25 @@ ISNULL((
 
         private void Cash_Load(object sender, EventArgs e)
         {
-            LayoutCashPanels();
         }
 
         private void btnLookUpProd_Click_1(object sender, EventArgs e)
         {
-            LookUpProducts lookUp = new LookUpProducts(this);
-            lookUp.loadprod();
-            lookUp.ShowDialog();
+            if (!btnLookUpProd.Enabled)
+            {
+                AppMsg.Show(this, "ابدأ عملية البيع أولًا", stitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (LookUpProducts lookUp = new LookUpProducts(this))
+            {
+                lookUp.loadprod();
+                lookUp.ShowDialog(this);
+            }
+            LoadCart();
+            if (pItems.Enabled)
+                txtBarcode.Focus();
         }
 
         private void btnAddorder_Click(object sender, EventArgs e)
@@ -725,15 +988,19 @@ ISNULL((
         {
             if (dgvCash.Rows.Count == 0)
             {
-                AppMsg.Show("لا توجد أصناف في السلة", stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppMsg.Show(this, "لا توجد أصناف في السلة", stitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            string confirmMsg = printReceipt
-                ? "هل تريد تأكيد هذه العملية وطباعة الريسيت؟"
-                : "هل تريد تأكيد هذه العملية؟";
+            string confirmMsg =
+                (printReceipt
+                    ? "تأكيد العملية وطباعة الريسيت؟\n"
+                    : "تأكيد هذه العملية؟\n") +
+                "عدد الأصناف: " + dgvCash.Rows.Count + "\n" +
+                "الإجمالي: " + (lbltotal.Text ?? "0.00");
 
-            if (AppMsg.Show(confirmMsg, stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (AppMsg.Show(this, confirmMsg, stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
 
             using (SqlConnection cn = new SqlConnection(CS))
@@ -811,12 +1078,15 @@ ISNULL((
 
                     if (printReceipt)
                     {
-                        Reciept recept = new Reciept(this);
-                        recept.LoadRecept();
-                        recept.ShowDialog();
+                        using (Reciept recept = new Reciept(this))
+                        {
+                            recept.LoadRecept();
+                            recept.ShowDialog(this);
+                        }
                     }
 
-                    AppMsg.Show("تمت العملية بنجاح", stitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    AppMsg.Show(this, "تمت العملية بنجاح", stitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                     GetTranNo();
                     LoadCart();
                     txtBarcode.Clear();
@@ -827,7 +1097,8 @@ ISNULL((
                 catch (Exception ex)
                 {
                     try { tran.Rollback(); } catch { }
-                    AppMsg.Show("تم إلغاء العملية بالكامل:\n" + ex.Message, stitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    AppMsg.Show(this, "تم إلغاء العملية بالكامل:\n" + ex.Message, stitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -838,18 +1109,7 @@ ISNULL((
 
         private void btnCancel_Click_1(object sender, EventArgs e)
         {
-            txtCname.Text = "";
-            txtCReportNumb.Text = "";
-            txtCname.ReadOnly = false;
-            gbCash.Enabled = false;
-
-            txtCname.Enabled = true;
-            pItems.Enabled = false;
-            txtCReportNumb.Enabled = true;
-            btnLookUpProd.Enabled = false;
-            btnAdd.Enabled = true;
-            txtBarcode.Clear();
-            ResetQtyToDefault();
+            HandleEscape();
         }
 
         private void btnPrintOrd_Click(object sender, EventArgs e)
@@ -863,6 +1123,26 @@ ISNULL((
 
         private void Cash_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (dgvCash.Rows.Count == 0)
+                return;
+
+            DialogResult ans = AppMsg.Show(this,
+                "هناك أصناف في السلة لم تُؤكَّد بعد (" + dgvCash.Rows.Count + ").\n" +
+                "هل تريد تفريغ السلة وإغلاق الشاشة؟",
+                stitle, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+
+            if (ans == DialogResult.Cancel)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            if (ans == DialogResult.Yes)
+            {
+                try { ClearPendingCart(); }
+                catch { /* الإغلاق أولوية */ }
+            }
+            // No = إغلاق مع الإبقاء على السلة المعلّقة في DB لنفس رقم العملية
         }
     }
 }

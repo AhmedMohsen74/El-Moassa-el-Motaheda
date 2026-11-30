@@ -239,19 +239,9 @@ namespace InventoryOrder.Forms
             ShowAppDialog(new Forms.Fatora());
         }
 
-        private void اضافةمنتجToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void اداToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ShowAppDialog(new Forms.Product());
-        }
-
-        private void اضافةاصنافالفاتورةToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ShowAppDialog(new Forms.ProductModules("mohsen"));
         }
 
         private void صرفمنتجاتToolStripMenuItem1_Click(object sender, EventArgs e)
@@ -262,8 +252,9 @@ namespace InventoryOrder.Forms
         private void منتجاتالفاتورةالأصليةToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Forms.Product f = new Forms.Product();
-            f.groupBox2.Enabled = false;
-            f.btnRefresh.Enabled = false;
+            f.Text = "عرض المنتجات المتبقية (بدون تعديل)";
+            f.groupBox2.Enabled = false; // إخفاء حذف/تعديل — عرض فقط
+            f.btnRefresh.Enabled = true;  // التحديث مسموح في وضع العرض
             ShowAppDialog(f);
         }
 
@@ -318,6 +309,31 @@ namespace InventoryOrder.Forms
         private void OpenExpenses(int tabIndex)
         {
             ShowAppDialog(new Expenses(tabIndex));
+        }
+
+        public void OpenCashDialog()
+        {
+            ShowAppDialog(new Forms.Cash());
+        }
+
+        public void OpenFatoraDialog()
+        {
+            ShowAppDialog(new Forms.Fatora());
+        }
+
+        public void OpenProductsDialog()
+        {
+            ShowAppDialog(new Forms.Product());
+        }
+
+        public void OpenClientsDialog()
+        {
+            ShowAppDialog(new Clients());
+        }
+
+        public void OpenExpensesDialog(int tabIndex)
+        {
+            OpenExpenses(tabIndex);
         }
 
         private void اضافةمصروفToolStripMenuItem_Click(object sender, EventArgs e)

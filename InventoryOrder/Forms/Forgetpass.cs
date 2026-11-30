@@ -21,11 +21,17 @@ namespace InventoryOrder.Forms
             InitializeComponent();
             FormUi.DisableResize(this);
             l = log;
+            AcceptButton = btnSave;
+            CancelButton = button1;
+            Shown += (s, e) =>
+            {
+                Security.Focus();
+                Security.SelectAll();
+            };
         }
 
         private void label1_Click(object sender, EventArgs e)
         {
-
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -33,21 +39,28 @@ namespace InventoryOrder.Forms
             if (Security.Text == "21222425")
             {
                 AppMsg.Show("اهلا بك", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                l.Hide();
-
                 Mainform s = new Mainform();
-                this.Hide();
+                s.FormClosed += (snd, args) =>
+                {
+                    if (l != null && !l.IsDisposed)
+                        l.Show();
+                };
                 s.Show();
+                if (l != null && !l.IsDisposed)
+                    l.Hide();
+                Close();
             }
             else
             {
                 AppMsg.Show("ليست لديك احقية الدخول", title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Security.SelectAll();
+                Security.Focus();
             }
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         private void Security_KeyPress(object sender, KeyPressEventArgs e)

@@ -20,6 +20,13 @@ namespace InventoryOrder.Forms
         {
             InitializeComponent();
             FormUi.DisableResize(this);
+            // إلغاء يخرج من غير ما Validation يحبس المستخدم
+            button1.CausesValidation = false;
+            CancelButton = button1;
+            AcceptButton = btnUpdate;
+            AutoValidate = AutoValidate.EnableAllowFocusChange;
+            // سعر البيع قابل للتعديل — متبقاش Locked على +14% فقط
+            txtsell.ReadOnly = false;
             this.Shown += UpdateProducts_Shown;
         }
 
@@ -33,6 +40,16 @@ namespace InventoryOrder.Forms
             if (TryParseMoney(txttotal.Text, out double total))
                 txttotal.Text = FormatMoney(total);
             CaptureOriginalPrices();
+            if (txtname != null && txtname.CanFocus && !txtname.ReadOnly)
+            {
+                txtname.Focus();
+                txtname.SelectAll();
+            }
+            else if (txtpurch != null && txtpurch.CanFocus)
+            {
+                txtpurch.Focus();
+                txtpurch.SelectAll();
+            }
         }
 
         private void CaptureOriginalPrices()
@@ -206,9 +223,10 @@ WHERE Product_id = @pid
 
                     AppMsg.Show("تم التعديل بنجاح.\n" + scope, "تعديل منتج",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    this.Dispose();
                     Classes.CLS_Products bs = new Classes.CLS_Products();
                     bs.loadproducts();
+                    DialogResult = DialogResult.OK;
+                    Close();
                 }
                 catch (Exception ex)
                 {
@@ -277,8 +295,11 @@ WHERE Product_id = @pid
                 }
 
                 txtpurch.Text = FormatMoney(purch);
-                txtsell.Text = FormatMoney(purch + (purch * 0.14));
                 txttotal.Text = FormatMoney(purch * qty);
+
+                // متكتبش فوق سعر البيع لو العميل معدّله — اقتراح من نسبة الإعدادات فقط لو البيع فاضي
+                if (string.IsNullOrWhiteSpace(txtsell.Text))
+                    txtsell.Text = FormatMoney(AppSettings.SuggestSellPrice(purch));
             }
             catch
             {
@@ -293,7 +314,9 @@ WHERE Product_id = @pid
 
         private void button1_Click(object sender, EventArgs e)
         {
-            this.Close();
+            AutoValidate = AutoValidate.Disable;
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
         private void txtID_KeyPress(object sender, KeyPressEventArgs e)

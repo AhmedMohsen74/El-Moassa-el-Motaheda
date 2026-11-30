@@ -80,6 +80,8 @@ namespace InventoryOrder.Forms
             this.button1.Location = new System.Drawing.Point(79, 607);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(237, 66);
+            this.button1.CausesValidation = false;
+            this.button1.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.button1.TabIndex = 21;
             this.button1.Text = "الغاء";
             this.button1.UseVisualStyleBackColor = false;
@@ -105,7 +107,7 @@ namespace InventoryOrder.Forms
             this.txtsell.Font = new System.Drawing.Font("Century Gothic", 14.26415F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtsell.Location = new System.Drawing.Point(79, 470);
             this.txtsell.Name = "txtsell";
-            this.txtsell.ReadOnly = true;
+            this.txtsell.ReadOnly = false;
             this.txtsell.Size = new System.Drawing.Size(414, 34);
             this.txtsell.TabIndex = 19;
             // 

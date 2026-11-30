@@ -18,6 +18,7 @@ namespace InventoryOrder.Classes
             { "FatoraDelete", "حذف فاتورة" },
             { "FatoraRestore", "استرجاع فاتورة" },
             { "ExpenseAdd", "إضافة مصروف" },
+            { "ExpenseDelete", "حذف مصروف" },
         };
 
         private static readonly Dictionary<string, string> EntityAr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -137,6 +138,7 @@ SELECT Audit_id AS [م],
             WHEN N'FatoraDelete' THEN N'حذف فاتورة'
             WHEN N'FatoraRestore' THEN N'استرجاع فاتورة'
             WHEN N'ExpenseAdd' THEN N'إضافة مصروف'
+            WHEN N'ExpenseDelete' THEN N'حذف مصروف'
             ELSE ActionName
        END AS [العملية],
        CASE EntityName

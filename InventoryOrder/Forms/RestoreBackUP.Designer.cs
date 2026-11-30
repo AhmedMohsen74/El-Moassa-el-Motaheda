@@ -82,7 +82,7 @@ namespace InventoryOrder.Forms
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(111, 19);
             this.label1.TabIndex = 8;
-            this.label1.Text = "Select Folder:";
+            this.label1.Text = "اختر الملف:";
             // 
             // openFileDialog1
             // 
@@ -113,7 +113,8 @@ namespace InventoryOrder.Forms
             this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.Name = "RestoreBackUP";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "استعادة نسخة محفوظة";
+            this.KeyPreview = true;
+            this.Text = "استعادة نسخة محفوظة | Esc إغلاق";
             this.ResumeLayout(false);
             this.PerformLayout();
 

@@ -23,6 +23,13 @@ namespace InventoryOrder.Forms
             InitializeComponent();
             FormUi.DisableResize(this);
             client = c;
+            AcceptButton = btnUpdate;
+            CancelButton = btnCancel;
+            Shown += (s, e) =>
+            {
+                txtCname.Focus();
+                txtCname.SelectAll();
+            };
         }
 
         private void btnCancel_Click(object sender, EventArgs e)

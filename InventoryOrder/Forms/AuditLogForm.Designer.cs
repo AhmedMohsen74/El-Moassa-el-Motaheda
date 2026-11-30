@@ -113,7 +113,7 @@ namespace InventoryOrder.Forms
             this.btnExport.Name = "btnExport";
             this.btnExport.Size = new System.Drawing.Size(78, 58);
             this.btnExport.TabIndex = 8;
-            this.btnExport.Text = "Excel";
+            this.btnExport.Text = "تصدير Excel";
             this.btnExport.UseVisualStyleBackColor = true;
             this.btnExport.Click += new System.EventHandler(this.btnExport_Click);
             // 

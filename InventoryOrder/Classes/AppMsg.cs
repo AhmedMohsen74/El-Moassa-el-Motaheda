@@ -60,7 +60,16 @@ namespace InventoryOrder.Classes
         public static DialogResult Show(IWin32Window owner, string text, string caption,
             MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
         {
-            using (var dlg = new AppMsgForm(text ?? "", caption ?? "", buttons, icon, defaultButton))
+            return Show(owner, text, caption, buttons, icon, defaultButton, null, null, null);
+        }
+
+        /// <summary>نفس Show مع نصوص مخصصة لأزرار نعم/لا/إلغاء (أو أي زر مطابق).</summary>
+        public static DialogResult Show(IWin32Window owner, string text, string caption,
+            MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton,
+            string yesText, string noText, string cancelText)
+        {
+            using (var dlg = new AppMsgForm(text ?? "", caption ?? "", buttons, icon, defaultButton,
+                yesText, noText, cancelText))
             {
                 dlg.StartPosition = (owner is Control)
                     ? FormStartPosition.CenterParent
@@ -73,9 +82,17 @@ namespace InventoryOrder.Classes
 
         private sealed class AppMsgForm : Form
         {
+            private readonly string _yesText;
+            private readonly string _noText;
+            private readonly string _cancelText;
+
             public AppMsgForm(string text, string caption, MessageBoxButtons buttons,
-                MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
+                MessageBoxIcon icon, MessageBoxDefaultButton defaultButton,
+                string yesText = null, string noText = null, string cancelText = null)
             {
+                _yesText = string.IsNullOrWhiteSpace(yesText) ? "نعم" : yesText;
+                _noText = string.IsNullOrWhiteSpace(noText) ? "لا" : noText;
+                _cancelText = string.IsNullOrWhiteSpace(cancelText) ? "إلغاء" : cancelText;
                 Text = string.IsNullOrWhiteSpace(caption) ? "رسالة" : caption;
                 FormBorderStyle = FormBorderStyle.FixedDialog;
                 MaximizeBox = false;
@@ -94,7 +111,10 @@ namespace InventoryOrder.Classes
                 const int pad = 24;
                 const int gap = 16;
                 const int iconSize = 40;
-                const int formWidth = 480;
+                // أعرض شوية لو الأزرار بنصوص طويلة
+                int formWidth = 480;
+                if (!string.IsNullOrWhiteSpace(yesText) || !string.IsNullOrWhiteSpace(noText) || !string.IsNullOrWhiteSpace(cancelText))
+                    formWidth = 620;
 
                 int textWidth = formWidth - pad * 2 - (hasIcon ? gap + iconSize : 0);
                 Size textSize = TextRenderer.MeasureText(
@@ -195,13 +215,13 @@ namespace InventoryOrder.Classes
                         CancelButton = FindButton(panel, DialogResult.Cancel);
                         break;
                     case MessageBoxButtons.YesNo:
-                        panel.Controls.Add(MakeButton("نعم", DialogResult.Yes, defaultButton == MessageBoxDefaultButton.Button1));
-                        panel.Controls.Add(MakeButton("لا", DialogResult.No, defaultButton == MessageBoxDefaultButton.Button2));
+                        panel.Controls.Add(MakeButton(_yesText, DialogResult.Yes, defaultButton == MessageBoxDefaultButton.Button1));
+                        panel.Controls.Add(MakeButton(_noText, DialogResult.No, defaultButton == MessageBoxDefaultButton.Button2));
                         break;
                     case MessageBoxButtons.YesNoCancel:
-                        panel.Controls.Add(MakeButton("نعم", DialogResult.Yes, defaultButton == MessageBoxDefaultButton.Button1));
-                        panel.Controls.Add(MakeButton("لا", DialogResult.No, defaultButton == MessageBoxDefaultButton.Button2));
-                        panel.Controls.Add(MakeButton("إلغاء", DialogResult.Cancel, defaultButton == MessageBoxDefaultButton.Button3));
+                        panel.Controls.Add(MakeButton(_yesText, DialogResult.Yes, defaultButton == MessageBoxDefaultButton.Button1));
+                        panel.Controls.Add(MakeButton(_noText, DialogResult.No, defaultButton == MessageBoxDefaultButton.Button2));
+                        panel.Controls.Add(MakeButton(_cancelText, DialogResult.Cancel, defaultButton == MessageBoxDefaultButton.Button3));
                         CancelButton = FindButton(panel, DialogResult.Cancel);
                         break;
                     case MessageBoxButtons.RetryCancel:
@@ -231,14 +251,17 @@ namespace InventoryOrder.Classes
 
             private Button MakeButton(string text, DialogResult result, bool isDefault)
             {
+                Size textSize = TextRenderer.MeasureText(text ?? "", Font);
+                int w = Math.Max(96, textSize.Width + 28);
                 var b = new Button
                 {
                     Text = text,
                     DialogResult = result,
-                    Size = new Size(96, 32),
+                    Size = new Size(Math.Min(w, 260), 36),
                     Margin = new Padding(6, 0, 0, 0),
                     FlatStyle = FlatStyle.System,
-                    RightToLeft = RightToLeft.Yes
+                    RightToLeft = RightToLeft.Yes,
+                    AutoEllipsis = true
                 };
                 if (isDefault)
                     AcceptButton = b;

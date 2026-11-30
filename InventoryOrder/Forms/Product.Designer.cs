@@ -101,6 +101,7 @@ namespace InventoryOrder.Forms
             this.dgvProducts.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvProducts.Size = new System.Drawing.Size(1298, 426);
             this.dgvProducts.TabIndex = 3;
+            this.dgvProducts.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvProducts_CellDoubleClick);
             // 
             // Column1
             // 
@@ -203,10 +204,10 @@ namespace InventoryOrder.Forms
             this.groupBox2.Font = new System.Drawing.Font("Century Gothic", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox2.Location = new System.Drawing.Point(28, 584);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(1324, 134);
+            this.groupBox2.Size = new System.Drawing.Size(1277, 134);
             this.groupBox2.TabIndex = 13;
             this.groupBox2.TabStop = false;
-            this.groupBox2.Text = "العمليات المتااحة:";
+            this.groupBox2.Text = "العمليات المتاحة:";
             // 
             // btnPrint
             // 
@@ -214,7 +215,7 @@ namespace InventoryOrder.Forms
             this.btnPrint.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPrint.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnPrint.Image = ((System.Drawing.Image)(resources.GetObject("btnPrint.Image")));
-            this.btnPrint.Location = new System.Drawing.Point(352, 23);
+            this.btnPrint.Location = new System.Drawing.Point(259, 26);
             this.btnPrint.Name = "btnPrint";
             this.btnPrint.Size = new System.Drawing.Size(156, 84);
             this.btnPrint.TabIndex = 11;
@@ -228,7 +229,7 @@ namespace InventoryOrder.Forms
             this.button4.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button4.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button4.ForeColor = System.Drawing.SystemColors.Control;
-            this.button4.Location = new System.Drawing.Point(834, 36);
+            this.button4.Location = new System.Drawing.Point(741, 39);
             this.button4.Name = "button4";
             this.button4.Size = new System.Drawing.Size(217, 58);
             this.button4.TabIndex = 8;
@@ -243,7 +244,7 @@ namespace InventoryOrder.Forms
             this.button3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button3.Font = new System.Drawing.Font("Microsoft Sans Serif", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button3.ForeColor = System.Drawing.Color.White;
-            this.button3.Location = new System.Drawing.Point(558, 36);
+            this.button3.Location = new System.Drawing.Point(465, 39);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(217, 58);
             this.button3.TabIndex = 7;
@@ -298,7 +299,7 @@ namespace InventoryOrder.Forms
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(98, 45);
             this.btnRefresh.TabIndex = 14;
-            this.btnRefresh.Text = "Refresh";
+            this.btnRefresh.Text = "تحديث";
             this.btnRefresh.UseVisualStyleBackColor = false;
             this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
             // 
@@ -306,7 +307,7 @@ namespace InventoryOrder.Forms
             // 
             this.txtRowID.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.txtRowID.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtRowID.Location = new System.Drawing.Point(48, 51);
+            this.txtRowID.Location = new System.Drawing.Point(28, 48);
             this.txtRowID.Name = "txtRowID";
             this.txtRowID.ReadOnly = true;
             this.txtRowID.Size = new System.Drawing.Size(100, 20);
@@ -326,6 +327,7 @@ namespace InventoryOrder.Forms
             this.Font = new System.Drawing.Font("Century Gothic", 10.18868F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.KeyPreview = true;
             this.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.Name = "Product";
             this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
