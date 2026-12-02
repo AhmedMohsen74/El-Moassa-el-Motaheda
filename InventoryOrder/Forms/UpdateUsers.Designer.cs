@@ -41,6 +41,8 @@ namespace InventoryOrder.Forms
             this.txtname = new System.Windows.Forms.TextBox();
             this.txtpass = new System.Windows.Forms.TextBox();
             this.txtusername = new System.Windows.Forms.TextBox();
+            this.lblRole = new System.Windows.Forms.Label();
+            this.cmbRole = new System.Windows.Forms.ComboBox();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -57,6 +59,8 @@ namespace InventoryOrder.Forms
             this.groupBox1.Controls.Add(this.txtname);
             this.groupBox1.Controls.Add(this.txtpass);
             this.groupBox1.Controls.Add(this.txtusername);
+            this.groupBox1.Controls.Add(this.lblRole);
+            this.groupBox1.Controls.Add(this.cmbRole);
             this.groupBox1.Font = new System.Drawing.Font("Arial Narrow", 16.30189F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox1.Location = new System.Drawing.Point(14, 12);
             this.groupBox1.Name = "groupBox1";
@@ -172,6 +176,30 @@ namespace InventoryOrder.Forms
             this.txtusername.Size = new System.Drawing.Size(305, 33);
             this.txtusername.TabIndex = 0;
             // 
+            // lblRole
+            // 
+            this.lblRole.AutoSize = true;
+            this.lblRole.Font = new System.Drawing.Font("Arial Narrow", 12F);
+            this.lblRole.Location = new System.Drawing.Point(365, 350);
+            this.lblRole.Name = "lblRole";
+            this.lblRole.Size = new System.Drawing.Size(72, 22);
+            this.lblRole.TabIndex = 10;
+            this.lblRole.Text = "الصلاحية:";
+            // 
+            // cmbRole
+            // 
+            this.cmbRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbRole.Font = new System.Drawing.Font("Century Gothic", 12F);
+            this.cmbRole.Items.AddRange(new object[] {
+            "مدير",
+            "موظف",
+            "كاشير"});
+            this.cmbRole.Location = new System.Drawing.Point(33, 347);
+            this.cmbRole.Name = "cmbRole";
+            this.cmbRole.Size = new System.Drawing.Size(305, 33);
+            this.cmbRole.TabIndex = 9;
+            this.cmbRole.Text = "موظف";
+            // 
             // UpdateUsers
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 22F);
@@ -207,5 +235,7 @@ namespace InventoryOrder.Forms
         public System.Windows.Forms.Button btnUpdate;
         public System.Windows.Forms.Button btnAdd;
         public System.Windows.Forms.Label lblId;
+        private System.Windows.Forms.Label lblRole;
+        private System.Windows.Forms.ComboBox cmbRole;
     }
 }

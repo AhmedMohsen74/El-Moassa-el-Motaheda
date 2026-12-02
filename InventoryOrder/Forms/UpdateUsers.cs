@@ -20,7 +20,6 @@ namespace InventoryOrder.Forms
         bool check = false;
         Users user;
         string title = "المؤسسة المتحدة للتكيف";
-        private ComboBox cmbRole;
         private string _initialRole = "موظف";
     public UpdateUsers(Users u)
         {
@@ -29,7 +28,6 @@ namespace InventoryOrder.Forms
             user = u;
             CancelButton = btnCancel;
             KeyPreview = true;
-            SetupRoleCombo();
             KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
@@ -40,27 +38,6 @@ namespace InventoryOrder.Forms
                 txtusername.Focus();
                 txtusername.SelectAll();
             };
-        }
-
-        private void SetupRoleCombo()
-        {
-            Label lblRole = new Label();
-            lblRole.AutoSize = true;
-            lblRole.Location = new Point(365, 350);
-            lblRole.Font = new Font("Arial Narrow", 12F);
-            lblRole.Text = "الصلاحية:";
-            groupBox1.Controls.Add(lblRole);
-
-            cmbRole = new ComboBox();
-            cmbRole.Location = new Point(33, 347);
-            cmbRole.Size = new Size(305, 33);
-            cmbRole.Font = new Font("Century Gothic", 12F);
-            cmbRole.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbRole.Items.Add("مدير");
-            cmbRole.Items.Add("موظف");
-            cmbRole.Items.Add("كاشير");
-            cmbRole.Text = string.IsNullOrWhiteSpace(_initialRole) ? "موظف" : _initialRole;
-            groupBox1.Controls.Add(cmbRole);
         }
 
         public void SetRole(string role)
