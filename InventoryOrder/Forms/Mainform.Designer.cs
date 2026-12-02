@@ -45,17 +45,21 @@ namespace InventoryOrder.Forms
             this.منتجاتالفاتورةالأصليةToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.المنتجاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.اداToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.miPurchaseReorder = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.صرفمنتجاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.صرفمنتجاتToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
             this.استرجاعمنتجاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.مرتجعاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.miPendingSales = new System.Windows.Forms.ToolStripMenuItem();
             this.المستخدمينToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.ادارةالمستخدمينToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.التقاريرToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.المبيعاتاليوميةToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.تقريرالأرباحToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.تقريرالمخازنToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.miDailyClose = new System.Windows.Forms.ToolStripMenuItem();
+            this.miBusinessReports = new System.Windows.Forms.ToolStripMenuItem();
             this.المصروفاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.اضافةمصروفToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.بحثمصروفاتToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -221,6 +225,7 @@ namespace InventoryOrder.Forms
             // 
             this.المنتجاتToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.اداToolStripMenuItem,
+            this.miPurchaseReorder,
             this.toolStripSeparator1});
             this.المنتجاتToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.المنتجاتToolStripMenuItem.ForeColor = System.Drawing.Color.White;
@@ -235,6 +240,13 @@ namespace InventoryOrder.Forms
             this.اداToolStripMenuItem.Text = "ادارة المنتجات (F6)";
             this.اداToolStripMenuItem.Click += new System.EventHandler(this.اداToolStripMenuItem_Click);
             // 
+            // miPurchaseReorder
+            // 
+            this.miPurchaseReorder.Name = "miPurchaseReorder";
+            this.miPurchaseReorder.Size = new System.Drawing.Size(236, 30);
+            this.miPurchaseReorder.Text = "طلبات الشراء المقترحة";
+            this.miPurchaseReorder.Click += new System.EventHandler(this.miPurchaseReorder_Click);
+            // 
             // toolStripSeparator1
             // 
             this.toolStripSeparator1.Name = "toolStripSeparator1";
@@ -245,7 +257,8 @@ namespace InventoryOrder.Forms
             this.صرفمنتجاتToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.صرفمنتجاتToolStripMenuItem1,
             this.استرجاعمنتجاتToolStripMenuItem,
-            this.مرتجعاتToolStripMenuItem});
+            this.مرتجعاتToolStripMenuItem,
+            this.miPendingSales});
             this.صرفمنتجاتToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F);
             this.صرفمنتجاتToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.صرفمنتجاتToolStripMenuItem.Name = "صرفمنتجاتToolStripMenuItem";
@@ -273,6 +286,13 @@ namespace InventoryOrder.Forms
             this.مرتجعاتToolStripMenuItem.Text = "مرتجعات (F4)";
             this.مرتجعاتToolStripMenuItem.Click += new System.EventHandler(this.مرتجعاتToolStripMenuItem_Click);
             // 
+            // miPendingSales
+            // 
+            this.miPendingSales.Name = "miPendingSales";
+            this.miPendingSales.Size = new System.Drawing.Size(231, 30);
+            this.miPendingSales.Text = "العمليات المعلّقة (F9)";
+            this.miPendingSales.Click += new System.EventHandler(this.miPendingSales_Click);
+            // 
             // المستخدمينToolStripMenuItem
             // 
             this.المستخدمينToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -295,7 +315,9 @@ namespace InventoryOrder.Forms
             this.التقاريرToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.المبيعاتاليوميةToolStripMenuItem,
             this.تقريرالأرباحToolStripMenuItem,
-            this.تقريرالمخازنToolStripMenuItem});
+            this.تقريرالمخازنToolStripMenuItem,
+            this.miDailyClose,
+            this.miBusinessReports});
             this.التقاريرToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 12.22642F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.التقاريرToolStripMenuItem.ForeColor = System.Drawing.Color.White;
             this.التقاريرToolStripMenuItem.Name = "التقاريرToolStripMenuItem";
@@ -323,6 +345,20 @@ namespace InventoryOrder.Forms
             this.تقريرالمخازنToolStripMenuItem.Size = new System.Drawing.Size(204, 30);
             this.تقريرالمخازنToolStripMenuItem.Text = "تقرير المخازن";
             this.تقريرالمخازنToolStripMenuItem.Click += new System.EventHandler(this.تقريرالمخازنToolStripMenuItem_Click);
+            // 
+            // miDailyClose
+            // 
+            this.miDailyClose.Name = "miDailyClose";
+            this.miDailyClose.Size = new System.Drawing.Size(204, 30);
+            this.miDailyClose.Text = "القفل اليومي";
+            this.miDailyClose.Click += new System.EventHandler(this.miDailyClose_Click);
+            // 
+            // miBusinessReports
+            // 
+            this.miBusinessReports.Name = "miBusinessReports";
+            this.miBusinessReports.Size = new System.Drawing.Size(204, 30);
+            this.miBusinessReports.Text = "التقارير التحليلية";
+            this.miBusinessReports.Click += new System.EventHandler(this.miBusinessReports_Click);
             // 
             // المصروفاتToolStripMenuItem
             // 
@@ -474,7 +510,7 @@ namespace InventoryOrder.Forms
             this.lblShortcuts.Size = new System.Drawing.Size(800, 50);
             this.lblShortcuts.TabIndex = 5;
             this.lblShortcuts.Text = "F1 مصروفات  |  F2 بيع  |  F3 تلفيات  |  F4 مرتجعات  |  F5 داشبورد  |  F6 منتجات  " +
-    "|  F7 عملاء  |  F8 تقارير";
+    "|  F7 عملاء  |  F8 تقارير  |  F9 عمليات معلّقة";
             this.lblShortcuts.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // lblName
@@ -665,6 +701,7 @@ namespace InventoryOrder.Forms
         public System.Windows.Forms.ToolStripMenuItem تسجيلالخروجToolStripMenuItem;
         public System.Windows.Forms.ToolStripMenuItem المنتجاتToolStripMenuItem;
         public System.Windows.Forms.ToolStripMenuItem اداToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem miPurchaseReorder;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         public System.Windows.Forms.ToolStripMenuItem المستخدمينToolStripMenuItem;
         public System.Windows.Forms.ToolStripMenuItem ادارةالمستخدمينToolStripMenuItem;
@@ -677,6 +714,7 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.ToolStripMenuItem صرفمنتجاتToolStripMenuItem1;
         private System.Windows.Forms.ToolStripMenuItem استرجاعمنتجاتToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem مرتجعاتToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem miPendingSales;
         private System.Windows.Forms.ToolStripMenuItem منتجاتالفاتورةالأصليةToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem قاعدةالبياناتToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem استرجاعبياناتToolStripMenuItem;
@@ -685,6 +723,8 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.ToolStripMenuItem المبيعاتاليوميةToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem تقريرالأرباحToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem تقريرالمخازنToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem miDailyClose;
+        private System.Windows.Forms.ToolStripMenuItem miBusinessReports;
         private System.Windows.Forms.ToolStripMenuItem الإعداداتالعامةToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem المصروفاتToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem اضافةمصروفToolStripMenuItem;

@@ -20,12 +20,13 @@ app.publish/
 packages/
 *.nupkg
 
-## Local DB data files + scripts (never push DB to Git)
+## Local DB data files + scripts (never push DB data to Git)
 *.mdf
 *.ldf
 *.bak
-/DB/
-DB/
+/DB/*
+!/DB/Client_Full_Migration_Once.sql
+!/DB/_USE_Client_Full_Migration_Once.txt
 
 ## Misc
 *.vsidx

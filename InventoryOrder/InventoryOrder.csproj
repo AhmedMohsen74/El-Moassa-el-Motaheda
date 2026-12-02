@@ -98,6 +98,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Classes\AuditLog.cs" />
+    <Compile Include="Classes\BusinessSchema.cs" />
+    <Compile Include="Classes\BackupService.cs" />
     <Compile Include="Classes\CLS_Clients.cs" />
     <Compile Include="Classes\CLS_Fatora.cs" />
     <Compile Include="Classes\CLS_Products.cs" />
@@ -138,6 +140,51 @@
     </Compile>
     <Compile Include="Forms\Clients.Designer.cs">
       <DependentUpon>Clients.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ClientProfileDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ClientProfileDialog.Designer.cs">
+      <DependentUpon>ClientProfileDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ClientStatementForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ClientStatementForm.Designer.cs">
+      <DependentUpon>ClientStatementForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\PaymentConfirmDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\PaymentConfirmDialog.Designer.cs">
+      <DependentUpon>PaymentConfirmDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\PendingSalesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\PendingSalesForm.Designer.cs">
+      <DependentUpon>PendingSalesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\PurchaseReorderForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\PurchaseReorderForm.Designer.cs">
+      <DependentUpon>PurchaseReorderForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\DailyCloseForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\DailyCloseForm.Designer.cs">
+      <DependentUpon>DailyCloseForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\DailyCloseHelpForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\BusinessReportsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\BusinessReportsForm.Designer.cs">
+      <DependentUpon>BusinessReportsForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\Damaged.cs">
       <SubType>Form</SubType>
@@ -343,8 +390,20 @@
     <EmbeddedResource Include="Forms\AuditLogForm.resx">
       <DependentUpon>AuditLogForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ClientProfileDialog.resx">
+      <DependentUpon>ClientProfileDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\DailyCloseForm.resx">
+      <DependentUpon>DailyCloseForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\GeneralSettings.resx">
       <DependentUpon>GeneralSettings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\PaymentConfirmDialog.resx">
+      <DependentUpon>PaymentConfirmDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\PendingSalesForm.resx">
+      <DependentUpon>PendingSalesForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\RecycleProductsForm.resx">
       <DependentUpon>RecycleProductsForm.cs</DependentUpon>

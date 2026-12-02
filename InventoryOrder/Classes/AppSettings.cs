@@ -59,6 +59,39 @@ ELSE
             }
         }
 
+        public static string GetSetting(string key, string fallback)
+        {
+            try
+            {
+                EnsureTable();
+                using (SqlConnection cn = new SqlConnection(Db.CS))
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT SettingValue FROM dbo.tblAppSettings WHERE SettingKey = @k", cn))
+                {
+                    cmd.Parameters.AddWithValue("@k", key);
+                    cn.Open();
+                    object v = cmd.ExecuteScalar();
+                    if (v != null && v != DBNull.Value && !string.IsNullOrWhiteSpace(v.ToString()))
+                        return v.ToString().Trim();
+                }
+            }
+            catch
+            {
+            }
+            return fallback;
+        }
+
+        public static void SetSetting(string key, string value)
+        {
+            UpsertSetting(key, value ?? "");
+        }
+
+        public static bool GetBoolSetting(string key, bool fallback)
+        {
+            string value = GetSetting(key, fallback ? "1" : "0");
+            return value == "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static int GetDefaultMinQty()
         {
             try

@@ -52,6 +52,9 @@ namespace InventoryOrder.Forms
                     cn.Open();
                     cmd.ExecuteNonQuery();
                     cn.Close();
+                    AppSettings.SetSetting("LastBackupPath", FileName);
+                    AppSettings.SetSetting("LastBackupAt", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                    AuditLog.Write("BackupManual", "Database", "InventoryDB", "مسار النسخة: " + FileName);
                     AppMsg.Show("تم إنشاء النسخة الاحتياطية بنجاح", "نسخة احتياطية",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }

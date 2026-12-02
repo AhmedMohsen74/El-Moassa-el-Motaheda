@@ -20,6 +20,8 @@ namespace InventoryOrder.Forms
         bool check = false;
         Users user;
         string title = "المؤسسة المتحدة للتكيف";
+        private ComboBox cmbRole;
+        private string _initialRole = "موظف";
     public UpdateUsers(Users u)
         {
             InitializeComponent();
@@ -27,6 +29,7 @@ namespace InventoryOrder.Forms
             user = u;
             CancelButton = btnCancel;
             KeyPreview = true;
+            SetupRoleCombo();
             KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Escape) { e.Handled = true; Close(); }
@@ -37,6 +40,41 @@ namespace InventoryOrder.Forms
                 txtusername.Focus();
                 txtusername.SelectAll();
             };
+        }
+
+        private void SetupRoleCombo()
+        {
+            Label lblRole = new Label();
+            lblRole.AutoSize = true;
+            lblRole.Location = new Point(365, 350);
+            lblRole.Font = new Font("Arial Narrow", 12F);
+            lblRole.Text = "الصلاحية:";
+            groupBox1.Controls.Add(lblRole);
+
+            cmbRole = new ComboBox();
+            cmbRole.Location = new Point(33, 347);
+            cmbRole.Size = new Size(305, 33);
+            cmbRole.Font = new Font("Century Gothic", 12F);
+            cmbRole.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbRole.Items.Add("مدير");
+            cmbRole.Items.Add("موظف");
+            cmbRole.Items.Add("كاشير");
+            cmbRole.Text = string.IsNullOrWhiteSpace(_initialRole) ? "موظف" : _initialRole;
+            groupBox1.Controls.Add(cmbRole);
+        }
+
+        public void SetRole(string role)
+        {
+            _initialRole = string.IsNullOrWhiteSpace(role) ? "موظف" : role.Trim();
+            if (cmbRole != null)
+                cmbRole.Text = _initialRole;
+        }
+
+        private string GetRole()
+        {
+            if (cmbRole != null && !string.IsNullOrWhiteSpace(cmbRole.Text))
+                return cmbRole.Text.Trim();
+            return string.IsNullOrWhiteSpace(_initialRole) ? "موظف" : _initialRole;
         }
 
         #region methods
@@ -63,7 +101,7 @@ namespace InventoryOrder.Forms
                         string query = "Sp_UpdateUser";
                         SqlCommand cmd = new SqlCommand(query, cn);
                         cmd.CommandType = CommandType.StoredProcedure;
-                        SqlParameter[] param = new SqlParameter[4];
+                        SqlParameter[] param = new SqlParameter[5];
 
                         param[0] = new SqlParameter("@ID", SqlDbType.Int);
                         param[0].Value =lblId.Text ;
@@ -77,10 +115,15 @@ namespace InventoryOrder.Forms
                         param[3] = new SqlParameter("@name", SqlDbType.VarChar, 100);
                         param[3].Value = txtname.Text;
 
+                        param[4] = new SqlParameter("@UserRole", SqlDbType.NVarChar, 30);
+                        param[4].Value = GetRole();
+
                         cmd.Parameters.AddRange(param);
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
+                        AuditLog.Write("UserRoleUpdate", "User", lblId.Text,
+                            "اسم المستخدم: " + txtusername.Text + " | الصلاحية: " + GetRole());
                         AppMsg.Show("تم تعديل المستخدم بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.Close();
                         this.user.dgvUsers.DataSource = bs.LoadUsers();
@@ -114,7 +157,7 @@ namespace InventoryOrder.Forms
                         string query = "Sp_InsertUser";
                         SqlCommand cmd = new SqlCommand(query, cn);
                         cmd.CommandType = CommandType.StoredProcedure;
-                        SqlParameter[] param = new SqlParameter[3];
+                        SqlParameter[] param = new SqlParameter[4];
 
                         param[0] = new SqlParameter("@username", SqlDbType.VarChar, 50);
                         param[0].Value = txtusername.Text;
@@ -125,10 +168,15 @@ namespace InventoryOrder.Forms
                         param[2] = new SqlParameter("@name", SqlDbType.NVarChar, 100);
                         param[2].Value = txtname.Text;
 
+                        param[3] = new SqlParameter("@UserRole", SqlDbType.NVarChar, 30);
+                        param[3].Value = GetRole();
+
                         cmd.Parameters.AddRange(param);
                         cn.Open();
                         cmd.ExecuteNonQuery();
                         cn.Close();
+                        AuditLog.Write("UserRoleUpdate", "User", "new",
+                            "اسم المستخدم: " + txtusername.Text + " | الصلاحية: " + GetRole());
                         AppMsg.Show("تمت إضافة المستخدم بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         this.user.dgvUsers.DataSource = bs.LoadUsers();
 

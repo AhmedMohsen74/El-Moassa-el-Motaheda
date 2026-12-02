@@ -84,6 +84,8 @@ namespace InventoryOrder.Forms
             c.txtusername.Text = this.dgvUsers.CurrentRow.Cells[1].Value.ToString();
             c.txtpass.Text = this.dgvUsers.CurrentRow.Cells[2].Value.ToString();
             c.txtname.Text = this.dgvUsers.CurrentRow.Cells[3].Value.ToString();
+            if (this.dgvUsers.CurrentRow.Cells.Count > 4)
+                c.SetRole(Convert.ToString(this.dgvUsers.CurrentRow.Cells[4].Value));
             c.Text = "تحديث بيانات المستخدم : " + this.dgvUsers.CurrentRow.Cells[3].Value.ToString();
             c.txtusername.Focus();
             c.btnAdd.Enabled = false;

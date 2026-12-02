@@ -39,6 +39,7 @@ namespace InventoryOrder.Forms
             this.lblHeaderTitle = new System.Windows.Forms.Label();
             this.panelNetToday = new System.Windows.Forms.Panel();
             this.lblNetToday = new System.Windows.Forms.Label();
+            this.lblPeriodSummary = new System.Windows.Forms.Label();
             this.kpiRow = new System.Windows.Forms.TableLayoutPanel();
             this.panelSales = new System.Windows.Forms.Panel();
             this.lblSalesToday = new System.Windows.Forms.Label();
@@ -59,6 +60,12 @@ namespace InventoryOrder.Forms
             this.panelLowShell = new System.Windows.Forms.Panel();
             this.lblEmptyLowStock = new System.Windows.Forms.Label();
             this.dgvLowStock = new System.Windows.Forms.DataGridView();
+            this.colBarcode = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colFatora = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMinQty = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colEdit = new System.Windows.Forms.DataGridViewButtonColumn();
             this.panelLowHeader = new System.Windows.Forms.Panel();
             this.lblLowStockTitle = new System.Windows.Forms.Label();
             this.panelLowSearch = new System.Windows.Forms.Panel();
@@ -150,17 +157,18 @@ namespace InventoryOrder.Forms
             // panelNetToday
             // 
             this.panelNetToday.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(28)))), ((int)(((byte)(40)))), ((int)(((byte)(55)))));
+            this.panelNetToday.Controls.Add(this.lblPeriodSummary);
             this.panelNetToday.Controls.Add(this.lblNetToday);
             this.panelNetToday.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelNetToday.Location = new System.Drawing.Point(0, 278);
             this.panelNetToday.Name = "panelNetToday";
             this.panelNetToday.Padding = new System.Windows.Forms.Padding(20, 0, 20, 0);
-            this.panelNetToday.Size = new System.Drawing.Size(1224, 36);
+            this.panelNetToday.Size = new System.Drawing.Size(1224, 74);
             this.panelNetToday.TabIndex = 3;
             // 
             // lblNetToday
             // 
-            this.lblNetToday.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblNetToday.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblNetToday.Font = new System.Drawing.Font("Century Gothic", 11F, System.Drawing.FontStyle.Bold);
             this.lblNetToday.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(230)))), ((int)(((byte)(180)))));
             this.lblNetToday.Location = new System.Drawing.Point(20, 0);
@@ -169,6 +177,18 @@ namespace InventoryOrder.Forms
             this.lblNetToday.TabIndex = 0;
             this.lblNetToday.Text = "صافي اليوم: —";
             this.lblNetToday.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblPeriodSummary
+            // 
+            this.lblPeriodSummary.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPeriodSummary.Font = new System.Drawing.Font("Century Gothic", 10F, System.Drawing.FontStyle.Bold);
+            this.lblPeriodSummary.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(230)))), ((int)(((byte)(240)))));
+            this.lblPeriodSummary.Location = new System.Drawing.Point(20, 36);
+            this.lblPeriodSummary.Name = "lblPeriodSummary";
+            this.lblPeriodSummary.Size = new System.Drawing.Size(1184, 38);
+            this.lblPeriodSummary.TabIndex = 1;
+            this.lblPeriodSummary.Text = "ملخص الفترة: جاري التحميل...";
+            this.lblPeriodSummary.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // kpiRow
             // 
@@ -451,6 +471,14 @@ namespace InventoryOrder.Forms
             this.dgvLowStock.AllowUserToAddRows = false;
             this.dgvLowStock.AllowUserToDeleteRows = false;
             this.dgvLowStock.AllowUserToResizeRows = false;
+            this.dgvLowStock.AutoGenerateColumns = false;
+            this.dgvLowStock.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colBarcode,
+            this.colName,
+            this.colFatora,
+            this.colQty,
+            this.colMinQty,
+            this.colEdit});
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
             dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(25)))), ((int)(((byte)(25)))));
             dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(152)))), ((int)(((byte)(219)))));
@@ -495,6 +523,62 @@ namespace InventoryOrder.Forms
             this.dgvLowStock.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvLowStock_CellContentClick);
             this.dgvLowStock.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvLowStock_CellDoubleClick);
             this.dgvLowStock.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvLowStock_CellFormatting);
+            // 
+            // colBarcode
+            // 
+            this.colBarcode.DataPropertyName = "Barcode";
+            this.colBarcode.HeaderText = "كود الصنف";
+            this.colBarcode.Name = "Barcode";
+            this.colBarcode.ReadOnly = true;
+            this.colBarcode.Width = 140;
+            // 
+            // colName
+            // 
+            this.colName.DataPropertyName = "Name";
+            this.colName.HeaderText = "اسم الصنف";
+            this.colName.Name = "Name";
+            this.colName.ReadOnly = true;
+            this.colName.Width = 320;
+            // 
+            // colFatora
+            // 
+            this.colFatora.DataPropertyName = "Fatora";
+            this.colFatora.HeaderText = "الفاتورة";
+            this.colFatora.Name = "Fatora";
+            this.colFatora.ReadOnly = true;
+            this.colFatora.Width = 150;
+            // 
+            // colQty
+            // 
+            this.colQty.DataPropertyName = "Qty";
+            this.colQty.HeaderText = "الكمية";
+            this.colQty.Name = "Qty";
+            this.colQty.ReadOnly = true;
+            this.colQty.Width = 120;
+            // 
+            // colMinQty
+            // 
+            this.colMinQty.DataPropertyName = "MinQty";
+            this.colMinQty.HeaderText = "الحد الأدنى";
+            this.colMinQty.Name = "MinQty";
+            this.colMinQty.ReadOnly = true;
+            this.colMinQty.Width = 140;
+            // 
+            // colEdit
+            // 
+            this.colEdit.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            this.colEdit.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colEdit.DefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(98)))), ((int)(((byte)(140)))));
+            this.colEdit.DefaultCellStyle.ForeColor = System.Drawing.Color.White;
+            this.colEdit.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(110)))), ((int)(((byte)(160)))));
+            this.colEdit.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.White;
+            this.colEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.colEdit.HeaderText = "تعديل";
+            this.colEdit.MinimumWidth = 80;
+            this.colEdit.Name = "colEdit";
+            this.colEdit.Text = "تعديل";
+            this.colEdit.UseColumnTextForButtonValue = true;
+            this.colEdit.Width = 90;
             // 
             // panelLowHeader
             // 
@@ -616,6 +700,7 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.Label lblHeaderDate;
         private System.Windows.Forms.Panel panelNetToday;
         private System.Windows.Forms.Label lblNetToday;
+        private System.Windows.Forms.Label lblPeriodSummary;
         private System.Windows.Forms.TableLayoutPanel kpiRow;
         private System.Windows.Forms.Panel panelSales;
         private System.Windows.Forms.Label lblSalesToday;
@@ -641,6 +726,7 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.DataGridViewTextBoxColumn colFatora;
         private System.Windows.Forms.DataGridViewTextBoxColumn colQty;
         private System.Windows.Forms.DataGridViewTextBoxColumn colMinQty;
+        private System.Windows.Forms.DataGridViewButtonColumn colEdit;
         private System.Windows.Forms.Panel panelLowHeader;
         private System.Windows.Forms.Label lblLowStockTitle;
         private System.Windows.Forms.Panel panelLowAccent;

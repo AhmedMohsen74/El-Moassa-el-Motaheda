@@ -65,8 +65,28 @@ SELECT
     p.fatora_id,
     p.product_Name,
     ISNULL(p.realQTY, 0) AS realQTY,
-    ISNULL(p.product_QTY, 0) AS product_QTY
+    ISNULL(p.product_QTY, 0) AS product_QTY,
+    ISNULL(TRY_CAST(p.Product_PurchPrice AS DECIMAL(18,2)), 0) AS PurchPrice,
+    ISNULL(TRY_CAST(p.Product_SellPrice AS DECIMAL(18,2)), 0) AS SellPrice,
+    ISNULL(p.product_QTY, 0) * ISNULL(TRY_CAST(p.Product_PurchPrice AS DECIMAL(18,2)), 0) AS StockCostValue,
+    ISNULL(p.product_QTY, 0) * ISNULL(TRY_CAST(p.Product_SellPrice AS DECIMAL(18,2)), 0) AS StockSalesValue,
+    ISNULL(sales.SoldQty, 0) AS SoldQty,
+    sales.LastSaleDate,
+    CASE
+        WHEN ISNULL(p.product_QTY, 0) <= 0 THEN N'نفد'
+        WHEN ISNULL(p.product_QTY, 0) <= ISNULL(p.MinQty, 2) THEN N'ناقص'
+        ELSE N'متاح'
+    END AS StockStatus
 FROM dbo.tblProduct AS p
+LEFT JOIN
+(
+    SELECT ProductID,
+           SUM(ISNULL(QTY, 0)) AS SoldQty,
+           MAX(sdate) AS LastSaleDate
+    FROM dbo.tblCash
+    WHERE C_Status = 'Sold' AND ProductID IS NOT NULL
+    GROUP BY ProductID
+) AS sales ON sales.ProductID = p.ID
 WHERE p.f_status = 1
   AND p.pf_status = 1
 ORDER BY p.ID DESC", cn))
@@ -103,6 +123,22 @@ ORDER BY p.ID DESC", cn))
             SetCol("product_Name", "اسم الصنف", 260f, false);
             SetCol("realQTY", "الكمية الأصلية", 70f, true);
             SetCol("product_QTY", "المتبقية", 55f, true);
+            SetCol("PurchPrice", "سعر الشراء", 105f, true);
+            SetCol("SellPrice", "سعر البيع", 105f, true);
+            SetCol("StockCostValue", "قيمة المخزون", 125f, true);
+            SetCol("StockSalesValue", "قيمة البيع المحتملة", 145f, true);
+            SetCol("SoldQty", "المباع إجمالًا", 105f, true);
+            SetCol("LastSaleDate", "آخر بيع", 125f, true);
+            SetCol("StockStatus", "الحالة", 90f, true);
+
+            string[] moneyColumns = { "PurchPrice", "SellPrice", "StockCostValue", "StockSalesValue" };
+            foreach (string moneyColumn in moneyColumns)
+            {
+                if (dgv.Columns.Contains(moneyColumn))
+                    dgv.Columns[moneyColumn].DefaultCellStyle.Format = "#,##0.00";
+            }
+            if (dgv.Columns.Contains("LastSaleDate"))
+                dgv.Columns["LastSaleDate"].DefaultCellStyle.Format = "dd/MM/yyyy";
 
             dgv.RowHeadersVisible = false;
             dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -146,7 +182,20 @@ ORDER BY p.ID DESC", cn))
                     " OR Convert(product_Name, 'System.String') LIKE '%" + q + "%'";
             }
             RenumberSeq();
+
+            decimal stockValue = 0m;
+            decimal potentialSalesValue = 0m;
+            foreach (DataRowView row in stockTable.DefaultView)
+            {
+                if (row["StockCostValue"] != DBNull.Value && row["StockCostValue"] != null)
+                    stockValue += Convert.ToDecimal(row["StockCostValue"]);
+                if (row["StockSalesValue"] != DBNull.Value && row["StockSalesValue"] != null)
+                    potentialSalesValue += Convert.ToDecimal(row["StockSalesValue"]);
+            }
+
             lblCount.Text = "عدد الأصناف: " + stockTable.DefaultView.Count +
+                "  |  قيمة المخزون: " + stockValue.ToString("#,##0.00") + " ج.م" +
+                "  |  قيمة البيع المحتملة: " + potentialSalesValue.ToString("#,##0.00") + " ج.م" +
                 (string.IsNullOrEmpty(q) ? "" : "  |  بحث: " + q);
         }
 

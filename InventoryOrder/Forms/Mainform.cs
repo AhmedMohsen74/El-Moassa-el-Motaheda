@@ -19,17 +19,19 @@ namespace InventoryOrder.Forms
             FormUi.PreferCaptionButtonsOnRight(this);
             menuStrip1.Renderer = new MenuStripRenderer();
             lblName.Text = Login.empname;
+            ApplyRoleVisibility();
             KeyPreview = true;
             KeyDown += Mainform_KeyDown;
         }
 
         private void Mainform_KeyDown(object sender, KeyEventArgs e)
         {
-            // شاشة البيع لها اختصاراتها (F2/F5/F6/Esc) — متتداخلش معاها
+            // شاشة البيع لها اختصاراتها (F2/F5/F6/F9/Esc) — متتداخلش معاها
             if (activeForm is Cash)
             {
                 if (e.KeyCode == Keys.F2 || e.KeyCode == Keys.F5 ||
-                    e.KeyCode == Keys.F6 || e.KeyCode == Keys.Escape)
+                    e.KeyCode == Keys.F6 || e.KeyCode == Keys.F9 ||
+                    e.KeyCode == Keys.Escape)
                     return;
             }
 
@@ -73,6 +75,55 @@ namespace InventoryOrder.Forms
             {
                 e.Handled = true;
                 المبيعاتاليوميةToolStripMenuItem_Click(sender, e);
+            }
+            else if (e.KeyCode == Keys.F9)
+            {
+                e.Handled = true;
+                OpenPendingSales();
+            }
+        }
+
+        private void miPendingSales_Click(object sender, EventArgs e)
+        {
+            OpenPendingSales();
+        }
+
+        private void miPurchaseReorder_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new PurchaseReorderForm());
+        }
+
+        private void miDailyClose_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new DailyCloseForm());
+        }
+
+        private void miBusinessReports_Click(object sender, EventArgs e)
+        {
+            ShowAppDialog(new BusinessReportsForm());
+        }
+
+        private void ApplyRoleVisibility()
+        {
+            bool admin = Login.IsAdmin;
+            إدارةالمستخدمينToolStripMenuItem.Enabled = admin;
+            سجلToolStripMenuItem.Enabled = admin;
+            ريسايكلToolStripMenuItem.Enabled = admin;
+            قاعدةالبياناتToolStripMenuItem.Enabled = admin;
+            الإعداداتالعامةToolStripMenuItem.Enabled = admin;
+            toolStripMenuItem1.Enabled = admin;
+        }
+
+        private void OpenPendingSales()
+        {
+            using (PendingSalesForm pending = new PendingSalesForm())
+            {
+                if (pending.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                Cash cash = new Cash();
+                cash.ResumePendingSale(pending.SelectedTransNo, pending.SelectedClientReport);
+                ShowAppDialog(cash);
             }
         }
         private Form activeForm = null;
@@ -442,9 +493,32 @@ namespace InventoryOrder.Forms
 
         private void Mainform_Shown(object sender, EventArgs e)
         {
+           try
+           {
+               BusinessSchema.Ensure();
+           }
+           catch
+           {
+           }
            LoadCompanyMenuTitle();
            dashboardToolStripMenuItem.PerformClick();
            CheckLowStockAlert();
+           StartAutoBackup();
+        }
+
+        private void StartAutoBackup()
+        {
+            Task.Run(() =>
+            {
+                try
+                {
+                    BackupService.EnsureDailyBackup();
+                }
+                catch
+                {
+                    // لا نمنع فتح البرنامج لو فشل النسخ التلقائي
+                }
+            });
         }
 
         private void CheckLowStockAlert()

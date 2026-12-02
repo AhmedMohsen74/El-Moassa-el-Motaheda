@@ -41,6 +41,9 @@ namespace InventoryOrder.Forms
             this.Column2 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Column1 = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colOpsCount = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colPhone = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colLastSale = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOutstanding = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.View = new System.Windows.Forms.DataGridViewButtonColumn();
             this.txtSearch = new System.Windows.Forms.TextBox();
             this.button3 = new System.Windows.Forms.Button();
@@ -48,6 +51,7 @@ namespace InventoryOrder.Forms
             this.label2 = new System.Windows.Forms.Label();
             this.lblreport = new System.Windows.Forms.Label();
             this.button4 = new System.Windows.Forms.Button();
+            this.btnProfile = new System.Windows.Forms.Button();
             this.lblClientCount = new System.Windows.Forms.Label();
             this.panelActions = new System.Windows.Forms.Panel();
             this.groupBox1.SuspendLayout();
@@ -110,6 +114,9 @@ namespace InventoryOrder.Forms
             this.Column2,
             this.Column1,
             this.colOpsCount,
+            this.colPhone,
+            this.colLastSale,
+            this.colOutstanding,
             this.View});
             this.dgvClients.EnableHeadersVisualStyles = false;
             this.dgvClients.Location = new System.Drawing.Point(8, 32);
@@ -166,6 +173,30 @@ namespace InventoryOrder.Forms
             this.colOpsCount.Name = "colOpsCount";
             this.colOpsCount.ReadOnly = true;
             this.colOpsCount.Width = 120;
+            // 
+            // colPhone
+            // 
+            this.colPhone.HeaderText = "الهاتف";
+            this.colPhone.MinimumWidth = 100;
+            this.colPhone.Name = "colPhone";
+            this.colPhone.ReadOnly = true;
+            this.colPhone.Width = 140;
+            // 
+            // colLastSale
+            // 
+            this.colLastSale.HeaderText = "آخر عملية";
+            this.colLastSale.MinimumWidth = 100;
+            this.colLastSale.Name = "colLastSale";
+            this.colLastSale.ReadOnly = true;
+            this.colLastSale.Width = 140;
+            // 
+            // colOutstanding
+            // 
+            this.colOutstanding.HeaderText = "المتبقي";
+            this.colOutstanding.MinimumWidth = 100;
+            this.colOutstanding.Name = "colOutstanding";
+            this.colOutstanding.ReadOnly = true;
+            this.colOutstanding.Width = 130;
             // 
             // View
             // 
@@ -265,6 +296,21 @@ namespace InventoryOrder.Forms
             this.button4.UseVisualStyleBackColor = false;
             this.button4.Click += new System.EventHandler(this.button4_Click);
             // 
+            // btnProfile
+            // 
+            this.btnProfile.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(174)))), ((int)(((byte)(96)))));
+            this.btnProfile.FlatAppearance.BorderSize = 0;
+            this.btnProfile.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnProfile.Font = new System.Drawing.Font("Century Gothic", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnProfile.ForeColor = System.Drawing.Color.White;
+            this.btnProfile.Location = new System.Drawing.Point(976, 12);
+            this.btnProfile.Name = "btnProfile";
+            this.btnProfile.Size = new System.Drawing.Size(150, 52);
+            this.btnProfile.TabIndex = 24;
+            this.btnProfile.Text = "ملف العميل وكشف الحساب";
+            this.btnProfile.UseVisualStyleBackColor = false;
+            this.btnProfile.Click += new System.EventHandler(this.btnProfile_Click);
+            // 
             // lblClientCount
             // 
             this.lblClientCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)));
@@ -284,6 +330,7 @@ namespace InventoryOrder.Forms
             this.panelActions.Controls.Add(this.btnRefresh);
             this.panelActions.Controls.Add(this.button3);
             this.panelActions.Controls.Add(this.button4);
+            this.panelActions.Controls.Add(this.btnProfile);
             this.panelActions.Location = new System.Drawing.Point(12, 585);
             this.panelActions.Name = "panelActions";
             this.panelActions.Size = new System.Drawing.Size(1139, 76);
@@ -332,8 +379,12 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.DataGridViewTextBoxColumn Column2;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column1;
         private System.Windows.Forms.DataGridViewTextBoxColumn colOpsCount;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colPhone;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colLastSale;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOutstanding;
         private System.Windows.Forms.DataGridViewButtonColumn View;
         public System.Windows.Forms.Button button4;
+        private System.Windows.Forms.Button btnProfile;
         private System.Windows.Forms.Label lblClientCount;
         private System.Windows.Forms.Panel panelActions;
     }

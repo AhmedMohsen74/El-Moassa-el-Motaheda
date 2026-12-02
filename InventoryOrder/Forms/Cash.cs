@@ -159,6 +159,50 @@ namespace InventoryOrder.Forms
             LoadCart();
         }
 
+        /// <summary>إكمال سلة معلقة محفوظة في DB برقم عملية موجود.</summary>
+        public void ResumePendingSale(string transno, string clientReport)
+        {
+            transno = (transno ?? "").Trim();
+            clientReport = (clientReport ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(transno) || string.IsNullOrWhiteSpace(clientReport))
+                return;
+
+            lblTranNo.Text = transno;
+            _suspendClientLookup = true;
+            try
+            {
+                txtCReportNumb.Text = clientReport;
+                lblCReport.Text = clientReport;
+
+                using (SqlConnection cn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT out_ClientName FROM tblClient WHERE out_ClientReportnumb = @id", cn))
+                {
+                    cmd.Parameters.AddWithValue("@id", clientReport);
+                    cn.Open();
+                    object nameObj = cmd.ExecuteScalar();
+                    txtCname.Text = nameObj == null || nameObj == DBNull.Value ? "" : Convert.ToString(nameObj);
+                }
+
+                txtCname.ReadOnly = true;
+                txtCname.Enabled = false;
+                txtCReportNumb.Enabled = false;
+                btnAdd.Enabled = false;
+            }
+            finally
+            {
+                _suspendClientLookup = false;
+            }
+
+            _saleStarted = true;
+            gbCash.Enabled = true;
+            btnLookUpProd.Enabled = true;
+            pItems.Enabled = true;
+            SetClientEntryMode(false);
+            EnableBarcodeEntry();
+            LoadCart();
+        }
+
         private void ResetClientSession(bool focusReport)
         {
             _suspendClientLookup = true;
@@ -422,35 +466,59 @@ namespace InventoryOrder.Forms
             if (string.IsNullOrEmpty(report))
                 return false;
 
+            try
+            {
+                BusinessSchema.Ensure();
+            }
+            catch
+            {
+            }
+
             using (SqlConnection cn = new SqlConnection(CS))
             using (SqlCommand cmd = new SqlCommand(
-                "SELECT out_ClientName FROM tblClient WHERE out_ClientReportnumb = @id", cn))
+                "SELECT out_ClientName, ISNULL(ClientStatus, 1) FROM tblClient WHERE out_ClientReportnumb = @id", cn))
             {
                 cmd.Parameters.AddWithValue("@id", report);
                 cn.Open();
-                object nameObj = cmd.ExecuteScalar();
-                if (nameObj == null || nameObj == DBNull.Value)
-                    return false;
+                using (SqlDataReader dr = cmd.ExecuteReader())
+                {
+                    if (!dr.Read())
+                        return false;
 
-                _suspendClientLookup = true;
-                try
-                {
-                    txtCReportNumb.Text = report;
-                    txtCname.Text = Convert.ToString(nameObj);
-                    txtCname.ReadOnly = true;
-                    txtCname.BackColor = SystemColors.Window;
-                    txtCReportNumb.BackColor = SystemColors.Window;
-                    txtCReportNumb.Enabled = false;
-                    txtCname.Enabled = false;
-                    btnAdd.Enabled = false;
-                    lblCReport.Text = report;
-                    StartSaleSession();
+                    object nameObj = dr[0];
+                    int status = dr[1] == null || dr[1] == DBNull.Value ? 1 : Convert.ToInt32(dr[1]);
+                    if (nameObj == null || nameObj == DBNull.Value)
+                        return false;
+
+                    if (status == 0)
+                    {
+                        AppMsg.Show(this,
+                            "العميل موقوف ولا يمكن فتح عملية بيع جديدة له.\n" +
+                            "راجع ملف العميل من شاشة العملاء.",
+                            stitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return false;
+                    }
+
+                    _suspendClientLookup = true;
+                    try
+                    {
+                        txtCReportNumb.Text = report;
+                        txtCname.Text = Convert.ToString(nameObj);
+                        txtCname.ReadOnly = true;
+                        txtCname.BackColor = SystemColors.Window;
+                        txtCReportNumb.BackColor = SystemColors.Window;
+                        txtCReportNumb.Enabled = false;
+                        txtCname.Enabled = false;
+                        btnAdd.Enabled = false;
+                        lblCReport.Text = report;
+                        StartSaleSession();
+                    }
+                    finally
+                    {
+                        _suspendClientLookup = false;
+                    }
+                    return true;
                 }
-                finally
-                {
-                    _suspendClientLookup = false;
-                }
-                return true;
             }
         }
 
@@ -993,17 +1061,33 @@ ISNULL((
                 return;
             }
 
-            string confirmMsg =
-                (printReceipt
-                    ? "تأكيد العملية وطباعة الريسيت؟\n"
-                    : "تأكيد هذه العملية؟\n") +
-                "عدد الأصناف: " + dgvCash.Rows.Count + "\n" +
-                "الإجمالي: " + (lbltotal.Text ?? "0.00");
+            decimal subtotal = 0m;
+            for (int i = 0; i < dgvCash.Rows.Count; i++)
+            {
+                decimal rowTotal;
+                if (decimal.TryParse(Convert.ToString(dgvCash.Rows[i].Cells[8].Value),
+                        System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out rowTotal))
+                    subtotal += rowTotal;
+            }
 
-            if (AppMsg.Show(this, confirmMsg, stitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-                return;
+            using (PaymentConfirmDialog paymentDialog = new PaymentConfirmDialog(subtotal, printReceipt))
+            {
+                if (paymentDialog.ShowDialog(this) != DialogResult.OK)
+                    return;
 
-            using (SqlConnection cn = new SqlConnection(CS))
+                try
+                {
+                    BusinessSchema.Ensure();
+                }
+                catch (Exception ex)
+                {
+                    AppMsg.Show(this, "تعذر تجهيز جدول الدفع:\n" + ex.Message, stitle,
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                using (SqlConnection cn = new SqlConnection(CS))
             {
                 cn.Open();
                 SqlTransaction tran = cn.BeginTransaction();
@@ -1071,10 +1155,51 @@ ISNULL((
                         }
                     }
 
+                    string saleClient = (lblCReport.Text ?? "").Trim();
+                    if (string.IsNullOrWhiteSpace(saleClient) || saleClient == "{?}")
+                        saleClient = txtCReportNumb.Text.Trim();
+
+                    cm = new SqlCommand(@"INSERT INTO dbo.tblSale
+                                          (
+                                              TransNo, ClientReport, SaleDate, Subtotal,
+                                              DiscountAmount, TotalAmount, PaidAmount,
+                                              RemainingAmount, PaymentMethod, SaleNotes, UserName
+                                          )
+                                          VALUES
+                                          (
+                                              @trans, @client, GETDATE(), @subtotal,
+                                              @discount, @total, @paid,
+                                              @remaining, @method, @notes, @user
+                                          )", cn, tran);
+                    cm.Parameters.AddWithValue("@trans", lblTranNo.Text.Trim());
+                    cm.Parameters.AddWithValue("@client", string.IsNullOrWhiteSpace(saleClient) ? (object)DBNull.Value : saleClient);
+                    cm.Parameters.AddWithValue("@subtotal", paymentDialog.SubtotalAmount);
+                    cm.Parameters.AddWithValue("@discount", paymentDialog.DiscountAmount);
+                    cm.Parameters.AddWithValue("@total", paymentDialog.TotalAmount);
+                    cm.Parameters.AddWithValue("@paid", paymentDialog.PaidAmount);
+                    cm.Parameters.AddWithValue("@remaining", paymentDialog.RemainingAmount);
+                    cm.Parameters.AddWithValue("@method", paymentDialog.PaymentMethod);
+                    cm.Parameters.AddWithValue("@notes", string.IsNullOrWhiteSpace(paymentDialog.SaleNotes) ? (object)DBNull.Value : paymentDialog.SaleNotes);
+                    cm.Parameters.AddWithValue("@user", string.IsNullOrWhiteSpace(Login.empname) ? (object)DBNull.Value : Login.empname.Trim());
+
+                    if (cm.ExecuteNonQuery() <= 0)
+                    {
+                        throw new Exception("تعذر حفظ بيانات الدفع للعملية.");
+                    }
+
                     tran.Commit();
 
-                    AuditLog.Write(printReceipt ? "SaleConfirmPrint" : "SaleConfirm", "Cash", lblTranNo.Text,
-                        "أصناف: " + dgvCash.Rows.Count + " | الإجمالي: " + lbltotal.Text);
+                    string discountText = paymentDialog.DiscountIsPercent && paymentDialog.DiscountPercent > 0
+                        ? paymentDialog.DiscountAmount.ToString("0.00") + " (" + paymentDialog.DiscountPercent.ToString("0.##") + "%)"
+                        : paymentDialog.DiscountAmount.ToString("0.00");
+                    AuditLog.Write("SalePaymentConfirm", "Cash", lblTranNo.Text,
+                        "أصناف: " + dgvCash.Rows.Count +
+                        " | الإجمالي قبل الخصم: " + paymentDialog.SubtotalAmount.ToString("0.00") +
+                        " | الخصم: " + discountText +
+                        " | الإجمالي: " + paymentDialog.TotalAmount.ToString("0.00") +
+                        " | المدفوع: " + paymentDialog.PaidAmount.ToString("0.00") +
+                        " | المتبقي: " + paymentDialog.RemainingAmount.ToString("0.00") +
+                        " | الطريقة: " + paymentDialog.PaymentMethod);
 
                     if (printReceipt)
                     {
@@ -1100,6 +1225,7 @@ ISNULL((
                     AppMsg.Show(this, "تم إلغاء العملية بالكامل:\n" + ex.Message, stitle,
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
+            }
             }
         }
 

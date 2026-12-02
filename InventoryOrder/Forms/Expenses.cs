@@ -20,6 +20,7 @@ namespace InventoryOrder.Forms
         }
 
         private bool _suspendDateReload;
+        private int? _editingExpenseId;
 
         public Expenses(int tabIndex)
         {
@@ -61,6 +62,12 @@ namespace InventoryOrder.Forms
                 LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
             else if (tabIndex == 2)
                 LoadExpensesByRange(dtFrom.Value.Date, dtTo.Value.Date, dgvSum, lblSumTotal);
+        }
+
+        private void btnCancelEdit_Click(object sender, EventArgs e)
+        {
+            ResetEditMode();
+            txtName.Focus();
         }
 
         private void AddFields_KeyDown(object sender, KeyEventArgs e)
@@ -134,6 +141,13 @@ IF COL_LENGTH('dbo.tblExpenses', 'Expense_Notes') IS NULL
 
 IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
     ALTER TABLE dbo.tblExpenses ADD AddedBy NVARCHAR(100) NULL;
+
+IF COL_LENGTH('dbo.tblExpenses', 'Expense_Category') IS NULL
+    ALTER TABLE dbo.tblExpenses ADD Expense_Category NVARCHAR(100) NULL;
+
+UPDATE tblExpenses
+SET Expense_Category = N'عام'
+WHERE Expense_Category IS NULL OR LTRIM(RTRIM(Expense_Category)) = '';
 ";
             try
             {
@@ -172,38 +186,73 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
 
             string addedBy = string.IsNullOrWhiteSpace(Login.empname) ? Environment.UserName : Login.empname.Trim();
             string notes = txtNotes.Text.Trim();
+            string category = cmbCategory == null ? "عام" : cmbCategory.Text.Trim();
+            if (string.IsNullOrWhiteSpace(category))
+                category = "عام";
+            bool isEdit = _editingExpenseId.HasValue;
+            int editingId = _editingExpenseId ?? 0;
 
             try
             {
                 using (SqlConnection cn = new SqlConnection(CS))
                 {
-                    string query = @"INSERT INTO tblExpenses (Expense_Name, Expense_Price, Expense_Date, Expense_Notes, AddedBy)
-                                     VALUES (@name, @price, @date, @notes, @addedBy)";
+                    string query = isEdit
+                        ? @"UPDATE tblExpenses
+                            SET Expense_Name = @name,
+                                Expense_Price = @price,
+                                Expense_Date = @date,
+                                Expense_Notes = @notes,
+                                Expense_Category = @category
+                            WHERE Expense_id = @id"
+                        : @"INSERT INTO tblExpenses (Expense_Name, Expense_Price, Expense_Date, Expense_Notes, AddedBy, Expense_Category)
+                            VALUES (@name, @price, @date, @notes, @addedBy, @category)";
                     using (SqlCommand cmd = new SqlCommand(query, cn))
                     {
                         cmd.Parameters.AddWithValue("@name", txtName.Text.Trim());
                         cmd.Parameters.AddWithValue("@price", price);
                         cmd.Parameters.AddWithValue("@date", dtAddDate.Value.Date);
                         cmd.Parameters.AddWithValue("@notes", string.IsNullOrEmpty(notes) ? (object)DBNull.Value : notes);
-                        cmd.Parameters.AddWithValue("@addedBy", addedBy);
+                        cmd.Parameters.AddWithValue("@category", category);
+                        if (isEdit)
+                            cmd.Parameters.AddWithValue("@id", editingId);
+                        else
+                            cmd.Parameters.AddWithValue("@addedBy", addedBy);
                         cn.Open();
-                        cmd.ExecuteNonQuery();
+                        int affected = cmd.ExecuteNonQuery();
+                        if (isEdit && affected <= 0)
+                            throw new InvalidOperationException("المصروف لم يعد موجودًا في قاعدة البيانات.");
                     }
                 }
 
-                Classes.AuditLog.Write("ExpenseAdd", "Expenses", txtName.Text.Trim(),
-                    "السعر: " + price.ToString("0.00") + " | التاريخ: " + dtAddDate.Value.ToString("yyyy-MM-dd"));
+                Classes.AuditLog.Write(
+                    isEdit ? "ExpenseUpdate" : "ExpenseAdd",
+                    "Expenses",
+                    isEdit ? editingId.ToString() : txtName.Text.Trim(),
+                    "الاسم: " + txtName.Text.Trim() +
+                    " | الفئة: " + category +
+                    " | السعر: " + price.ToString("0.00") +
+                    " | التاريخ: " + dtAddDate.Value.ToString("yyyy-MM-dd"));
 
-                AppMsg.Show("تمت إضافة المصروف بنجاح", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppMsg.Show(isEdit ? "تم تحديث المصروف بنجاح" : "تمت إضافة المصروف بنجاح",
+                    title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtName.Clear();
                 txtPrice.Clear();
                 txtNotes.Clear();
                 dtAddDate.Value = DateTime.Today;
+                ResetEditMode();
                 txtName.Focus();
 
-                // تحديث جدول البحث بمصروفات اليوم (الديفولت)
-                LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
-                dtSearchDate.Value = DateTime.Today;
+                tabExpenses.SelectedIndex = 1;
+                if (isEdit)
+                {
+                    LoadAllExpenses();
+                }
+                else
+                {
+                    // تحديث جدول البحث بمصروفات اليوم (الديفولت)
+                    LoadExpensesByDate(DateTime.Today, dgvSearch, lblSearchTotal);
+                    dtSearchDate.Value = DateTime.Today;
+                }
             }
             catch (Exception ex)
             {
@@ -216,8 +265,19 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             txtName.Clear();
             txtPrice.Clear();
             txtNotes.Clear();
+            if (cmbCategory != null)
+                cmbCategory.SelectedIndex = 0;
             dtAddDate.Value = DateTime.Today;
+            ResetEditMode();
             txtName.Focus();
+        }
+
+        private void ResetEditMode()
+        {
+            _editingExpenseId = null;
+            btnAdd.Text = "حفظ";
+            if (btnCancelEdit != null)
+                btnCancelEdit.Visible = false;
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
@@ -247,7 +307,9 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             {
                 using (SqlConnection cn = new SqlConnection(CS))
                 {
-                    string query = @"SELECT Expense_id, Expense_Name, Expense_Price, Expense_Date,
+                    string query = @"SELECT Expense_id, Expense_Name,
+                                            ISNULL(Expense_Category, N'عام') AS Expense_Category,
+                                            Expense_Price, Expense_Date,
                                             ISNULL(Expense_Notes, '') AS Expense_Notes,
                                             ISNULL(AddedBy, '') AS AddedBy
                                      FROM tblExpenses
@@ -271,7 +333,9 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             {
                 using (SqlConnection cn = new SqlConnection(CS))
                 {
-                    string query = @"SELECT Expense_id, Expense_Name, Expense_Price, Expense_Date,
+                    string query = @"SELECT Expense_id, Expense_Name,
+                                            ISNULL(Expense_Category, N'عام') AS Expense_Category,
+                                            Expense_Price, Expense_Date,
                                             ISNULL(Expense_Notes, '') AS Expense_Notes,
                                             ISNULL(AddedBy, '') AS AddedBy
                                      FROM tblExpenses
@@ -297,7 +361,9 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             {
                 using (SqlConnection cn = new SqlConnection(CS))
                 {
-                    string query = @"SELECT Expense_id, Expense_Name, Expense_Price, Expense_Date,
+                    string query = @"SELECT Expense_id, Expense_Name,
+                                            ISNULL(Expense_Category, N'عام') AS Expense_Category,
+                                            Expense_Price, Expense_Date,
                                             ISNULL(Expense_Notes, '') AS Expense_Notes,
                                             ISNULL(AddedBy, '') AS AddedBy
                                      FROM tblExpenses
@@ -331,10 +397,14 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
                     decimal price = Convert.ToDecimal(dr["Expense_Price"]);
                     total += price;
                     DateTime date = Convert.ToDateTime(dr["Expense_Date"]);
+                    string category = Convert.ToString(dr["Expense_Category"]);
+                    if (string.IsNullOrWhiteSpace(category))
+                        category = "عام";
                     dgv.Rows.Add(
                         i,
                         dr["Expense_id"].ToString(),
                         dr["Expense_Name"].ToString(),
+                        category,
                         FormatMoney(price),
                         date.ToString("dd/MM/yyyy"),
                         dr["Expense_Notes"].ToString(),
@@ -412,9 +482,9 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
                 int totalRow = dgv.Rows.Count + 2;
                 XcelApp.Cells[totalRow, 1] = ExcelExport.Text("الإجمالي");
                 if (dgv == dgvSearch)
-                    XcelApp.Cells[totalRow, 3] = ExcelExport.Text(lblSearchTotal.Text);
+                    XcelApp.Cells[totalRow, 5] = ExcelExport.Text(lblSearchTotal.Text);
                 else
-                    XcelApp.Cells[totalRow, 3] = ExcelExport.Text(lblSumTotal.Text);
+                    XcelApp.Cells[totalRow, 5] = ExcelExport.Text(lblSumTotal.Text);
 
                 XcelApp.Columns.AutoFit();
                 XcelApp.Visible = true;
@@ -445,11 +515,18 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
                 return;
 
             string colName = dgv.Columns[e.ColumnIndex].Name;
-            if (colName != "colSearchDelete" && colName != "colSumDelete")
+            bool isEdit = colName == "colSearchEdit" || colName == "colSumEdit";
+            bool isDelete = colName == "colSearchDelete" || colName == "colSumDelete";
+            if (!isEdit && !isDelete)
                 return;
 
             string expenseId = Convert.ToString(dgv.Rows[e.RowIndex].Cells[
                 dgv == dgvSearch ? "colSearchId" : "colSumId"].Value);
+            if (isEdit)
+            {
+                StartEditExpense(expenseId);
+                return;
+            }
             string expenseName = Convert.ToString(dgv.Rows[e.RowIndex].Cells[
                 dgv == dgvSearch ? "colSearchName" : "colSumName"].Value);
             string expensePrice = Convert.ToString(dgv.Rows[e.RowIndex].Cells[
@@ -497,8 +574,70 @@ IF COL_LENGTH('dbo.tblExpenses', 'AddedBy') IS NULL
             }
         }
 
+        private void StartEditExpense(string expenseId)
+        {
+            if (string.IsNullOrWhiteSpace(expenseId) || !int.TryParse(expenseId, out int id))
+            {
+                AppMsg.Show(this, "تعذر تحديد المصروف", title,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand(
+                    @"SELECT Expense_Name, Expense_Price, Expense_Date,
+                             ISNULL(Expense_Notes, '') AS Expense_Notes,
+                             ISNULL(Expense_Category, N'عام') AS Expense_Category
+                      FROM tblExpenses
+                      WHERE Expense_id = @id", cn))
+                {
+                    cmd.Parameters.AddWithValue("@id", id);
+                    cn.Open();
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        if (!dr.Read())
+                        {
+                            AppMsg.Show(this, "المصروف غير موجود", title,
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+
+                        txtName.Text = Convert.ToString(dr["Expense_Name"]);
+                        txtPrice.Text = Convert.ToString(dr["Expense_Price"]);
+                        dtAddDate.Value = Convert.ToDateTime(dr["Expense_Date"]);
+                        txtNotes.Text = Convert.ToString(dr["Expense_Notes"]);
+                        string category = Convert.ToString(dr["Expense_Category"]);
+                        if (string.IsNullOrWhiteSpace(category))
+                            category = "عام";
+                        if (cmbCategory != null)
+                        {
+                            if (!cmbCategory.Items.Contains(category))
+                                cmbCategory.Items.Add(category);
+                            cmbCategory.Text = category;
+                        }
+                    }
+                }
+
+                _editingExpenseId = id;
+                btnAdd.Text = "حفظ التعديل";
+                if (btnCancelEdit != null)
+                    btnCancelEdit.Visible = true;
+                tabExpenses.SelectedIndex = 0;
+                txtName.Focus();
+                txtName.SelectAll();
+            }
+            catch (Exception ex)
+            {
+                AppMsg.Show(this, ex.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void tabExpenses_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (tabExpenses.SelectedIndex != 0 && _editingExpenseId.HasValue)
+                ResetEditMode();
             UpdateAcceptButton();
             if (tabExpenses.SelectedIndex == 0)
             {

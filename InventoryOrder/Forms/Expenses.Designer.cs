@@ -18,12 +18,12 @@ namespace InventoryOrder.Forms
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle13 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle14 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle15 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle16 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle17 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tabExpenses = new System.Windows.Forms.TabControl();
             this.tabAdd = new System.Windows.Forms.TabPage();
             this.groupAdd = new System.Windows.Forms.GroupBox();
@@ -37,15 +37,20 @@ namespace InventoryOrder.Forms
             this.lblAddDate = new System.Windows.Forms.Label();
             this.lblPrice = new System.Windows.Forms.Label();
             this.lblName = new System.Windows.Forms.Label();
+            this.cmbCategory = new System.Windows.Forms.ComboBox();
+            this.lblCategory = new System.Windows.Forms.Label();
+            this.btnCancelEdit = new System.Windows.Forms.Button();
             this.tabSearch = new System.Windows.Forms.TabPage();
             this.dgvSearch = new System.Windows.Forms.DataGridView();
             this.colSearchNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSearchId = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSearchName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSearchCategory = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSearchPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSearchDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSearchNotes = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSearchAddedBy = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSearchEdit = new System.Windows.Forms.DataGridViewButtonColumn();
             this.colSearchDelete = new System.Windows.Forms.DataGridViewButtonColumn();
             this.panelSearch = new System.Windows.Forms.Panel();
             this.lblSearchCount = new System.Windows.Forms.Label();
@@ -61,10 +66,12 @@ namespace InventoryOrder.Forms
             this.colSumNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSumId = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSumName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSumCategory = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSumPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSumDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSumNotes = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colSumAddedBy = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSumEdit = new System.Windows.Forms.DataGridViewButtonColumn();
             this.colSumDelete = new System.Windows.Forms.DataGridViewButtonColumn();
             this.panelSum = new System.Windows.Forms.Panel();
             this.lblSumCount = new System.Windows.Forms.Label();
@@ -133,6 +140,9 @@ namespace InventoryOrder.Forms
             this.groupAdd.Controls.Add(this.lblAddDate);
             this.groupAdd.Controls.Add(this.lblPrice);
             this.groupAdd.Controls.Add(this.lblName);
+            this.groupAdd.Controls.Add(this.cmbCategory);
+            this.groupAdd.Controls.Add(this.lblCategory);
+            this.groupAdd.Controls.Add(this.btnCancelEdit);
             this.groupAdd.Font = new System.Drawing.Font("Century Gothic", 15F);
             this.groupAdd.Location = new System.Drawing.Point(97, 41);
             this.groupAdd.Margin = new System.Windows.Forms.Padding(2);
@@ -150,7 +160,7 @@ namespace InventoryOrder.Forms
             this.btnClearAdd.FlatAppearance.BorderSize = 0;
             this.btnClearAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnClearAdd.ForeColor = System.Drawing.Color.White;
-            this.btnClearAdd.Location = new System.Drawing.Point(179, 395);
+            this.btnClearAdd.Location = new System.Drawing.Point(179, 420);
             this.btnClearAdd.Margin = new System.Windows.Forms.Padding(2);
             this.btnClearAdd.Name = "btnClearAdd";
             this.btnClearAdd.Size = new System.Drawing.Size(105, 37);
@@ -165,7 +175,7 @@ namespace InventoryOrder.Forms
             this.btnAdd.FlatAppearance.BorderSize = 0;
             this.btnAdd.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAdd.ForeColor = System.Drawing.Color.White;
-            this.btnAdd.Location = new System.Drawing.Point(314, 395);
+            this.btnAdd.Location = new System.Drawing.Point(314, 420);
             this.btnAdd.Margin = new System.Windows.Forms.Padding(2);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(120, 37);
@@ -177,7 +187,7 @@ namespace InventoryOrder.Forms
             // txtNotes
             // 
             this.txtNotes.Font = new System.Drawing.Font("Century Gothic", 13F);
-            this.txtNotes.Location = new System.Drawing.Point(165, 232);
+            this.txtNotes.Location = new System.Drawing.Point(165, 279);
             this.txtNotes.Margin = new System.Windows.Forms.Padding(2);
             this.txtNotes.Multiline = true;
             this.txtNotes.Name = "txtNotes";
@@ -189,7 +199,7 @@ namespace InventoryOrder.Forms
             // 
             this.dtAddDate.Font = new System.Drawing.Font("Century Gothic", 13F);
             this.dtAddDate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtAddDate.Location = new System.Drawing.Point(165, 185);
+            this.dtAddDate.Location = new System.Drawing.Point(165, 232);
             this.dtAddDate.Margin = new System.Windows.Forms.Padding(2);
             this.dtAddDate.Name = "dtAddDate";
             this.dtAddDate.Size = new System.Drawing.Size(501, 32);
@@ -217,42 +227,91 @@ namespace InventoryOrder.Forms
             // lblNotes
             // 
             this.lblNotes.AutoSize = true;
-            this.lblNotes.Location = new System.Drawing.Point(749, 231);
+            this.lblNotes.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.74545F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNotes.Location = new System.Drawing.Point(731, 281);
             this.lblNotes.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblNotes.Name = "lblNotes";
-            this.lblNotes.Size = new System.Drawing.Size(140, 27);
+            this.lblNotes.Size = new System.Drawing.Size(156, 25);
             this.lblNotes.TabIndex = 6;
             this.lblNotes.Text = "ملاحظات (اختياري):";
             // 
             // lblAddDate
             // 
             this.lblAddDate.AutoSize = true;
-            this.lblAddDate.Location = new System.Drawing.Point(749, 185);
+            this.lblAddDate.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.74545F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAddDate.Location = new System.Drawing.Point(731, 232);
             this.lblAddDate.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblAddDate.Name = "lblAddDate";
-            this.lblAddDate.Size = new System.Drawing.Size(58, 27);
+            this.lblAddDate.Size = new System.Drawing.Size(64, 25);
             this.lblAddDate.TabIndex = 4;
             this.lblAddDate.Text = "التاريخ:";
             // 
             // lblPrice
             // 
             this.lblPrice.AutoSize = true;
-            this.lblPrice.Location = new System.Drawing.Point(749, 139);
+            this.lblPrice.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.74545F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPrice.Location = new System.Drawing.Point(731, 146);
             this.lblPrice.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblPrice.Name = "lblPrice";
-            this.lblPrice.Size = new System.Drawing.Size(89, 27);
+            this.lblPrice.Size = new System.Drawing.Size(100, 25);
             this.lblPrice.TabIndex = 2;
             this.lblPrice.Text = "المبلغ (ج.م):";
             // 
             // lblName
             // 
             this.lblName.AutoSize = true;
-            this.lblName.Location = new System.Drawing.Point(749, 90);
+            this.lblName.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.74545F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblName.Location = new System.Drawing.Point(731, 92);
             this.lblName.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.lblName.Name = "lblName";
-            this.lblName.Size = new System.Drawing.Size(105, 27);
+            this.lblName.Size = new System.Drawing.Size(121, 25);
             this.lblName.TabIndex = 0;
             this.lblName.Text = "اسم المصروف:";
+            // 
+            // cmbCategory
+            // 
+            this.cmbCategory.Font = new System.Drawing.Font("Century Gothic", 13F);
+            this.cmbCategory.Items.AddRange(new object[] {
+            "عام",
+            "إيجار",
+            "كهرباء وماء",
+            "رواتب ومكافآت",
+            "صيانة",
+            "تسويق",
+            "نقل ومواصلات",
+            "مشتريات",
+            "أخرى"});
+            this.cmbCategory.Location = new System.Drawing.Point(165, 186);
+            this.cmbCategory.Name = "cmbCategory";
+            this.cmbCategory.Size = new System.Drawing.Size(501, 31);
+            this.cmbCategory.TabIndex = 10;
+            this.cmbCategory.Text = "عام";
+            // 
+            // lblCategory
+            // 
+            this.lblCategory.AutoSize = true;
+            this.lblCategory.Font = new System.Drawing.Font("Microsoft Sans Serif", 13.74545F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCategory.Location = new System.Drawing.Point(731, 192);
+            this.lblCategory.Name = "lblCategory";
+            this.lblCategory.Size = new System.Drawing.Size(47, 25);
+            this.lblCategory.TabIndex = 11;
+            this.lblCategory.Text = "الفئة:";
+            // 
+            // btnCancelEdit
+            // 
+            this.btnCancelEdit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(96)))), ((int)(((byte)(125)))), ((int)(((byte)(139)))));
+            this.btnCancelEdit.FlatAppearance.BorderSize = 0;
+            this.btnCancelEdit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCancelEdit.Font = new System.Drawing.Font("Century Gothic", 11F, System.Drawing.FontStyle.Bold);
+            this.btnCancelEdit.ForeColor = System.Drawing.Color.White;
+            this.btnCancelEdit.Location = new System.Drawing.Point(44, 420);
+            this.btnCancelEdit.Name = "btnCancelEdit";
+            this.btnCancelEdit.Size = new System.Drawing.Size(120, 37);
+            this.btnCancelEdit.TabIndex = 12;
+            this.btnCancelEdit.Text = "إلغاء التعديل";
+            this.btnCancelEdit.UseVisualStyleBackColor = false;
+            this.btnCancelEdit.Visible = false;
+            this.btnCancelEdit.Click += new System.EventHandler(this.btnCancelEdit_Click);
             // 
             // tabSearch
             // 
@@ -272,24 +331,26 @@ namespace InventoryOrder.Forms
             this.dgvSearch.AllowUserToAddRows = false;
             this.dgvSearch.AllowUserToDeleteRows = false;
             this.dgvSearch.BackgroundColor = System.Drawing.Color.White;
-            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            dataGridViewCellStyle9.Font = new System.Drawing.Font("Century Gothic", 13F);
-            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvSearch.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
+            dataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
+            dataGridViewCellStyle13.Font = new System.Drawing.Font("Century Gothic", 13F);
+            dataGridViewCellStyle13.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvSearch.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle13;
             this.dgvSearch.ColumnHeadersHeight = 38;
             this.dgvSearch.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.dgvSearch.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colSearchNo,
             this.colSearchId,
             this.colSearchName,
+            this.colSearchCategory,
             this.colSearchPrice,
             this.colSearchDate,
             this.colSearchNotes,
             this.colSearchAddedBy,
+            this.colSearchEdit,
             this.colSearchDelete});
             this.dgvSearch.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvSearch.EnableHeadersVisualStyles = false;
@@ -325,17 +386,25 @@ namespace InventoryOrder.Forms
             // colSearchName
             // 
             this.colSearchName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSearchName.DefaultCellStyle = dataGridViewCellStyle10;
+            dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSearchName.DefaultCellStyle = dataGridViewCellStyle14;
             this.colSearchName.HeaderText = "الاسم";
             this.colSearchName.MinimumWidth = 6;
             this.colSearchName.Name = "colSearchName";
             this.colSearchName.ReadOnly = true;
             // 
+            // colSearchCategory
+            // 
+            this.colSearchCategory.HeaderText = "الفئة";
+            this.colSearchCategory.MinimumWidth = 6;
+            this.colSearchCategory.Name = "colSearchCategory";
+            this.colSearchCategory.ReadOnly = true;
+            this.colSearchCategory.Width = 130;
+            // 
             // colSearchPrice
             // 
-            dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSearchPrice.DefaultCellStyle = dataGridViewCellStyle11;
+            dataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSearchPrice.DefaultCellStyle = dataGridViewCellStyle15;
             this.colSearchPrice.HeaderText = "المبلغ";
             this.colSearchPrice.MinimumWidth = 6;
             this.colSearchPrice.Name = "colSearchPrice";
@@ -344,8 +413,8 @@ namespace InventoryOrder.Forms
             // 
             // colSearchDate
             // 
-            dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSearchDate.DefaultCellStyle = dataGridViewCellStyle12;
+            dataGridViewCellStyle16.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSearchDate.DefaultCellStyle = dataGridViewCellStyle16;
             this.colSearchDate.HeaderText = "التاريخ";
             this.colSearchDate.MinimumWidth = 6;
             this.colSearchDate.Name = "colSearchDate";
@@ -368,9 +437,20 @@ namespace InventoryOrder.Forms
             this.colSearchAddedBy.ReadOnly = true;
             this.colSearchAddedBy.Width = 140;
             // 
+            // colSearchEdit
+            // 
+            this.colSearchEdit.HeaderText = "تعديل";
+            this.colSearchEdit.MinimumWidth = 70;
+            this.colSearchEdit.Name = "colSearchEdit";
+            this.colSearchEdit.ReadOnly = true;
+            this.colSearchEdit.Text = "تعديل";
+            this.colSearchEdit.ToolTipText = "تعديل المصروف";
+            this.colSearchEdit.UseColumnTextForButtonValue = true;
+            this.colSearchEdit.Width = 80;
+            // 
             // colSearchDelete
             // 
-            this.colSearchDelete.HeaderText = "";
+            this.colSearchDelete.HeaderText = "حذف";
             this.colSearchDelete.MinimumWidth = 70;
             this.colSearchDelete.Name = "colSearchDelete";
             this.colSearchDelete.ReadOnly = true;
@@ -401,7 +481,7 @@ namespace InventoryOrder.Forms
             this.lblSearchCount.AutoSize = true;
             this.lblSearchCount.Font = new System.Drawing.Font("Century Gothic", 11F, System.Drawing.FontStyle.Bold);
             this.lblSearchCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            this.lblSearchCount.Location = new System.Drawing.Point(340, 31);
+            this.lblSearchCount.Location = new System.Drawing.Point(440, 31);
             this.lblSearchCount.Name = "lblSearchCount";
             this.lblSearchCount.Size = new System.Drawing.Size(50, 19);
             this.lblSearchCount.TabIndex = 6;
@@ -437,7 +517,7 @@ namespace InventoryOrder.Forms
             this.btnExportSearch.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnExportSearch.FlatAppearance.BorderSize = 0;
             this.btnExportSearch.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportSearch.Location = new System.Drawing.Point(314, 18);
+            this.btnExportSearch.Location = new System.Drawing.Point(586, 18);
             this.btnExportSearch.Margin = new System.Windows.Forms.Padding(2);
             this.btnExportSearch.Name = "btnExportSearch";
             this.btnExportSearch.Size = new System.Drawing.Size(56, 48);
@@ -516,24 +596,26 @@ namespace InventoryOrder.Forms
             this.dgvSum.AllowUserToAddRows = false;
             this.dgvSum.AllowUserToDeleteRows = false;
             this.dgvSum.BackgroundColor = System.Drawing.Color.White;
-            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            dataGridViewCellStyle7.Font = new System.Drawing.Font("Century Gothic", 13F);
-            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvSum.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle17.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle17.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
+            dataGridViewCellStyle17.Font = new System.Drawing.Font("Century Gothic", 13F);
+            dataGridViewCellStyle17.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle17.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle17.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle17.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvSum.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle17;
             this.dgvSum.ColumnHeadersHeight = 38;
             this.dgvSum.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.dgvSum.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colSumNo,
             this.colSumId,
             this.colSumName,
+            this.colSumCategory,
             this.colSumPrice,
             this.colSumDate,
             this.colSumNotes,
             this.colSumAddedBy,
+            this.colSumEdit,
             this.colSumDelete});
             this.dgvSum.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvSum.EnableHeadersVisualStyles = false;
@@ -569,16 +651,23 @@ namespace InventoryOrder.Forms
             // colSumName
             // 
             this.colSumName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.colSumName.DefaultCellStyle = dataGridViewCellStyle8;
+            dataGridViewCellStyle18.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.colSumName.DefaultCellStyle = dataGridViewCellStyle18;
             this.colSumName.HeaderText = "الاسم";
             this.colSumName.MinimumWidth = 6;
             this.colSumName.Name = "colSumName";
             this.colSumName.ReadOnly = true;
             // 
+            // colSumCategory
+            // 
+            this.colSumCategory.HeaderText = "الفئة";
+            this.colSumCategory.MinimumWidth = 6;
+            this.colSumCategory.Name = "colSumCategory";
+            this.colSumCategory.ReadOnly = true;
+            this.colSumCategory.Width = 130;
+            // 
             // colSumPrice
             // 
-            this.colSumPrice.DefaultCellStyle = dataGridViewCellStyle6;
             this.colSumPrice.HeaderText = "المبلغ";
             this.colSumPrice.MinimumWidth = 6;
             this.colSumPrice.Name = "colSumPrice";
@@ -587,7 +676,6 @@ namespace InventoryOrder.Forms
             // 
             // colSumDate
             // 
-            this.colSumDate.DefaultCellStyle = dataGridViewCellStyle6;
             this.colSumDate.HeaderText = "التاريخ";
             this.colSumDate.MinimumWidth = 6;
             this.colSumDate.Name = "colSumDate";
@@ -610,9 +698,20 @@ namespace InventoryOrder.Forms
             this.colSumAddedBy.ReadOnly = true;
             this.colSumAddedBy.Width = 120;
             // 
+            // colSumEdit
+            // 
+            this.colSumEdit.HeaderText = "تعديل";
+            this.colSumEdit.MinimumWidth = 70;
+            this.colSumEdit.Name = "colSumEdit";
+            this.colSumEdit.ReadOnly = true;
+            this.colSumEdit.Text = "تعديل";
+            this.colSumEdit.ToolTipText = "تعديل المصروف";
+            this.colSumEdit.UseColumnTextForButtonValue = true;
+            this.colSumEdit.Width = 80;
+            // 
             // colSumDelete
             // 
-            this.colSumDelete.HeaderText = "";
+            this.colSumDelete.HeaderText = "حذف";
             this.colSumDelete.MinimumWidth = 70;
             this.colSumDelete.Name = "colSumDelete";
             this.colSumDelete.ReadOnly = true;
@@ -644,7 +743,7 @@ namespace InventoryOrder.Forms
             this.lblSumCount.AutoSize = true;
             this.lblSumCount.Font = new System.Drawing.Font("Century Gothic", 11F, System.Drawing.FontStyle.Bold);
             this.lblSumCount.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(72)))), ((int)(((byte)(101)))));
-            this.lblSumCount.Location = new System.Drawing.Point(392, 29);
+            this.lblSumCount.Location = new System.Drawing.Point(300, 29);
             this.lblSumCount.Name = "lblSumCount";
             this.lblSumCount.Size = new System.Drawing.Size(50, 19);
             this.lblSumCount.TabIndex = 8;
@@ -680,7 +779,7 @@ namespace InventoryOrder.Forms
             this.btnExportSum.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnExportSum.FlatAppearance.BorderSize = 0;
             this.btnExportSum.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportSum.Location = new System.Drawing.Point(261, 10);
+            this.btnExportSum.Location = new System.Drawing.Point(500, 10);
             this.btnExportSum.Margin = new System.Windows.Forms.Padding(2);
             this.btnExportSum.Name = "btnExportSum";
             this.btnExportSum.Size = new System.Drawing.Size(56, 48);
@@ -838,6 +937,9 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.Label lblAddDate;
         private System.Windows.Forms.Label lblPrice;
         private System.Windows.Forms.Label lblName;
+        private System.Windows.Forms.ComboBox cmbCategory;
+        private System.Windows.Forms.Label lblCategory;
+        private System.Windows.Forms.Button btnCancelEdit;
         private System.Windows.Forms.DataGridView dgvSearch;
         private System.Windows.Forms.Panel panelSearch;
         private System.Windows.Forms.Label lblSearchCount;
@@ -870,6 +972,8 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.DataGridViewTextBoxColumn colSumDate;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSumNotes;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSumAddedBy;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSumCategory;
+        private System.Windows.Forms.DataGridViewButtonColumn colSumEdit;
         private System.Windows.Forms.DataGridViewButtonColumn colSumDelete;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSearchNo;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSearchId;
@@ -878,6 +982,8 @@ namespace InventoryOrder.Forms
         private System.Windows.Forms.DataGridViewTextBoxColumn colSearchDate;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSearchNotes;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSearchAddedBy;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSearchCategory;
+        private System.Windows.Forms.DataGridViewButtonColumn colSearchEdit;
         private System.Windows.Forms.DataGridViewButtonColumn colSearchDelete;
     }
 }

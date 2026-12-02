@@ -16,6 +16,10 @@ namespace InventoryOrder.Forms
 
         private double _salesToday;
         private double _expensesToday;
+        private double _sales7Days;
+        private double _salesMonth;
+        private double _expensesMonth;
+        private string _topProduct;
 
         public Dashboard()
         {
@@ -107,6 +111,7 @@ namespace InventoryOrder.Forms
             Products();
             LoadTodayTotals();
             UpdateNetToday();
+            UpdatePeriodSummary();
             LoadLowStock();
             UpdateHeaderClock();
             if (lblLastRefresh != null)
@@ -123,6 +128,19 @@ namespace InventoryOrder.Forms
                 : Color.FromArgb(255, 180, 160);
         }
 
+        private void UpdatePeriodSummary()
+        {
+            if (lblPeriodSummary == null)
+                return;
+            double netMonth = _salesMonth - _expensesMonth;
+            lblPeriodSummary.Text =
+                "آخر 7 أيام: " + FormatMoney(_sales7Days) +
+                "  |  هذا الشهر مبيعات: " + FormatMoney(_salesMonth) +
+                "  |  مصروفات الشهر: " + FormatMoney(_expensesMonth) +
+                "  |  صافي الشهر: " + FormatMoney(netMonth) +
+                (string.IsNullOrWhiteSpace(_topProduct) ? "" : "  |  الأعلى مبيعًا: " + _topProduct);
+        }
+
         private void UpdateHeaderClock()
         {
             lblHeaderDate.Text = DateTime.Now.ToString("dddd  dd/MM/yyyy  hh:mm:ss tt", ArEg);
@@ -136,8 +154,12 @@ namespace InventoryOrder.Forms
                 {
                     con.Open();
                     using (SqlCommand cmd = new SqlCommand(@"
-SELECT ISNULL(SUM(total),0) FROM tblCash
-WHERE C_Status = 'Sold' AND CONVERT(date, sdate) = CONVERT(date, GETDATE())", con))
+IF OBJECT_ID(N'dbo.tblSale', N'U') IS NOT NULL
+    SELECT ISNULL(SUM(TotalAmount),0) FROM dbo.tblSale
+    WHERE CONVERT(date, SaleDate) = CONVERT(date, GETDATE());
+ELSE
+    SELECT ISNULL(SUM(total),0) FROM tblCash
+    WHERE C_Status = 'Sold' AND CONVERT(date, sdate) = CONVERT(date, GETDATE())", con))
                     {
                         _salesToday = Convert.ToDouble(cmd.ExecuteScalar());
                         lblSalesToday.Text = FormatMoney(_salesToday);
@@ -151,12 +173,64 @@ ELSE SELECT ISNULL(SUM(Expense_Price),0) FROM tblExpenses
                         _expensesToday = Convert.ToDouble(cmd.ExecuteScalar());
                         lblExpensesToday.Text = FormatMoney(_expensesToday);
                     }
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+IF OBJECT_ID(N'dbo.tblSale', N'U') IS NOT NULL
+    SELECT ISNULL(SUM(TotalAmount),0) FROM dbo.tblSale
+    WHERE CONVERT(date, SaleDate) >= DATEADD(day, -6, CONVERT(date, GETDATE()));
+ELSE
+    SELECT ISNULL(SUM(total),0) FROM tblCash
+    WHERE C_Status = 'Sold'
+      AND CONVERT(date, sdate) >= DATEADD(day, -6, CONVERT(date, GETDATE()))", con))
+                    {
+                        _sales7Days = Convert.ToDouble(cmd.ExecuteScalar());
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+IF OBJECT_ID(N'dbo.tblSale', N'U') IS NOT NULL
+    SELECT ISNULL(SUM(TotalAmount),0) FROM dbo.tblSale
+    WHERE MONTH(SaleDate) = MONTH(GETDATE())
+      AND YEAR(SaleDate) = YEAR(GETDATE());
+ELSE
+    SELECT ISNULL(SUM(total),0) FROM tblCash
+    WHERE C_Status = 'Sold'
+      AND MONTH(sdate) = MONTH(GETDATE())
+      AND YEAR(sdate) = YEAR(GETDATE())", con))
+                    {
+                        _salesMonth = Convert.ToDouble(cmd.ExecuteScalar());
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+IF OBJECT_ID(N'dbo.tblExpenses', N'U') IS NULL SELECT 0;
+ELSE SELECT ISNULL(SUM(Expense_Price),0) FROM tblExpenses
+     WHERE Expense_Date >= DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)", con))
+                    {
+                        _expensesMonth = Convert.ToDouble(cmd.ExecuteScalar());
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(@"
+SELECT TOP 1
+    ISNULL(p.product_Name, N'') + N' (' + CAST(SUM(c.QTY) AS nvarchar(20)) + N')'
+FROM tblCash AS c
+INNER JOIN tblProduct AS p ON p.ID = c.ProductID
+WHERE c.C_Status = 'Sold'
+  AND c.sdate >= DATEADD(day, -29, GETDATE())
+GROUP BY p.ID, p.product_Name
+ORDER BY SUM(c.QTY) DESC", con))
+                    {
+                        object top = cmd.ExecuteScalar();
+                        _topProduct = top == null || top == DBNull.Value ? "" : top.ToString().Trim();
+                    }
                 }
             }
             catch
             {
                 _salesToday = 0;
                 _expensesToday = 0;
+                _sales7Days = 0;
+                _salesMonth = 0;
+                _expensesMonth = 0;
+                _topProduct = "";
                 lblSalesToday.Text = "—";
                 lblExpensesToday.Text = "—";
             }
@@ -228,9 +302,8 @@ ORDER BY product_QTY ASC, Product_id", con))
                             da.Fill(dt);
 
                         lowStockTable = dt;
-                        dgvLowStock.AutoGenerateColumns = true;
+                        dgvLowStock.AutoGenerateColumns = false;
                         dgvLowStock.DataSource = null;
-                        dgvLowStock.Columns.Clear();
                         dgvLowStock.DataSource = lowStockTable.DefaultView;
                         EnsureEditButtonColumn();
                         ApplyLowStockGridStyle();
@@ -249,26 +322,7 @@ ORDER BY product_QTY ASC, Product_id", con))
 
         private void EnsureEditButtonColumn()
         {
-            if (!dgvLowStock.Columns.Contains("colEdit"))
-            {
-                DataGridViewButtonColumn btn = new DataGridViewButtonColumn();
-                btn.Name = "colEdit";
-                btn.HeaderText = "تعديل";
-                btn.Text = "تعديل";
-                btn.UseColumnTextForButtonValue = true;
-                btn.FlatStyle = FlatStyle.Flat;
-                btn.Width = 90;
-                btn.MinimumWidth = 80;
-                btn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-                btn.DefaultCellStyle.BackColor = Color.FromArgb(41, 98, 140);
-                btn.DefaultCellStyle.ForeColor = Color.White;
-                btn.DefaultCellStyle.SelectionBackColor = Color.FromArgb(36, 110, 160);
-                btn.DefaultCellStyle.SelectionForeColor = Color.White;
-                btn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                dgvLowStock.Columns.Add(btn);
-            }
-
-            // RTL: DisplayIndex الأكبر يظهر في أقصى اليسار (جنب الحد الأدنى)
+            // الأعمدة والمقصّات معرّفة في Dashboard.Designer.cs؛ هنا ترتيب العرض فقط (RTL).
             SetDisplayIndex("Barcode", 0);
             SetDisplayIndex("Name", 1);
             SetDisplayIndex("Fatora", 2);

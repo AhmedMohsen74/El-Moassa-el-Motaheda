@@ -1,4 +1,6 @@
 using System;
+using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
 
@@ -13,6 +15,18 @@ namespace InventoryOrder.Forms
             AcceptButton = btnSave;
             CancelButton = btnCancel;
             KeyPreview = true;
+        }
+
+        private void btnBrowseBackup_Click(object sender, EventArgs e)
+        {
+            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+            {
+                dialog.SelectedPath = Directory.Exists(txtBackupFolder.Text)
+                    ? txtBackupFolder.Text
+                    : BackupService.GetBackupFolder();
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                    txtBackupFolder.Text = dialog.SelectedPath;
+            }
         }
 
         private void GeneralSettings_Load(object sender, EventArgs e)
@@ -36,6 +50,16 @@ namespace InventoryOrder.Forms
             catch
             {
                 numSellMarkup.Value = 14;
+            }
+
+            try
+            {
+                chkAutoBackup.Checked = AppSettings.GetBoolSetting("AutoBackupEnabled", true);
+                txtBackupFolder.Text = BackupService.GetBackupFolder();
+                lblLastBackup.Text = BackupService.GetLastBackupSummary();
+            }
+            catch
+            {
             }
         }
 
@@ -65,6 +89,8 @@ namespace InventoryOrder.Forms
                 // الحد الأدنى يتحفظ في الحالتين (نعم / لا)
                 AppSettings.SetDefaultMinQty(minQty);
                 AppSettings.SetSellMarkupPercent(sellMarkup);
+                AppSettings.SetSetting("AutoBackupEnabled", chkAutoBackup.Checked ? "1" : "0");
+                AppSettings.SetSetting("BackupFolder", txtBackupFolder.Text.Trim());
 
                 if (choice == DialogResult.Yes)
                 {

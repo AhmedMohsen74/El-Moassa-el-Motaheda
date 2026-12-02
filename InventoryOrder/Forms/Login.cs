@@ -12,6 +12,8 @@ namespace InventoryOrder.Forms
         string CS = Db.CS;
         SqlDataReader dr;
         public static string empname = "";
+        public static string userRole = "موظف";
+        public static bool IsAdmin => userRole == "مدير";
 
         private static readonly Color BrandDark = Color.FromArgb(22, 36, 52);
         private static readonly Color BrandMid = Color.FromArgb(32, 58, 86);
@@ -80,8 +82,8 @@ namespace InventoryOrder.Forms
         }
 
         /// <summary>
-        /// دخول سريع مخفي تمامًا: دوس 3 مرات متتالية أعلى شمال الجزء الغامق (جنب اللوجو).
-        /// مفيش كنترول باين على الشاشة.
+        /// دخول سريع مخفي: ثلاث ضغطات متتالية أعلى شمال الجزء الغامق.
+        /// الدخول ده خاص بمحسن ويمنحه صلاحية المدير.
         /// </summary>
         private int _quickLoginClicks;
         private DateTime _quickLoginLastClick = DateTime.MinValue;
@@ -93,7 +95,6 @@ namespace InventoryOrder.Forms
 
         private void BrandPanel_HiddenQuickLoginClick(object sender, MouseEventArgs e)
         {
-            // منطقة الضغط: مربع ~30px أعلى شمال الجزء الغامق
             if (e.Button != MouseButtons.Left || e.X > 30 || e.Y > 30)
             {
                 _quickLoginClicks = 0;
@@ -115,9 +116,10 @@ namespace InventoryOrder.Forms
 
         private void QuickLogin()
         {
+            empname = "Mohsen";
+            userRole = "مدير";
             try
             {
-                empname = "Mohsen";
                 using (SqlConnection cn = new SqlConnection(CS))
                 using (SqlCommand cmd = new SqlCommand(
                     @"SELECT TOP 1 name FROM tbluser
@@ -130,14 +132,13 @@ namespace InventoryOrder.Forms
                         && !string.IsNullOrWhiteSpace(result.ToString()))
                         empname = result.ToString();
                 }
-                OpenMainForm();
             }
             catch
             {
-                // حتى لو الداتابيز مش متاحة — ادخل باسم Mohsen
                 empname = "Mohsen";
-                OpenMainForm();
             }
+
+            OpenMainForm();
         }
 
         private void CenterCard()
@@ -220,7 +221,10 @@ namespace InventoryOrder.Forms
             {
                 try
                 {
-                    string query = "SELECT username, name FROM tbluser WHERE username = @u AND user_password = @p";
+                    try { BusinessSchema.Ensure(); } catch { }
+                    string query = @"SELECT username, name, ISNULL(UserRole, N'موظف')
+                                     FROM tbluser
+                                     WHERE username = @u AND user_password = @p";
                     SqlCommand cmd = new SqlCommand(query, cn);
                     cmd.Parameters.AddWithValue("@u", txtName.Text.Trim());
                     cmd.Parameters.AddWithValue("@p", txtPassword.Text);
@@ -229,6 +233,8 @@ namespace InventoryOrder.Forms
                     if (dr.Read())
                     {
                         empname = dr[1].ToString();
+                        string role = dr[2] == null || dr[2] == DBNull.Value ? "موظف" : dr[2].ToString();
+                        userRole = string.IsNullOrWhiteSpace(role) ? "موظف" : role.Trim();
                         AppMsg.Show("أهلًا بك يا " + empname, "تم تسجيل الدخول",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         dr.Close();

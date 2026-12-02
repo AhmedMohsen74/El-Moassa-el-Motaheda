@@ -19,6 +19,16 @@ namespace InventoryOrder.Classes
             { "FatoraRestore", "استرجاع فاتورة" },
             { "ExpenseAdd", "إضافة مصروف" },
             { "ExpenseDelete", "حذف مصروف" },
+            { "ExpenseUpdate", "تعديل مصروف" },
+            { "SalePaymentConfirm", "تأكيد بيع مع الدفع" },
+            { "ClientProfileUpdate", "تعديل ملف عميل" },
+            { "DailyCloseSave", "حفظ قفل يومي" },
+            { "PurchaseReorderExport", "تصدير مقترح الشراء" },
+            { "PendingSaleResume", "استئناف عملية معلقة" },
+            { "PendingSaleDiscard", "إلغاء عملية معلقة" },
+            { "UserRoleUpdate", "تعديل صلاحية مستخدم" },
+            { "BackupAuto", "نسخة احتياطية تلقائية" },
+            { "BackupManual", "نسخة احتياطية يدوية" },
         };
 
         private static readonly Dictionary<string, string> EntityAr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -27,6 +37,11 @@ namespace InventoryOrder.Classes
             { "Product", "منتج" },
             { "Fatora", "فاتورة" },
             { "Expenses", "مصروفات" },
+            { "Client", "عميل" },
+            { "Stock", "مخزون" },
+            { "DailyClose", "قفل يومي" },
+            { "Database", "قاعدة البيانات" },
+            { "User", "مستخدم" },
         };
 
         public static void EnsureTable()
@@ -139,6 +154,16 @@ SELECT Audit_id AS [م],
             WHEN N'FatoraRestore' THEN N'استرجاع فاتورة'
             WHEN N'ExpenseAdd' THEN N'إضافة مصروف'
             WHEN N'ExpenseDelete' THEN N'حذف مصروف'
+            WHEN N'ExpenseUpdate' THEN N'تعديل مصروف'
+            WHEN N'SalePaymentConfirm' THEN N'تأكيد بيع مع الدفع'
+            WHEN N'ClientProfileUpdate' THEN N'تعديل ملف عميل'
+            WHEN N'DailyCloseSave' THEN N'حفظ قفل يومي'
+            WHEN N'PurchaseReorderExport' THEN N'تصدير مقترح الشراء'
+            WHEN N'PendingSaleResume' THEN N'استئناف عملية معلقة'
+            WHEN N'PendingSaleDiscard' THEN N'إلغاء عملية معلقة'
+            WHEN N'UserRoleUpdate' THEN N'تعديل صلاحية مستخدم'
+            WHEN N'BackupAuto' THEN N'نسخة احتياطية تلقائية'
+            WHEN N'BackupManual' THEN N'نسخة احتياطية يدوية'
             ELSE ActionName
        END AS [العملية],
        CASE EntityName
@@ -146,6 +171,11 @@ SELECT Audit_id AS [م],
             WHEN N'Product' THEN N'منتج'
             WHEN N'Fatora' THEN N'فاتورة'
             WHEN N'Expenses' THEN N'مصروفات'
+            WHEN N'Client' THEN N'عميل'
+            WHEN N'Stock' THEN N'مخزون'
+            WHEN N'DailyClose' THEN N'قفل يومي'
+            WHEN N'Database' THEN N'قاعدة البيانات'
+            WHEN N'User' THEN N'مستخدم'
             ELSE EntityName
        END AS [النوع],
        EntityKey AS [المفتاح],

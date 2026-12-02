@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 using InventoryOrder.Classes;
 
@@ -66,6 +67,31 @@ namespace InventoryOrder.Forms
                 return;
             }
 
+            int opsCount = 0;
+            try
+            {
+                using (SqlConnection cn = new SqlConnection(CS))
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT COUNT(*) FROM tblCash WHERE out_ClientReportnumb = @id AND C_Status = 'Sold'", cn))
+                {
+                    cmd.Parameters.AddWithValue("@id", reportId);
+                    cn.Open();
+                    opsCount = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
+            catch
+            {
+            }
+
+            if (opsCount > 0)
+            {
+                AppMsg.Show(this,
+                    "لا يمكن حذف العميل لأنه مرتبط بـ " + opsCount + " عملية بيع.\n" +
+                    "عدّل بياناته من «ملف العميل» بدل الحذف.",
+                    title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (AppMsg.Show(this,
                     "هل تريد حذف العميل؟\n" + clientName + "\nرقم البلاغ: " + reportId,
                     title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
@@ -96,7 +122,17 @@ namespace InventoryOrder.Forms
             OpenEditSelected();
         }
 
+        private void btnProfile_Click(object sender, EventArgs e)
+        {
+            OpenProfileSelected();
+        }
+
         private void OpenEditSelected()
+        {
+            OpenProfileSelected();
+        }
+
+        private void OpenProfileSelected()
         {
             if (!TryGetSelectedClient(out string reportId, out string clientName))
             {
@@ -105,13 +141,8 @@ namespace InventoryOrder.Forms
                 return;
             }
 
-            using (Forms.UpdateClients c = new Forms.UpdateClients(this))
+            using (ClientProfileDialog c = new ClientProfileDialog(reportId))
             {
-                c.txtCname.Text = clientName;
-                c.txtCReportNumb.Text = reportId;
-                c.Text = "تحديث بيانات العميل : " + clientName;
-                c.txtCReportNumb.ReadOnly = true;
-                c.txtCname.Focus();
                 c.ShowDialog(this);
             }
             LoadClient();
@@ -144,6 +175,14 @@ namespace InventoryOrder.Forms
         #region method
         public void LoadClient()
         {
+            try
+            {
+                BusinessSchema.Ensure();
+            }
+            catch
+            {
+            }
+
             using (SqlConnection cn = new SqlConnection(CS))
             {
                 int i = 0;
@@ -154,9 +193,22 @@ namespace InventoryOrder.Forms
                                             FROM tblCash AS x
                                             WHERE x.out_ClientReportnumb = c.out_ClientReportnumb
                                               AND x.C_Status = 'Sold'
-                                        ), 0) AS OpsCount
+                                        ), 0) AS OpsCount,
+                                        ISNULL(c.ClientPhone, '') AS ClientPhone,
+                                        (
+                                            SELECT MAX(s.SaleDate)
+                                            FROM tblSale AS s
+                                            WHERE s.ClientReport = c.out_ClientReportnumb
+                                        ) AS LastSaleDate,
+                                        ISNULL((
+                                            SELECT SUM(s.RemainingAmount)
+                                            FROM tblSale AS s
+                                            WHERE s.ClientReport = c.out_ClientReportnumb
+                                              AND s.RemainingAmount > 0
+                                        ), 0) AS Outstanding
                                  FROM tblClient AS c
-                                 WHERE c.out_ClientName + c.out_ClientReportnumb LIKE @search
+                                 WHERE c.out_ClientName + c.out_ClientReportnumb +
+                                       ISNULL(c.ClientPhone, '') + ISNULL(c.ClientAddress, '') LIKE @search
                                  ORDER BY c.out_ClientReportnumb DESC";
                 SqlCommand cm = new SqlCommand(query, cn);
                 cm.Parameters.AddWithValue("@search", "%" + txtSearch.Text + "%");
@@ -165,11 +217,15 @@ namespace InventoryOrder.Forms
                 while (dr.Read())
                 {
                     i++;
+                    object lastSale = dr["LastSaleDate"];
                     dgvClients.Rows.Add(
                         i,
                         dr["out_ClientReportnumb"].ToString(),
                         dr["out_ClientName"].ToString(),
-                        Convert.ToInt32(dr["OpsCount"]).ToString("#,##0"));
+                        Convert.ToInt32(dr["OpsCount"]).ToString("#,##0"),
+                        Convert.ToString(dr["ClientPhone"]),
+                        lastSale == DBNull.Value || lastSale == null ? "" : Convert.ToDateTime(lastSale).ToString("dd/MM/yyyy"),
+                        Convert.ToDecimal(dr["Outstanding"]).ToString("#,##0.00"));
                 }
                 dr.Close();
                 cn.Close();
@@ -201,7 +257,8 @@ namespace InventoryOrder.Forms
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
-            if (dgvClients.Columns[e.ColumnIndex].Name == "View")
+            string colName = dgvClients.Columns[e.ColumnIndex].Name;
+            if (colName == "View" || colName == "colOpsCount")
                 return;
             OpenEditSelected();
         }
@@ -212,7 +269,7 @@ namespace InventoryOrder.Forms
                 return;
 
             string colName = dgvClients.Columns[e.ColumnIndex].Name;
-            if (colName != "View")
+            if (colName != "View" && colName != "colOpsCount")
                 return;
 
             string reportId = Convert.ToString(dgvClients.Rows[e.RowIndex].Cells[1].Value);
@@ -224,6 +281,15 @@ namespace InventoryOrder.Forms
             }
 
             Report_ID = reportId;
+            if (colName == "colOpsCount")
+            {
+                using (ClientStatementForm statement = new ClientStatementForm(reportId))
+                {
+                    statement.ShowDialog(this);
+                }
+                return;
+            }
+
             using (Forms.ReturnCash real = new Forms.ReturnCash(reportId))
             {
                 real.ShowDialog(this);
