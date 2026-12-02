@@ -180,6 +180,9 @@
     <Compile Include="Forms\DailyCloseHelpForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\DailyCloseHelpForm.Designer.cs">
+      <DependentUpon>DailyCloseHelpForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Forms\BusinessReportsForm.cs">
       <SubType>Form</SubType>
     </Compile>
